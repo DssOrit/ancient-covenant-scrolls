@@ -891,6 +891,7 @@ select.form-input option { background: var(--surface2); }
 <script src="notification-provider.js"></script>
 <script src="solar-diagnostics.js"></script>
 <script src="solar-selector.js"></script>
+<script src="mall-engine.js"></script>
 <script src="mall-trials.js"></script>
 
 <!-- SUNSET ALERT BANNER -->
@@ -2163,7 +2164,7 @@ function openGamesHub() {
   document.getElementById('feast-games-label').textContent = 'Games';
   var html = '<div style="font-size:18px;font-weight:800;margin-bottom:4px;">Family Game Night</div>' +
     '<div style="font-size:13px;color:var(--text3);margin-bottom:14px;">Trivia board, scroll game, clue game, and Sip, Paint &amp; Guess — pick a holiday to start.</div>';
-  html += '<div class="fg-menu-card" onclick="MallTrials.open()"><div class="fg-menu-title">The Mall Trials</div><div class="fg-menu-sub">Elimination game for 2 to 12 players. Real choices, sealed records, alliances.</div></div>';
+  html += '<div class="fg-menu-card" onclick="MallTrials.open()"><div class="fg-menu-title">The Mall Shelter</div><div class="fg-menu-sub">Survival strategy for 2 to 12 teams of 2 to 4. Claim stores, set secret policies, survive the crises.</div></div>';
   Object.keys(GAME_DATA).forEach(function (name) {
     var short = name.split(' (')[0];
     html += '<div class="fg-menu-card" onclick="openFeastGames(\'' + name.replace(/'/g, "\\'") + '\')"><div class="fg-menu-title">' + short + '</div><div class="fg-menu-sub">Covenant Board, Scroll, Clue, and Sip, Paint &amp; Guess.</div></div>';
