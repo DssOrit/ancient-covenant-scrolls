@@ -27,3 +27,10 @@
 
 ## Capability gaps
 - No live iPad access from this session.
+
+## Round 2 (same day)
+- Approved: "fix LoadPlay" and "fix Solar", backup first. Backup branch backup/2026-12-01-loadplay-v62-solar-v100 (c5e5e8c, equals main after PR 1272).
+- Direction: games closer to the show (store ownership), survival theme for both, teams of 2 to 4 players, 2 to 12 teams, stores are survival essentials with trap stores, smarts-based. Solar adds moral coding (secret store policies Open Door / Trade / Hoard, night decisions, ally reports and bets, council trust, shelter strain). LoadPlay is strategy only.
+- Built: shared engine mall-engine.js (identical copy in Solar and LoadPlay), Solar/mall-trials.js adapter (The Mall Shelter), LoadPlay/mall-rush.html shell (Mall Survival). Caches loadplay-v63, acr-solar-v101.
+- Verified: node --check, SW file lists, headless browser playthroughs (LoadPlay 2,3,6,12 teams; Solar 2,4,7,12 teams) zero page errors; sensible-bot balance runs ended with a winner in 4 of 5.
+- Open: random play often ends with no survivors; balance needs real-table play. Not checked on a real iPad.
