@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#080d1f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Mall Rush</title>
+<style>
+:root{--bg:#080d1f;--card:#111830;--card2:#18213f;--line:rgba(0,229,255,.18);--cyan:#00e5ff;--green:#00c853;--violet:#7c3aed;--red:#ef4444;--white:#f0f4ff;--muted:#8a9bc0;--text:#dde4f5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+#top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+#top a{color:var(--cyan);text-decoration:none;font-size:14px;font-weight:600}
+#top .t{font-weight:800;letter-spacing:.04em;color:var(--white)}
+#app{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:24px;color:var(--white);margin-bottom:6px}
+h2{font-size:19px;color:var(--white);margin-bottom:6px}
+p.n{color:var(--muted);font-size:14px;margin-bottom:14px}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;font-size:16px;font-weight:700;margin-top:10px;cursor:pointer}
+.btn.alt{background:var(--card2);border:1px solid var(--line);color:var(--text)}
+.btn:disabled{opacity:.4}
+.opt{display:block;width:100%;text-align:left;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:16px;margin-top:8px;cursor:pointer}
+.opt.on{border-color:var(--cyan);background:var(--card2)}
+.opt.good{border-color:var(--green)}
+.opt.bad{border-color:var(--red)}
+input.in{width:100%;padding:12px;margin-bottom:8px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--white);font-size:16px}
+.row{display:flex;gap:8px}
+.row .btn{margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{padding:6px 11px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.chip.out{opacity:.35;text-decoration:line-through}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.big{font-size:30px;font-weight:800;color:var(--white);text-align:center}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pad{height:110px;border-radius:16px;border:2px solid transparent;opacity:.45;transition:opacity .12s,transform .12s}
+.pad.lit{opacity:1;transform:scale(1.03);border-color:#fff}
+.timer{height:8px;border-radius:6px;background:var(--card2);overflow:hidden;margin-bottom:12px}
+.timer>i{display:block;height:100%;background:var(--cyan);width:100%}
+.center{text-align:center}
+.pot{color:var(--green);font-weight:800}
+</style>
+</head>
+<body>
+<div id="top"><a href="./">Back to LoadPlay</a><span class="t">MALL RUSH</span><span style="width:110px"></span></div>
+<div id="app"></div>
+<script>
+(function () {
+  'use strict';
+
+  var app = document.getElementById('app');
+  var H = [];
+  var NAMES = ['Player 1', 'Player 2', 'Player 3'];
+  var G = null;
+  var timers = [];
+  var ROUND_PRIZE = 5000;
+
+  var TRIVIA = [
+    ['Which is the largest planet in our solar system?', ['Jupiter', 'Saturn', 'Neptune', 'Earth'], 0],
+    ['How many continents are there?', ['5', '6', '7', '8'], 2],
+    ['What is the chemical symbol for gold?', ['Ag', 'Au', 'Gd', 'Go'], 1],
+    ['Which is the largest ocean?', ['Atlantic', 'Indian', 'Arctic', 'Pacific'], 3],
+    ['What is the hardest natural substance?', ['Diamond', 'Quartz', 'Iron', 'Granite'], 0],
+    ['How many sides does a hexagon have?', ['5', '6', '7', '8'], 1],
+    ['What is the capital of Japan?', ['Osaka', 'Kyoto', 'Tokyo', 'Nagoya'], 2],
+    ['Which gas do plants take in for photosynthesis?', ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Helium'], 2],
+    ['Which is the fastest land animal?', ['Lion', 'Cheetah', 'Horse', 'Greyhound'], 1],
+    ['What is 12 times 12?', ['124', '132', '144', '154'], 2],
+    ['What is the smallest prime number?', ['0', '1', '2', '3'], 2],
+    ['Which planet is called the Red Planet?', ['Venus', 'Mars', 'Mercury', 'Saturn'], 1],
+    ['How many minutes are in one day?', ['1,240', '1,440', '1,640', '2,400'], 1],
+    ['At what temperature does water freeze, in Celsius?', ['0', '10', '32', '100'], 0],
+    ['What is the capital of Australia?', ['Sydney', 'Melbourne', 'Canberra', 'Perth'], 2],
+    ['Which organ pumps blood around the body?', ['Liver', 'Lungs', 'Heart', 'Kidney'], 2],
+    ['What is the largest mammal?', ['Elephant', 'Blue whale', 'Giraffe', 'Hippo'], 1],
+    ['How many strings does a standard guitar have?', ['4', '5', '6', '7'], 2],
+    ['What is the square root of 81?', ['7', '8', '9', '11'], 2],
+    ['Which mountain is the highest above sea level?', ['K2', 'Everest', 'Denali', 'Kilimanjaro'], 1],
+    ['How many players does one soccer team have on the field?', ['9', '10', '11', '12'], 2],
+    ['Which element has the symbol O?', ['Gold', 'Osmium', 'Oxygen', 'Iron'], 2],
+    ['How many days are in a leap year?', ['364', '365', '366', '367'], 2],
+    ['Which is the longest bone in the human body?', ['Femur', 'Humerus', 'Tibia', 'Spine'], 0]
+  ];
+  var GUESS = [
+    ['How many keys are on a standard piano?', 88],
+    ['How many bones are in an adult human body?', 206],
+    ['At what temperature does water boil in Fahrenheit?', 212],
+    ['How many teeth does a full adult set have?', 32],
+    ['How many squares are on a chess board?', 64],
+    ['How many hours are in one week?', 168],
+    ['How many seconds are in one hour?', 3600],
+    ['How many dots are on a pair of standard dice, all faces counted?', 42],
+    ['How many cards are in a standard deck, without jokers?', 52],
+    ['How many minutes are in one week?', 10080],
+    ['How many stripes are on the flag of the United States?', 13]
+  ];
+  var SORT = [
+    ['Things sold in a food court', ['Pretzel', 'Smoothie', 'Noodles', 'Fries'], ['Sneakers', 'Phone case', 'Scarf', 'Backpack']],
+    ['Things sold in a shoe store', ['Sandals', 'Loafers', 'Boots', 'Slippers'], ['Gloves', 'Sweater', 'Belt', 'Umbrella']],
+    ['Things sold in an electronics store', ['Headphones', 'Speaker', 'Tablet', 'Charger'], ['Blender', 'Pillow', 'Towel', 'Curtain']],
+    ['Things sold in a bookstore', ['Novel', 'Dictionary', 'Atlas', 'Magazine'], ['Hammer', 'Bicycle', 'Candle', 'Jacket']],
+    ['Things sold in a toy store', ['Puzzle', 'Doll', 'Building blocks', 'Board game'], ['Wrench', 'Tire', 'Shovel', 'Ladder']],
+    ['Things sold in a pharmacy', ['Bandage', 'Toothpaste', 'Vitamins', 'Thermometer'], ['Pizza', 'Curtain', 'Tennis racket', 'Paint']]
+  ];
+  var TYPES = ['trivia', 'guess', 'memory', 'sort'];
+  var TNAME = { trivia: 'Quiz Counter', guess: 'Closest Guess', memory: 'Light Show', sort: 'Stockroom Sort' };
+  var TDESC = {
+    trivia: 'Three quick questions. Ten points for each right answer.',
+    guess: 'One number question. The closer you are, the more points, up to 100.',
+    memory: 'Watch the lights, then repeat the pattern. Ten points per correct step.',
+    sort: 'Twenty seconds. Tap every item that belongs. Ten points for each right item, minus ten for each wrong one.'
+  };
+  var COLORS = ['#ef4444', '#00c853', '#3b82f6', '#f5c842'];
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function act(fn) { H.push(fn); return H.length - 1; }
+  function btn(label, fn, cls) { return '<button class="btn ' + (cls || '') + '" onclick="MR.h(' + act(fn) + ')">' + label + '</button>'; }
+  function opt(label, fn, cls) { return '<button class="opt ' + (cls || '') + '" onclick="MR.h(' + act(fn) + ')">' + label + '</button>'; }
+  function show(html) { clearTimers(); app.innerHTML = html; window.scrollTo(0, 0); }
+  function clearTimers() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; }
+  function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pick(arr, n) { return shuffle(arr).slice(0, n); }
+  function active() { return G.players.filter(function (p) { return p.alive; }); }
+
+  /* ---------- setup ---------- */
+  function setup() {
+    G = null;
+    var html = '<h1>Mall Rush</h1><p class="n">A pass-the-iPad elimination game for 2 to 12 players. Each round is a challenge at a different store. The lowest score is sent home. The last two face the Final Showdown for the grand prize.</p>';
+    NAMES.forEach(function (nm, i) {
+      html += '<input class="in" maxlength="18" value="' + esc(nm) + '" oninput="MR.rename(' + i + ',this.value)">';
+    });
+    html += '<div class="row">' +
+      '<button class="btn alt" ' + (NAMES.length <= 2 ? 'disabled' : '') + ' onclick="MR.h(' + act(function () { NAMES.pop(); setup(); }) + ')">Remove</button>' +
+      '<button class="btn alt" ' + (NAMES.length >= 12 ? 'disabled' : '') + ' onclick="MR.h(' + act(function () { NAMES.push('Player ' + (NAMES.length + 1)); setup(); }) + ')">Add</button></div>' +
+      '<p class="n center" style="margin-top:10px;">' + NAMES.length + ' players</p>' +
+      btn('Open the Mall', start);
+    show(html);
+  }
+
+  function start() {
+    G = {
+      players: NAMES.map(function (n, i) { return { id: i, name: (n || '').trim() || ('Player ' + (i + 1)), alive: true, total: 0, ms: 0, scores: [] }; }),
+      round: 0, pot: 0, typeOrder: shuffle(TYPES), used: { trivia: [], guess: [], sort: [] }
+    };
+    nextStep();
+  }
+
+  function chips() {
+    var h = '<div class="chips">';
+    G.players.forEach(function (p) { h += '<div class="chip ' + (p.alive ? '' : 'out') + '">' + esc(p.name) + (p.alive ? ' ' + p.total : '') + '</div>'; });
+    return h + '</div>';
+  }
+
+  function nextStep() {
+    if (active().length <= 2) { finalIntro(); return; }
+    G.round++;
+    G.pot += ROUND_PRIZE;
+    var type = G.typeOrder[(G.round - 1) % G.typeOrder.length];
+    G.cur = { type: type, scores: {} };
+    show('<h1>Round ' + G.round + ': ' + TNAME[type] + '</h1><p class="n">' + TDESC[type] + '</p>' + chips() +
+      '<div class="panel center"><div class="n" style="margin-bottom:2px;">Prize pot</div><div class="big pot">$' + G.pot + '</div></div>' +
+      '<p class="n">' + active().length + ' players left. ' + (active().length > 8 ? 'Two' : 'One') + ' will be eliminated this round.</p>' +
+      btn('Start the Round', function () { runTurns(active(), type, G.round, roundDone); }));
+  }
+
+  function cover(p, go) {
+    show('<div class="center" style="padding:40px 0;"><p class="n">Pass the iPad to</p><div class="big" style="margin-bottom:20px;">' + esc(p.name) + '</div>' + btn('I am ' + esc(p.name), go) + '</div>');
+  }
+
+  function runTurns(list, type, lvl, done) {
+    var i = 0;
+    (function nxt() {
+      if (i >= list.length) { done(); return; }
+      var p = list[i++];
+      cover(p, function () {
+        var t0 = Date.now();
+        playChallenge(type, lvl, function (score) {
+          var ms = Date.now() - t0;
+          G.cur.scores[p.id] = (G.cur.scores[p.id] || 0) + score;
+          p.ms += ms;
+          G.cur.ms = G.cur.ms || {}; G.cur.ms[p.id] = (G.cur.ms[p.id] || 0) + ms;
+          show('<div class="center" style="padding:30px 0;"><p class="n">' + esc(p.name) + ' scored</p><div class="big">' + score + '</div><p class="n" style="margin-top:8px;">Scores stay hidden until the round ends.</p>' + btn('Done', nxt) + '</div>');
+        });
+      });
+    })();
+  }
+
+  /* ---------- challenges ---------- */
+  function playChallenge(type, lvl, cb) {
+    if (type === 'trivia') trivia(cb);
+    else if (type === 'guess') guess(cb);
+    else if (type === 'memory') memory(lvl, cb);
+    else sort(cb);
+  }
+
+  function takeUnused(kind, pool, n) {
+    var u = G.used[kind];
+    var free = [];
+    pool.forEach(function (x, i) { if (u.indexOf(i) < 0) free.push(i); });
+    if (free.length < n) { G.used[kind] = u = []; free = pool.map(function (x, i) { return i; }); }
+    var ch = pick(free, n);
+    ch.forEach(function (i) { u.push(i); });
+    return ch.map(function (i) { return pool[i]; });
+  }
+
+  function trivia(cb) {
+    var qs = takeUnused('trivia', TRIVIA, 3), i = 0, score = 0;
+    (function ask() {
+      if (i >= qs.length) { cb(score); return; }
+      var q = qs[i++];
+      var order = shuffle([0, 1, 2, 3]);
+      var h = '<h2>Question ' + i + ' of 3</h2><p class="n" style="color:var(--white);font-size:18px;">' + esc(q[0]) + '</p>';
+      order.forEach(function (oi) {
+        h += opt(esc(q[1][oi]), function () { if (oi === q[2]) score += 10; ask(); });
+      });
+      show(h);
+    })();
+  }
+
+  function guess(cb) {
+    var q = takeUnused('guess', GUESS, 1)[0];
+    show('<h2>Closest Guess</h2><p class="n" style="color:var(--white);font-size:18px;">' + esc(q[0]) + '</p>' +
+      '<input class="in" id="gv" type="number" inputmode="numeric" placeholder="Your number">' +
+      btn('Lock It In', function () {
+        var v = parseFloat(document.getElementById('gv').value);
+        if (isNaN(v)) return;
+        var err = Math.abs(v - q[1]) / q[1];
+        cb(Math.max(0, Math.round(100 - 100 * err)));
+      }));
+  }
+
+  function memory(lvl, cb) {
+    var len = Math.min(3 + lvl, 9), seq = [];
+    for (var i = 0; i < len; i++) seq.push(Math.floor(Math.random() * 4));
+    var pos = 0, correct = 0, busy = true;
+    function draw(msg) {
+      var h = '<h2>Light Show</h2><p class="n">' + msg + '</p><div class="pads">';
+      for (var k = 0; k < 4; k++) {
+        h += '<div class="pad" id="pd' + k + '" style="background:' + COLORS[k] + '" onclick="MR.pad(' + k + ')"></div>';
+      }
+      show(h + '</div>');
+    }
+    function flash(k, ms) { var e = document.getElementById('pd' + k); if (e) { e.classList.add('lit'); later(function () { e.classList.remove('lit'); }, ms); } }
+    function playback() {
+      draw('Watch the pattern.');
+      busy = true;
+      seq.forEach(function (k, idx) { later(function () { flash(k, 420); }, 800 + idx * 650); });
+      later(function () { busy = false; var p = app.querySelector('p.n'); if (p) p.textContent = 'Your turn. Repeat the pattern.'; }, 800 + seq.length * 650);
+    }
+    window.MR.padHandler = function (k) {
+      if (busy) return;
+      flash(k, 150);
+      if (k === seq[pos]) {
+        pos++; correct++;
+        if (pos >= seq.length) { busy = true; later(function () { cb(correct * 10 + 10); }, 400); }
+      } else { busy = true; later(function () { cb(correct * 10); }, 400); }
+    };
+    playback();
+  }
+
+  function sort(cb) {
+    var set = takeUnused('sort', SORT, 1)[0];
+    var items = shuffle(set[1].map(function (t) { return { t: t, ok: true }; }).concat(set[2].map(function (t) { return { t: t, ok: false }; })));
+    var sel = {}, left = 20, ended = false;
+    function finish() {
+      if (ended) return; ended = true;
+      var s = 0;
+      items.forEach(function (it, i) { if (sel[i]) s += it.ok ? 10 : -10; });
+      cb(Math.max(0, s));
+    }
+    function draw() {
+      var h = '<h2>' + esc(set[0]) + '</h2><div class="timer"><i id="tb"></i></div>';
+      items.forEach(function (it, i) { h += opt(esc(it.t), function () { sel[i] = !sel[i]; var b = document.getElementById('so' + i); if (b) b.classList.toggle('on', !!sel[i]); }, sel[i] ? 'on' : ''); });
+      h += btn('Done', finish);
+      show(h);
+      Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (b, i) { b.id = 'so' + i; });
+      var iv = setInterval(function () {
+        left -= 0.25;
+        var tb = document.getElementById('tb');
+        if (tb) tb.style.width = Math.max(0, left / 20 * 100) + '%';
+        if (left <= 0) { clearInterval(iv); finish(); }
+      }, 250);
+      timers.push(iv);
+    }
+    draw();
+  }
+
+  /* ---------- results ---------- */
+  function roundDone() {
+    var list = active();
+    list.forEach(function (p) { p.total += (G.cur.scores[p.id] || 0); p.scores.push(G.cur.scores[p.id] || 0); });
+    var e = list.length > 8 ? 2 : 1;
+    if (list.length - e < 2) e = list.length - 2;
+    var ranked = list.slice().sort(function (a, b) {
+      var d = (G.cur.scores[a.id] || 0) - (G.cur.scores[b.id] || 0);
+      return d !== 0 ? d : (((G.cur.ms || {})[b.id] || 0) - ((G.cur.ms || {})[a.id] || 0));
+    });
+    var out = ranked.slice(0, e);
+    var h = '<h1>Round ' + G.round + ' Results</h1><p class="n">Lowest score goes home. A tie is broken by total time taken, and the slower player goes.</p>';
+    ranked.slice().reverse().forEach(function (p, i) {
+      var gone = out.indexOf(p) >= 0;
+      h += '<div class="panel" style="' + (gone ? 'border-color:var(--red);' : '') + '"><div class="row" style="justify-content:space-between;"><b>' + (i + 1) + '. ' + esc(p.name) + '</b><span>' + (G.cur.scores[p.id] || 0) + ' points</span></div>' + (gone ? '<div style="color:var(--red);font-weight:700;font-size:13px;margin-top:4px;">ELIMINATED</div>' : '') + '</div>';
+    });
+    out.forEach(function (p) { p.alive = false; });
+    h += btn(active().length <= 2 ? 'To the Final Showdown' : 'Next Round', nextStep);
+    show(h);
+  }
+
+  /* ---------- final ---------- */
+  function finalIntro() {
+    var fin = active();
+    G.fin = { players: fin, step: 0, scores: {}, ms: {} };
+    fin.forEach(function (p) { G.fin.scores[p.id] = 0; });
+    show('<h1>The Final Showdown</h1><p class="n">' + esc(fin[0].name) + ' and ' + esc(fin[1].name) + ' face four challenges. The higher total wins the whole mall and the prize pot of <span class="pot">$' + G.pot + '</span>. A tie goes to sudden death.</p>' +
+      btn('Begin', function () { finalStep(0); }));
+  }
+
+  function finalStep(i) {
+    var f = G.fin;
+    if (i >= TYPES.length) { finalResult(); return; }
+    var type = TYPES[i];
+    show('<h1>Final Challenge ' + (i + 1) + ': ' + TNAME[type] + '</h1><p class="n">' + TDESC[type] + '</p>' + btn('Go', function () {
+      G.cur = { type: type, scores: {} };
+      runTurns(f.players, type, 4, function () {
+        f.players.forEach(function (p) { f.scores[p.id] += (G.cur.scores[p.id] || 0); });
+        finalStep(i + 1);
+      });
+    }));
+  }
+
+  function finalResult() {
+    var f = G.fin, a = f.players[0], b = f.players[1];
+    if (f.scores[a.id] === f.scores[b.id]) {
+      show('<h1>Tied</h1><p class="n">Sudden death. One question each. First to be right while the other is wrong wins.</p>' + btn('Sudden Death', function () { sudden(); }));
+      return;
+    }
+    var w = f.scores[a.id] > f.scores[b.id] ? a : b;
+    var l = w === a ? b : a;
+    show('<div class="center"><h1>' + esc(w.name) + ' wins the mall</h1><div class="big pot" style="margin:10px 0;">$' + G.pot + '</div></div>' +
+      '<div class="panel"><div class="row" style="justify-content:space-between;"><b>' + esc(w.name) + '</b><span>' + f.scores[w.id] + '</span></div><div class="row" style="justify-content:space-between;"><span>' + esc(l.name) + '</span><span>' + f.scores[l.id] + '</span></div></div>' +
+      btn('Play Again', setup));
+  }
+
+  function sudden() {
+    var f = G.fin, res = {};
+    var q = pick(TRIVIA, 1)[0];
+    var i = 0;
+    (function turn() {
+      if (i >= 2) {
+        var a = f.players[0], b = f.players[1];
+        if (res[a.id] === res[b.id]) { sudden(); return; }
+        f.scores[a.id] += res[a.id] ? 1 : 0; f.scores[b.id] += res[b.id] ? 1 : 0;
+        finalResult(); return;
+      }
+      var p = f.players[i++];
+      cover(p, function () {
+        var h = '<h2>Sudden Death</h2><p class="n" style="color:var(--white);font-size:18px;">' + esc(q[0]) + '</p>';
+        shuffle([0, 1, 2, 3]).forEach(function (oi) { h += opt(esc(q[1][oi]), function () { res[p.id] = (oi === q[2]); turn(); }); });
+        show(h);
+      });
+    })();
+  }
+
+  window.MR = {
+    h: function (i) { var f = H[i]; if (f) f(); },
+    rename: function (i, v) { NAMES[i] = v; },
+    pad: function (k) { if (window.MR.padHandler) window.MR.padHandler(k); },
+    padHandler: null
+  };
+  setup();
+})();
+</script>
+</body>
+</html>
