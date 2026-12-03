@@ -4,9 +4,13 @@
    mode 'moral'   : same game plus secret store policies, night decisions,
                     ally reports and bets, a council trust ledger, and a
                     shared-fate shelter strain meter.
-   Both modes share: a choice of shelter location, hidden resources that
-   reward searching a claimed store, one-time clever ideas, and direct
-   team-to-team bargaining.
+   Both modes share: a choice of shelter location, a crew specialist and
+   optional dependents assigned to each team, hidden resources that
+   reward (or occasionally booby-trap) a search, one-time clever ideas,
+   and direct team-to-team bargaining with counter-offers. Every hidden
+   resource, booby trap, and clever idea carries a real, short survival
+   or negotiation lesson, collected into a "What You Learned" summary at
+   the end of the game.
    2 to 12 teams, 2 to 4 players per team, one iPad passed team to team. */
 (function (global) {
   'use strict';
@@ -15,6 +19,61 @@
   var NEEDS = ['water', 'food', 'medicine', 'warmth', 'power', 'safety'];
   var NL = { water: 'Water', food: 'Food', medicine: 'Medicine', warmth: 'Warmth', power: 'Power', safety: 'Safety' };
   var DAYS = 8;
+
+  var ADAPT_TIPS = {
+    water: 'Running low on water is often the fastest way to lose a crisis. Claim at least one water source before anything else looks urgent.',
+    food: 'Food shortages cost you slowly. Water and medicine shortages cost you fast. Weigh urgency, not just quantity, when you claim.',
+    medicine: 'Medicine is the hardest need to substitute for. When you are short on it, there is rarely a clever workaround.',
+    warmth: 'Warmth needs often spike suddenly, in a cold snap or a storm. Holding a little in reserve protects you from a surprise.',
+    power: 'Power supports everything else, from refrigeration to heat to safety. Losing it has ripple effects beyond its own need.',
+    safety: 'Safety shortfalls often follow another shortage, like unrest after food runs low. The first problem is rarely the only one.'
+  };
+
+  var BOOBY_TRAPS = [
+    { text: 'A rigged shelf gives way as you reach for it.', lesson: 'Not every opportunity is worth the risk. Experienced searchers check for a trip line before committing to the reach.' },
+    { text: 'A loose floor panel buckles underfoot.', lesson: 'Unfamiliar ground deserves a careful first step before you put your full weight on it.' },
+    { text: 'A door swings shut and jams behind you.', lesson: 'Always know your way back out before you go looking for a way in.' },
+    { text: 'A stack of debris shifts and comes down.', lesson: 'In a damaged building, the biggest danger is often what is stacked above you, not what is in front of you.' }
+  ];
+
+  var NPC_ROLES = [
+    { id: 'doctor', name: 'Doctor', desc: 'Treats the sick directly: +1 Medicine, every day.', need: { medicine: 1 } },
+    { id: 'nurse', name: 'Nurse', desc: 'Hands-on care softens the worst of it: reduces crisis damage by 1 each day.', dmgReduce: 1 },
+    { id: 'chef', name: 'Chef', desc: 'Stretches rations further than any pantry alone: +1 Food, every day.', need: { food: 1 } },
+    { id: 'pilot', name: 'Pilot', desc: 'Knows engines, fuel, and backup systems cold: +1 Power, every day.', need: { power: 1 } },
+    { id: 'engineer', name: 'Engineer', desc: 'Rigs a working solution for less than it should cost: clever ideas cost 1 point less.', ideaDiscount: 1 },
+    { id: 'builder', name: 'Builder', desc: "Repairs and barricades hold a shelter together: +1 Safety, every day.", need: { safety: 1 } },
+    { id: 'officer', name: 'Officer', desc: 'Trained to spot what a room is hiding: searching a store costs nothing.', freeSearch: true },
+    { id: 'soldier', name: 'Soldier', desc: "Discipline keeps a shelter's defenses steady: +1 Safety, every day.", need: { safety: 1 } },
+    { id: 'teacher', name: 'Teacher', desc: 'Keeps a group organized enough to actually use what it has: +1 Warmth, every day.', need: { warmth: 1 } },
+    { id: 'lawyer', name: 'Lawyer', desc: 'Never takes the first offer, and never gives up after one no: this team gets one extra round of counter-offers in any trade.', extraCounter: true },
+    { id: 'psychologist', name: 'Psychologist', desc: "Reads a room, and a council, better than most: this team's council trust shifts a little further on every night decision.", trustBoost: true },
+    { id: 'vet', name: 'Vet', desc: 'A sense for nutrition and triage that reaches further than just animals: +1 Food, every day.', need: { food: 1 } }
+  ];
+
+  var DEPENDENT_TYPES = [
+    { id: 'child', name: 'A Child', desc: "Raises this team's real safety needs beyond what adults alone would require: Safety need +1, every day.", need: { safety: 1 } },
+    { id: 'elderly', name: 'An Elderly Person', desc: 'More vulnerable to the cold than the rest of the team: Warmth need +1, every day.', need: { warmth: 1 } },
+    { id: 'pregnant', name: 'A Pregnant Team Member', desc: 'Raises both nutritional and medical needs: Food and Medicine need +1 each, every day.', need: { food: 1, medicine: 1 } },
+    { id: 'disabled', name: 'A Team Member with a Disability', desc: 'Changes what "safe" actually has to mean for this team: Safety need +1, every day.', need: { safety: 1 } },
+    { id: 'infant', name: 'An Infant', desc: 'Needs clean water and medical readiness at a scale that is easy to underestimate: Water and Medicine need +1 each, every day.', need: { water: 1, medicine: 1 } }
+  ];
+
+  function roleById(id) { var f = null; NPC_ROLES.forEach(function (r) { if (r.id === id) f = r; }); return f; }
+  function depById(id) { var f = null; DEPENDENT_TYPES.forEach(function (d) { if (d.id === id) f = d; }); return f; }
+  function applyRole(t, role) {
+    if (!role) return;
+    if (role.need) NEEDS.forEach(function (n) { t.bonus[n] += (role.need[n] || 0); });
+    if (role.dmgReduce) t.npcDmgReduce = role.dmgReduce;
+    if (role.ideaDiscount) t.npcIdeaDiscount = role.ideaDiscount;
+    if (role.freeSearch) t.npcFreeSearch = true;
+    if (role.extraCounter) t.npcExtraCounter = true;
+    if (role.trustBoost) t.npcTrustBoost = true;
+  }
+  function applyDependent(t, dep) {
+    if (!dep || !dep.need) return;
+    NEEDS.forEach(function (n) { t.extraNeed[n] += (dep.need[n] || 0); });
+  }
 
   var STORES_MALL = [
     { id: 'super', name: 'Supermarket', sup: { food: 3, water: 1 }, cost: 4 },
@@ -42,13 +101,18 @@
     { id: 'watch', name: 'Watch kiosk', sup: {}, cost: 1, trap: true }
   ];
   var HIDDEN_MALL = [
-    { store: 'baby', name: 'A backroom pallet of pet food, never opened.', sup: { food: 1 } },
-    { store: 'hard', name: 'A locked cage of extra tools in the back.', sup: { safety: 1 } },
-    { store: 'elec', name: 'A shelf of backup batteries behind the counter.', sup: { power: 1 } }
+    { store: 'baby', name: 'A backroom pallet of pet food, never opened.', sup: { food: 1 },
+      lesson: 'Pet food is edible for humans in a real emergency, and it is one of the most overlooked food sources in any building.' },
+    { store: 'hard', name: 'A locked cage of extra tools in the back.', sup: { safety: 1 },
+      lesson: 'A working tool kit multiplies what one team can repair, barricade, or build, long after any one crisis passes.' },
+    { store: 'elec', name: 'A shelf of backup batteries behind the counter.', sup: { power: 1 },
+      lesson: 'Keeping a backup power source separate from your main supply protects you if the main one fails.' }
   ];
   var IDEAS_MALL = [
-    { id: 'm1', name: 'Strip the department store mannequins', text: 'Pull the display clothing off every mannequin in the store.', cost: 1, gain: { warmth: 1 } },
-    { id: 'm2', name: "Rig the mall's own backup generator", text: 'Get the loading-dock generator running on whatever fuel is left.', cost: 2, gain: { power: 2 } }
+    { id: 'm1', name: 'Strip the department store mannequins', text: 'Pull the display clothing off every mannequin in the store.', cost: 1, gain: { warmth: 1 },
+      lesson: 'Layering clothing traps air between layers, which insulates far better than one thick layer of the same total weight.' },
+    { id: 'm2', name: "Rig the mall's own backup generator", text: 'Get the loading-dock generator running on whatever fuel is left.', cost: 2, gain: { power: 2 },
+      lesson: 'A generator is a system to manage, with fuel, maintenance, and ventilation, not a switch to flip and forget.' }
   ];
 
   var STORES_AIRPORT = [
@@ -75,13 +139,18 @@
     { id: 'ap_perfume', name: 'Duty-Free Perfume Counter', sup: {}, cost: 2, trap: true }
   ];
   var HIDDEN_AIRPORT = [
-    { store: 'ap_duty', name: 'A sealed case of bottled water behind the counter.', sup: { water: 2 } },
-    { store: 'ap_bag', name: "An unclaimed bag with a traveler's own medicine inside.", sup: { medicine: 1 } },
-    { store: 'ap_maint', name: 'A spare can of generator fuel on the shelf.', sup: { power: 2 } }
+    { store: 'ap_duty', name: 'A sealed case of bottled water behind the counter.', sup: { water: 2 },
+      lesson: 'Sealed, factory-bottled water is one of the safest water sources in a crisis, because it was never exposed to contamination.' },
+    { store: 'ap_bag', name: "An unclaimed bag with a traveler's own medicine inside.", sup: { medicine: 1 },
+      lesson: 'Checking what others already carried, like lost luggage, can turn up supplies faster than trying to make your own.' },
+    { store: 'ap_maint', name: 'A spare can of generator fuel on the shelf.', sup: { power: 2 },
+      lesson: 'Maintenance and utility rooms are usually the richest, most overlooked source of power and tools in any large building.' }
   ];
   var IDEAS_AIRPORT = [
-    { id: 'a1', name: 'Siphon jet fuel from a parked plane', text: 'Draw fuel from the tank to run a generator.', cost: 2, gain: { power: 3 } },
-    { id: 'a2', name: 'Raid the de-icing truck', text: "Rig the truck's heating system for warmth.", cost: 1, gain: { warmth: 2 } }
+    { id: 'a1', name: 'Siphon jet fuel from a parked plane', text: 'Draw fuel from the tank to run a generator.', cost: 2, gain: { power: 3 },
+      lesson: "Fuel can be redirected between systems it wasn't designed for, but doing so safely takes real caution around fumes and sparks." },
+    { id: 'a2', name: 'Raid the de-icing truck', text: "Rig the truck's heating system for warmth.", cost: 1, gain: { warmth: 2 },
+      lesson: 'Specialized equipment, like a de-icing heater, can often be repurposed for a different need than the one it was built for.' }
   ];
 
   var STORES_HOSPITAL = [
@@ -107,13 +176,18 @@
     { id: 'hp_morgue', name: 'The Morgue', sup: {}, cost: 1, trap: true }
   ];
   var HIDDEN_HOSPITAL = [
-    { store: 'hp_pharm', name: 'A second, locked narcotics cabinet behind the counter.', sup: { medicine: 2 } },
-    { store: 'hp_blood', name: "A backup battery kept to protect the fridge's cold chain.", sup: { power: 1 } },
-    { store: 'hp_morgue', name: 'Extra linens and blankets kept in cold storage.', sup: { warmth: 1 } }
+    { store: 'hp_pharm', name: 'A second, locked narcotics cabinet behind the counter.', sup: { medicine: 2 },
+      lesson: 'Medical supplies are triaged by urgency, not by who finds them first. The sickest need medicine before anyone else.' },
+    { store: 'hp_blood', name: "A backup battery kept to protect the fridge's cold chain.", sup: { power: 1 },
+      lesson: 'Anything that must stay cold, like medicine or food, needs its own backup power, because losing power loses the supply.' },
+    { store: 'hp_morgue', name: 'Extra linens and blankets kept in cold storage.', sup: { warmth: 1 },
+      lesson: 'The most overlooked rooms are often the ones nobody wants to search, but real need does not care about comfort.' }
   ];
   var IDEAS_HOSPITAL = [
-    { id: 'h1', name: 'Drain IV saline bags', text: 'Sterile saline can be boiled down into drinking water.', cost: 1, gain: { water: 2 } },
-    { id: 'h2', name: "Rewire the hospital's backup generator", text: 'Reroute backup power to your own ward.', cost: 2, gain: { power: 2 } }
+    { id: 'h1', name: 'Drain IV saline bags', text: 'Sterile saline can be boiled down into drinking water.', cost: 1, gain: { water: 2 },
+      lesson: 'Sterile saline is mostly salt water. Boiling or distilling it can recover clean drinking water from an unexpected source.' },
+    { id: 'h2', name: "Rewire the hospital's backup generator", text: 'Reroute backup power to your own ward.', cost: 2, gain: { power: 2 },
+      lesson: 'Hospitals route power to life support first. Rerouting it elsewhere always has a real cost to someone else.' }
   ];
 
   var STORES_SCHOOL = [
@@ -139,20 +213,65 @@
     { id: 'sc_music', name: 'Music Room', sup: {}, cost: 2, trap: true }
   ];
   var HIDDEN_SCHOOL = [
-    { store: 'sc_lab', name: 'A box of water purification tablets kept for experiments.', sup: { water: 2 } },
-    { store: 'sc_pantry', name: 'A walk-in freezer nobody has checked yet.', sup: { food: 2 } },
-    { store: 'sc_grounds', name: 'Spare fuel cans kept for the mowers and generators.', sup: { power: 1 } }
+    { store: 'sc_lab', name: 'A box of water purification tablets kept for experiments.', sup: { water: 2 },
+      lesson: 'Chemical purification tablets kill most pathogens in about 30 minutes and are far lighter to carry than a filter.' },
+    { store: 'sc_pantry', name: 'A walk-in freezer nobody has checked yet.', sup: { food: 2 },
+      lesson: 'A freezer without power still protects food for hours if it stays shut. Opening it to check wastes the cold you have left.' },
+    { store: 'sc_grounds', name: 'Spare fuel cans kept for the mowers and generators.', sup: { power: 1 },
+      lesson: 'Groundskeeping and maintenance sheds are often the single richest source of fuel and tools on a large property.' }
   ];
   var IDEAS_SCHOOL = [
-    { id: 's1', name: 'Rig the boiler to run longer', text: 'Keep it running past its normal hours on scavenged fuel.', cost: 2, gain: { warmth: 2 } },
-    { id: 's2', name: 'Distill the lab chemicals', text: "The science lab's own equipment can purify questionable water.", cost: 1, gain: { water: 1 } }
+    { id: 's1', name: 'Rig the boiler to run longer', text: 'Keep it running past its normal hours on scavenged fuel.', cost: 2, gain: { warmth: 2 },
+      lesson: "Extending a heat source's run time means feeding it carefully and steadily, not piling on more fuel all at once." },
+    { id: 's2', name: 'Distill the lab chemicals', text: "The science lab's own equipment can purify questionable water.", cost: 1, gain: { water: 1 },
+      lesson: 'Distillation separates water from contaminants by evaporating and recondensing it. It is slow, but one of the most reliable purification methods there is.' },
+    { id: 's3', name: 'Filter seawater at the shore', text: 'The ocean is close enough to walk to and filter.', cost: 1, gain: { water: 2 },
+      lesson: 'Seawater will dehydrate you faster than it hydrates you if drunk directly. It must be desalinated, by boiling and recondensing or by filtering, before it is safe.' }
+  ];
+
+  var STORES_HOTEL = [
+    { id: 'ht_restaurant', name: 'Hotel Restaurant', sup: { food: 3, water: 1 }, cost: 4 },
+    { id: 'ht_kitchen', name: 'Banquet Kitchen', sup: { food: 2, water: 1 }, cost: 3 },
+    { id: 'ht_minibar', name: 'Room Minibars', sup: { food: 1, water: 1 }, cost: 1 },
+    { id: 'ht_pharmacy', name: 'Concierge First-Aid Desk', sup: { medicine: 2, safety: 1 }, cost: 3 },
+    { id: 'ht_spa', name: 'Spa and Wellness Center', sup: { warmth: 2, water: 1 }, cost: 3 },
+    { id: 'ht_laundry', name: 'Laundry Service', sup: { warmth: 2 }, cost: 2 },
+    { id: 'ht_boiler', name: 'Boiler and Heating Plant', sup: { warmth: 3 }, cost: 4 },
+    { id: 'ht_gen', name: 'Backup Generator Room', sup: { power: 3 }, cost: 4 },
+    { id: 'ht_maint', name: 'Maintenance Workshop', sup: { power: 1, safety: 1 }, cost: 2 },
+    { id: 'ht_security', name: 'Hotel Security Office', sup: { safety: 3 }, cost: 3 },
+    { id: 'ht_pool', name: 'Pool and Poolside Bar', sup: { water: 2 }, cost: 2 },
+    { id: 'ht_lobby', name: 'Lobby Lounge', sup: { food: 1, safety: 1 }, cost: 2 },
+    { id: 'ht_linen', name: 'Linen and Housekeeping Closet', sup: { warmth: 2 }, cost: 2 },
+    { id: 'ht_business', name: 'Business Center', sup: { power: 1 }, cost: 1 },
+    { id: 'ht_rooftop', name: 'Rooftop Bar', sup: { safety: 1 }, cost: 1 },
+    { id: 'ht_chapel', name: 'Wedding Chapel Hall', sup: { safety: 1 }, cost: 1 },
+    { id: 'ht_dock', name: 'Loading Dock Storage', sup: { food: 2, water: 1 }, cost: 3 },
+    { id: 'ht_giftshop', name: 'Hotel Gift Shop', sup: {}, cost: 2, trap: true },
+    { id: 'ht_jewelry', name: 'Jewelry Boutique', sup: {}, cost: 3, trap: true },
+    { id: 'ht_casino', name: 'Casino Floor', sup: {}, cost: 2, trap: true }
+  ];
+  var HIDDEN_HOTEL = [
+    { store: 'ht_pool', name: "A filtration tank feeding the pool from the river outside.", sup: { water: 2 },
+      lesson: "A pool's own filtration system can sometimes be redirected to filter river or rain water for drinking, with real caution." },
+    { store: 'ht_minibar', name: 'A locked stockroom behind the minibar shelves.', sup: { food: 1 },
+      lesson: 'Small, individually packaged supplies are easy to overlook but add up fast across many rooms.' },
+    { store: 'ht_maint', name: 'A spare, charged generator battery in the workshop.', sup: { power: 1 },
+      lesson: 'Keeping a charged spare battery on hand bridges the gap while a main power system is being repaired.' }
+  ];
+  var IDEAS_HOTEL = [
+    { id: 'ht1', name: 'Draw and boil river water', text: 'The river runs close enough to draw from and boil clean.', cost: 1, gain: { water: 2 },
+      lesson: 'Moving water, like a river, is generally safer to draw from than standing water, but it still must be boiled or filtered before drinking.' },
+    { id: 'ht2', name: 'Rig the boiler to the river intake', text: "Reroute the heating plant's water intake from the river.", cost: 2, gain: { warmth: 2 },
+      lesson: 'Redirecting an intake only helps if you also filter or boil what comes through it. A new source does not mean a clean one.' }
   ];
 
   var LOCATIONS = [
     { id: 'mall', name: 'The Mall', desc: 'A shopping mall, turned shelter.', stores: STORES_MALL, hidden: HIDDEN_MALL, ideas: IDEAS_MALL },
     { id: 'airport', name: 'The Airport', desc: 'A grounded airport terminal, turned shelter.', stores: STORES_AIRPORT, hidden: HIDDEN_AIRPORT, ideas: IDEAS_AIRPORT },
     { id: 'hospital', name: 'The Hospital', desc: 'A hospital running on what is left, turned shelter.', stores: STORES_HOSPITAL, hidden: HIDDEN_HOSPITAL, ideas: IDEAS_HOSPITAL },
-    { id: 'school', name: 'The Boarding School', desc: 'A boarding school far from town, turned shelter.', stores: STORES_SCHOOL, hidden: HIDDEN_SCHOOL, ideas: IDEAS_SCHOOL }
+    { id: 'school', name: 'The Boarding School', desc: 'A boarding school far from town, turned shelter, with the ocean just down the hill.', stores: STORES_SCHOOL, hidden: HIDDEN_SCHOOL, ideas: IDEAS_SCHOOL },
+    { id: 'hotel', name: 'The Hotel', desc: 'A hotel beside a river, turned shelter.', stores: STORES_HOTEL, hidden: HIDDEN_HOTEL, ideas: IDEAS_HOTEL }
   ];
 
   var CRISES = [
@@ -290,17 +409,19 @@
     function rules(back) {
       var html = h2('How to Play') +
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
-        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 12 teams of 2 to 4 players choose a shelter location, then set up alliances. The game runs for ' + DAYS + ' days.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 12 teams of 2 to 4 players choose a shelter location, set up alliances, then each team picks a crew specialist and, if it wants, dependents to shelter. The game runs for ' + DAYS + ' days.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div><div class="mv-sm">A crew specialist does not play the game, but lends the team a lasting skill (a doctor adds medicine every day, an officer searches for free, a lawyer gets an extra round of counter-offers, and so on). Dependents, like a child, an elderly team member, or a pregnant team member, do not play either, but raise what the team actually needs to survive, every single day, whether or not that need is the day\'s named crisis.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores, spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending.</div></div>' +
-        '<div class="mv-box"><div class="mv-tag">Hidden Resources</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend 1 point to search it. A search is never a sure thing ahead of time, but a find lasts the rest of the game.</div></div>' +
-        '<div class="mv-box"><div class="mv-tag">Clever Ideas</div><div class="mv-sm">Each location has one-time ideas any team can try once, for a point cost and a lasting gain. Once a team uses an idea, that team cannot use it again.</div></div>' +
-        '<div class="mv-box"><div class="mv-tag">Bargaining</div><div class="mv-sm">After claiming, each team may offer another team one of its stores in exchange for points or one of their stores. The other team accepts or declines. Trading is optional every day.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Hidden Resources and Booby Traps</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend a point to search it. Most of the time a search pays off and the find lasts the rest of the game, but sometimes it is a booby trap instead, costing the team health. Either way, the result comes with a real, short lesson worth remembering.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Clever Ideas</div><div class="mv-sm">Each location has one-time ideas any team can try once, for a point cost and a lasting gain. Once a team uses an idea, that team cannot use it again. Each idea also explains the real reason it actually works.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Bargaining</div><div class="mv-sm">After claiming, each team may offer another team one of its stores in exchange for points or one of their stores. The other team may accept, decline, or send back a counter-offer before deciding. Trading is optional every day.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">The Crisis</div><div class="mv-sm">Each day ends with a crisis that demands certain needs. The radio forecast hints at it along with a decoy, so only one report is true. A team\'s own stores, half of its allies\' stores, and a share of everyone\'s pooled supply all count toward covering the need. Falling short costs health. Covering it fully gains a point of health back.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Adapting</div><div class="mv-sm">When a team falls short, the reckoning names the need that hurt it most and gives a short, real tip for handling that kind of shortfall better next time.</div></div>' +
         (moral
           ? '<div class="mv-box"><div class="mv-tag">Store Policies (Moral Mode)</div><div class="mv-sm">After claiming, each team sets a secret policy on every store it owns: Open Door shares half with everyone and keeps half, Trade keeps three quarters and shares a quarter, Hoard keeps everything and shares nothing. A shelter whose shared stock runs too thin builds strain, and at 3 strain the whole shelter falls for every team.</div></div>' +
             '<div class="mv-box"><div class="mv-tag">Night Decisions (Moral Mode)</div><div class="mv-sm">Each night brings a moral choice. Giving costs points but raises council trust. Keeping gains points but lowers it. Some choices are sealed and private, some are made in the open. Allied teams may report their choice to each other, truthfully or not, backed by a stake of points, and allies can trust, doubt, or ignore each report. A team whose council trust falls to zero is expelled from the shelter.</div></div>'
           : '') +
-        '<div class="mv-box"><div class="mv-tag">Winning</div><div class="mv-sm">The game ends when one team remains, the days run out, or (in moral mode) the shelter falls. Survivors are ranked by health' + (moral ? ', council trust,' : '') + ' and how useful their claimed stores were. The full record at the end shows how every team actually played.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Winning</div><div class="mv-sm">The game ends when one team remains, the days run out, or (in moral mode) the shelter falls. Survivors are ranked by health' + (moral ? ', council trust,' : '') + ' and how useful their claimed stores were. The full record at the end shows how every team actually played, and collects what everyone\'s searches, traps, and ideas actually taught, win or lose.</div></div>' +
         btn('Back', back || pickLocation, 'alt');
       R('How to Play', html);
     }
@@ -349,14 +470,37 @@
             else if (counts[g] < 2) groups = groups.map(function (x) { return x === parseInt(g, 10) ? 0 : x; });
           });
           if (bad) { draw(bad); return; }
-          begin(names, groups);
+          crewPhase(names, groups);
         }) + btn('Back', setup, 'alt');
         R('Alliances', html);
       }
       draw('');
     }
 
-    function begin(names, groups) {
+    function crewPhase(names, groups) {
+      var crewPicks = names.map(function () { return NPC_ROLES[0].id; });
+      var depPicks = names.map(function () { return 'none'; });
+      function draw() {
+        var html = h2('Assign Your Crew') +
+          nt('Each team may add one specialist, who does not play but lends a skill, and may take on dependents, who do not play either but raise what the team actually needs to survive, every day.');
+        names.forEach(function (nm, i) {
+          html += '<div class="mv-box"><div class="mv-ct">' + esc(nm) + '</div>' +
+            '<div class="mv-tag" style="margin-top:8px;">Crew specialist</div><select class="mv-sel" onchange="MallEngine.h(' + act((function (idx) { return function (v) { crewPicks[idx] = v; }; })(i)) + ',this.value)">' +
+            NPC_ROLES.map(function (r) { return '<option value="' + r.id + '"' + (crewPicks[i] === r.id ? ' selected' : '') + '>' + esc(r.name) + ' - ' + esc(r.desc) + '</option>'; }).join('') + '</select>' +
+            '<div class="mv-tag" style="margin-top:8px;">Dependents sheltering with them</div><select class="mv-sel" onchange="MallEngine.h(' + act((function (idx) { return function (v) { depPicks[idx] = v; }; })(i)) + ',this.value)">' +
+            '<option value="none"' + (depPicks[i] === 'none' ? ' selected' : '') + '>None</option>' +
+            DEPENDENT_TYPES.map(function (d) { return '<option value="' + d.id + '"' + (depPicks[i] === d.id ? ' selected' : '') + '>' + esc(d.name) + ' - ' + esc(d.desc) + '</option>'; }).join('') + '</select>' +
+            '</div>';
+        });
+        html += btn('Start the Shelter', function () { begin(names, groups, crewPicks, depPicks); }) + btn('Back', alliances, 'alt');
+        R('Crew and Dependents', html);
+      }
+      draw();
+    }
+
+    function begin(names, groups, crewPicks, depPicks) {
+      crewPicks = crewPicks || names.map(function () { return null; });
+      depPicks = depPicks || names.map(function () { return 'none'; });
       var n = names.length;
       var M = Math.max(12, n * 2 + 2);
       var traps = M >= 16 ? 4 : 3;
@@ -365,8 +509,13 @@
       var pool = good.concat(bad).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
       S = {
         teams: names.map(function (nm, i) {
-          return { id: i, name: nm, size: TEAMS[i].size, health: 8, trust: 5, points: 8, stores: [], pol: {}, alive: true, group: groups[i],
-            truths: 0, lies: 0, gave: 0, kept: 0, hist: [], out: '', bonus: zero(), usedIdeas: {}, searched: {} };
+          var t = { id: i, name: nm, size: TEAMS[i].size, health: 8, trust: 5, points: 8, stores: [], pol: {}, alive: true, group: groups[i],
+            truths: 0, lies: 0, gave: 0, kept: 0, hist: [], out: '', bonus: zero(), usedIdeas: {}, searched: {}, trapLessons: {},
+            extraNeed: zero(), npcDmgReduce: 0, npcIdeaDiscount: 0, npcFreeSearch: false, npcExtraCounter: false, npcTrustBoost: false,
+            crewId: crewPicks[i], depId: depPicks[i] };
+          applyRole(t, roleById(crewPicks[i]));
+          applyDependent(t, depById(depPicks[i]));
+          return t;
         }),
         pool: pool, owner: {}, day: 0, strain: 0, pot: 0, locId: loc.id, locName: loc.name,
         crises: shuffle(CRISES).slice(0, DAYS - 1).concat([FINAL_CRISIS]),
@@ -379,7 +528,16 @@
     function strip() {
       var h = '<div class="mv-chips">';
       S.teams.forEach(function (t) {
-        h += '<div class="mv-chip' + (t.alive ? '' : ' out') + '">' + tname(t) + (t.alive ? ' - health ' + t.health + ', ' + t.points + ' pts' + (t.group ? ', A' + t.group : '') : ' - out') + '</div>';
+        var role = roleById(t.crewId);
+        h += '<div class="mv-chip' + (t.alive ? '' : ' out') + '">' + tname(t) + (t.alive ? ' - health ' + t.health + ', ' + t.points + ' pts' + (t.group ? ', A' + t.group : '') + (role ? ', ' + esc(role.name) : '') : ' - out') + '</div>';
+      });
+      return h + '</div>';
+    }
+    function crewBoard() {
+      var h = '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div>';
+      S.teams.forEach(function (t) {
+        var role = roleById(t.crewId), dep = depById(t.depId);
+        h += '<div class="mv-sm" style="color:var(--tx);">' + tname(t) + ': ' + (role ? esc(role.name) : 'No specialist') + (dep ? ', sheltering ' + esc(dep.name) : '') + '</div>';
       });
       return h + '</div>';
     }
@@ -419,6 +577,7 @@
         : 'Radio: reports of ' + c.hint + '. Rumors of ' + decoy.hint + '. Only one of them is true.';
       S.cur.forecast = fc;
       R('Day ' + S.day, h2('Day ' + S.day + ' of ' + DAYS + ' - ' + loc.name) + strip() +
+        (S.day === 1 ? crewBoard() : '') +
         '<div class="mv-box"><div class="mv-tag">Radio forecast</div>' + esc(fc) + '</div>' +
         ownedBoard() +
         (moral ? '<div class="mv-box"><div class="mv-tag">Shelter strain: ' + S.strain + ' of 3</div><div class="mv-sm">If the shared stock stays too thin, strain rises. At 3 the shelter falls and every team loses.</div></div>' : '') +
@@ -431,11 +590,12 @@
       order = S.day === 1 ? shuffle(order) : order.sort(function (a, b) { return a.health - b.health; });
       turns(order, function (t, next) {
         var sel = {};
+        function ideaCost(idea) { return Math.max(1, idea.cost - (t.npcIdeaDiscount || 0)); }
         function total() {
           var c = 0, n = 0;
           Object.keys(sel).forEach(function (k) {
             if (!sel[k]) return;
-            if (k.indexOf('idea:') === 0) { var ii = ideaById(k.slice(5)); if (ii) c += ii.cost; }
+            if (k.indexOf('idea:') === 0) { var ii = ideaById(k.slice(5)); if (ii) c += ideaCost(ii); }
             else { c += STORE[k].cost; n++; }
           });
           return { c: c, n: n };
@@ -444,14 +604,24 @@
           var opts3 = [];
           ids.forEach(function (id) { hiddenFor(id).forEach(function (hh) { if (!t.searched[id]) opts3.push({ store: id, hh: hh }); }); });
           if (!opts3.length) { cb(); return; }
+          var lastMsg = '';
           function draw2() {
             var html = h2(tname(t) + ': Search the Shelves') +
-              nt('A newly claimed store may hold more than it shows. Searching costs 1 point and is never a sure thing ahead of time.');
+              nt('A newly claimed store may hold more than it shows. Searching costs ' + (t.npcFreeSearch ? 0 : 1) + ' point' + (t.npcFreeSearch ? '' : ' and is never a sure thing: sometimes it is a booby trap instead of a find') + '.');
+            if (lastMsg) html += '<div class="mv-box' + (lastMsg.indexOf('Booby trap') === 0 ? ' bad' : ' good') + '"><div class="mv-sm" style="color:var(--tx);">' + esc(lastMsg) + '</div></div>';
             opts3.forEach(function (o) {
               html += card('Search ' + esc(STORE[o.store].name), esc(o.hh.name), function () {
-                t.points = Math.max(0, t.points - 1);
+                t.points = Math.max(0, t.points - (t.npcFreeSearch ? 0 : 1));
                 t.searched[o.store] = true;
-                NEEDS.forEach(function (n) { t.bonus[n] += (o.hh.sup[n] || 0); });
+                if (Math.random() < 0.3) {
+                  var bt = BOOBY_TRAPS[Math.floor(Math.random() * BOOBY_TRAPS.length)];
+                  t.health = Math.max(0, t.health - 1);
+                  t.trapLessons[bt.lesson] = true;
+                  lastMsg = 'Booby trap! ' + bt.text + ' Health -1. ' + bt.lesson;
+                } else {
+                  NEEDS.forEach(function (n) { t.bonus[n] += (o.hh.sup[n] || 0); });
+                  lastMsg = 'Found it: ' + o.hh.name + ' ' + o.hh.lesson;
+                }
                 opts3 = opts3.filter(function (x) { return x !== o; });
                 draw2();
               });
@@ -478,7 +648,7 @@
               if (t.usedIdeas[idea.id]) {
                 html += '<div class="mv-card taken"><div class="mv-ct">' + esc(idea.name) + '</div><div class="mv-cs">Already used by your team.</div></div>';
               } else {
-                html += card(esc(idea.name), esc(idea.text) + ' Costs ' + idea.cost + ' pts, gains ' + needText(idea.gain) + '.', function () { var k = 'idea:' + idea.id; sel[k] = !sel[k]; draw(); }, !!sel['idea:' + idea.id]);
+                html += card(esc(idea.name), esc(idea.text) + ' Costs ' + ideaCost(idea) + ' pts, gains ' + needText(idea.gain) + '. ' + esc(idea.lesson || ''), function () { var k = 'idea:' + idea.id; sel[k] = !sel[k]; draw(); }, !!sel['idea:' + idea.id]);
               }
             });
           }
@@ -511,7 +681,7 @@
           var targets = alive().filter(function (q) { return q !== t; });
           if (!targets.length || !t.stores.length) { next(); return; }
           var html = h2(tname(t) + ': Propose a Trade') +
-            nt('Your team may offer a store it holds to another team in exchange for points or one of their stores. Trading is optional.');
+            nt('Your team may offer a store it holds to another team in exchange for points or one of their stores. Trading is optional. Negotiation tip: anchor your first ask a little higher than what you would actually accept. It leaves room for a concession that still feels like a win to both sides.');
           targets.forEach(function (q) {
             html += card(tname(q), q.stores.length + ' store(s) held, ' + q.points + ' pts', function () { buildOffer(q); });
           });
@@ -537,28 +707,59 @@
               });
             }
             html += btn(give ? 'Send Offer' : 'Choose a store to give', function () {
-              cover(target, function () { reviewOffer(target, give, wantStore, wantPts); }, 'A trade offer has come in from ' + tname(t) + '.');
+              cover(target, function () { reviewOffer(target, give, wantStore, wantPts, 1); }, 'A trade offer has come in from ' + tname(t) + '.');
             }, '', !give) + btn('Cancel', askTarget, 'alt');
             R(t.name + ': Offer', html);
           }
           draw();
         }
-        function reviewOffer(target, give, wantStore, wantPts) {
+        function applyTrade(giver, giveId, receiver, wantStoreId, wantPts) {
+          giver.stores = giver.stores.filter(function (id) { return id !== giveId; });
+          receiver.stores.push(giveId); S.owner[giveId] = receiver.id; receiver.pol[giveId] = receiver.pol[giveId] || 'trade';
+          if (wantStoreId) {
+            receiver.stores = receiver.stores.filter(function (id) { return id !== wantStoreId; });
+            giver.stores.push(wantStoreId); S.owner[wantStoreId] = giver.id; giver.pol[wantStoreId] = giver.pol[wantStoreId] || 'trade';
+          } else if (wantPts) {
+            var paid = Math.min(wantPts, receiver.points); receiver.points -= paid; giver.points += paid;
+          }
+        }
+        function reviewOffer(target, give, wantStore, wantPts, round) {
+          var cap = (t.npcExtraCounter || target.npcExtraCounter) ? 3 : 2;
           var html = h2(tname(target) + ': Trade Offer') +
             nt(tname(t) + ' offers ' + esc(STORE[give].name) + ' (' + supText(STORE[give]) + ') for ' +
-              (wantStore ? esc(STORE[wantStore].name) : wantPts + ' point(s)') + '.');
+              (wantStore ? esc(STORE[wantStore].name) : wantPts + ' point(s)') + '.' +
+              (round < cap ? ' Negotiation tip: a counter-offer costs nothing to propose, and often lands a better deal than a flat decline.' : ''));
           html += btn('Accept the Trade', function () {
-            t.stores = t.stores.filter(function (id) { return id !== give; });
-            target.stores.push(give); S.owner[give] = target.id; target.pol[give] = target.pol[give] || 'trade';
-            if (wantStore) {
-              target.stores = target.stores.filter(function (id) { return id !== wantStore; });
-              t.stores.push(wantStore); S.owner[wantStore] = t.id; t.pol[wantStore] = t.pol[wantStore] || 'trade';
-            } else if (wantPts) {
-              var paid = Math.min(wantPts, target.points); target.points -= paid; t.points += paid;
-            }
+            applyTrade(t, give, target, wantStore, wantPts);
             cover(t, next, 'The trade with ' + tname(target) + ' was accepted.');
-          }) + btn('Decline the Trade', function () { cover(t, next, 'The trade with ' + tname(target) + ' was declined.'); }, 'alt');
+          });
+          if (round < cap) {
+            html += btn('Counter Offer', function () { counterOffer(target, give, wantStore, wantPts, round); }, 'alt');
+          }
+          html += btn('Decline the Trade', function () { cover(t, next, 'The trade with ' + tname(target) + ' was declined.'); }, 'alt');
           R(target.name + ': Offer', html);
+        }
+        function counterOffer(target, give, origWantStore, origWantPts, round) {
+          var cWantStore = origWantStore, cWantPts = origWantPts;
+          function draw() {
+            var html = h2(tname(target) + ': Counter Offer') +
+              nt('Adjust what your team wants back for ' + esc(STORE[give].name) + ' (' + supText(STORE[give]) + ').');
+            html += '<div class="mv-tag">You want back: points</div><div class="mv-seg">' +
+              [0, 1, 2, 3, 4].map(function (p) {
+                return '<button class="' + (cWantStore === null && cWantPts === p ? 'on' : '') + '" onclick="MallEngine.h(' + act(function () { cWantPts = p; cWantStore = null; draw(); }) + ')">' + p + ' pts</button>';
+              }).join('') + '</div>';
+            if (t.stores.length) {
+              html += '<div class="mv-tag" style="margin-top:10px;">Or one of their stores</div>';
+              t.stores.forEach(function (id) {
+                html += card(esc(STORE[id].name) + ' (theirs)', supText(STORE[id]), function () { cWantStore = id; draw(); }, cWantStore === id);
+              });
+            }
+            html += btn('Send Counter', function () {
+              cover(t, function () { reviewOffer(target, give, cWantStore, cWantPts, round + 1); }, 'A counter-offer has come back from ' + tname(target) + '.');
+            }) + btn('Decline the Trade', function () { cover(t, next, 'The trade with ' + tname(target) + ' was declined.'); }, 'alt');
+            R(target.name + ': Counter', html);
+          }
+          draw();
         }
         askTarget();
       }, afterClaim);
@@ -690,11 +891,15 @@
         act0.forEach(function (t) {
           var ch = cur.sealed[t.id] || 'keep';
           if (ch === 'give') {
-            var paid = Math.min(t.points, dec.cost); t.points -= paid; t.trust += dec.t; t.gave++;
-            notes[t.id].push('Night decision: GAVE. -' + paid + ' pts, council trust +' + dec.t + '.');
+            var paid = Math.min(t.points, dec.cost); t.points -= paid;
+            var tgain = dec.t + (t.npcTrustBoost ? 1 : 0);
+            t.trust += tgain; t.gave++;
+            notes[t.id].push('Night decision: GAVE. -' + paid + ' pts, council trust +' + tgain + '.');
           } else {
-            t.points += dec.gain; t.trust -= dec.t; t.kept++;
-            notes[t.id].push('Night decision: KEPT. +' + dec.gain + ' pts, council trust -' + dec.t + '.');
+            t.points += dec.gain;
+            var tloss = dec.t + (t.npcTrustBoost ? 1 : 0);
+            t.trust -= tloss; t.kept++;
+            notes[t.id].push('Night decision: KEPT. +' + dec.gain + ' pts, council trust -' + tloss + '.');
           }
           t.hist.push({ pair: dec.pair || '', type: dec.type, choice: ch });
         });
@@ -732,19 +937,26 @@
       var nTeams = act0.length;
       var allDamage = {};
       act0.forEach(function (t) {
-        var own = ownSupply(t), pact = pactSupply(t), short = 0, lines = [];
-        Object.keys(crisis.need).forEach(function (n) {
+        var own = ownSupply(t), pact = pactSupply(t), short = 0, lines = [], worstNeed = null, worstSf = 0;
+        var needKeys = {};
+        Object.keys(crisis.need).forEach(function (n) { needKeys[n] = true; });
+        NEEDS.forEach(function (n) { if (t.extraNeed[n]) needKeys[n] = true; });
+        Object.keys(needKeys).forEach(function (n) {
           var sup = 1 + own[n] + pact[n] + (nTeams ? pool[n] / nTeams : 0);
-          var need = crisis.need[n];
+          var need = (crisis.need[n] || 0) + (t.extraNeed[n] || 0);
           var sf = Math.max(0, need - sup);
           short += sf;
+          if (sf > worstSf) { worstSf = sf; worstNeed = n; }
           lines.push(NL[n] + ': need ' + need + ', supply ' + r1(sup) + (sf > 0 ? ' (short ' + r1(sf) + ')' : ' (covered)'));
         });
-        var dmg = short > 0 ? Math.min(5, Math.ceil(short)) : 0;
+        var dmgRaw = short > 0 ? Math.min(5, Math.ceil(short)) : 0;
+        var dmg = (dmgRaw && t.npcDmgReduce) ? Math.max(0, dmgRaw - t.npcDmgReduce) : dmgRaw;
         if (dmg) t.health -= dmg; else t.health = Math.min(10, t.health + 1);
         allDamage[t.id] = dmg;
         notes[t.id].push(lines.join('. '));
+        if (t.npcDmgReduce && dmgRaw > dmg) notes[t.id].push('The team nurse softened the blow: damage reduced by ' + (dmgRaw - dmg) + '.');
         notes[t.id].push(dmg ? 'Health -' + dmg + '.' : 'All needs covered. Health +1.');
+        if (dmg && worstNeed) notes[t.id].push('Adapt: ' + ADAPT_TIPS[worstNeed]);
       });
 
       // strain
@@ -812,9 +1024,25 @@
     }
 
     function recap() {
+      var allLessons = {};
+      S.teams.forEach(function (t) {
+        Object.keys(t.searched).forEach(function (id) {
+          hiddenFor(id).forEach(function (hh) { if (hh.lesson) allLessons[hh.lesson] = true; });
+        });
+        Object.keys(t.usedIdeas).forEach(function (id) {
+          var idea = ideaById(id); if (idea && idea.lesson) allLessons[idea.lesson] = true;
+        });
+        Object.keys(t.trapLessons).forEach(function (l) { allLessons[l] = true; });
+      });
+      var lessonKeys = Object.keys(allLessons);
       var html = h2(moral ? 'What Your Choices Showed Under Pressure' : 'The Full Record') +
         nt(moral ? 'This is a record of how each team chose in this game. It shows behavior under these conditions. It is not a verdict on anyone.' : 'How each team fared.');
+      if (lessonKeys.length) {
+        html += '<div class="mv-box"><div class="mv-tag">What You Learned This Game</div>' +
+          lessonKeys.map(function (l) { return '<div class="mv-sm">' + esc(l) + '</div>'; }).join('') + '</div>';
+      }
       S.teams.forEach(function (t) {
+        var role = roleById(t.crewId), dep = depById(t.depId);
         var extra = '';
         if (moral) {
           var pairs = {};
@@ -831,7 +1059,9 @@
             (same ? 'Held the same choice from the public round to the higher-cost sealed round: ' + same + ' time(s).<br>' : '') +
             (gaps.length ? gaps.map(esc).join('<br>') + '<br>' : '');
         }
-        html += '<div class="mv-box"><div class="mv-ct">' + tname(t) + ' (' + t.size + ' players)' + (t.alive ? '' : ' - out') + '</div><div class="mv-sm">Health ' + Math.max(0, t.health) + '. ' + extra + (t.out ? esc(t.out) : '') + '</div></div>';
+        html += '<div class="mv-box"><div class="mv-ct">' + tname(t) + ' (' + t.size + ' players)' + (t.alive ? '' : ' - out') + '</div><div class="mv-sm">' +
+          (role ? 'Crew: ' + esc(role.name) + '. ' : '') + (dep ? 'Sheltered: ' + esc(dep.name) + '. ' : '') +
+          'Health ' + Math.max(0, t.health) + '. ' + extra + (t.out ? esc(t.out) : '') + '</div></div>';
       });
       html += btn('Play Again', pickLocation) + (opts.onClose ? btn('Close', function () { opts.onClose(); }, 'alt') : '');
       R('Record', html);
