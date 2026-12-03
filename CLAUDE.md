@@ -1083,6 +1083,17 @@ These have been re-locked on 2026-05-04 after repeated violations.
     offline-first PWA. This governs all future development on it,
     superseding any earlier terminology or recommendation that implied a
     runtime AI dependency.
+    - **Scope, per user clarification 2026-12-03: this rule applies to
+      games in this repo, not to every site.** It governs Survival today.
+      It does not apply to ACR Reader, ACR2, ACR Search, GESTUDY, GreatE,
+      LoadAI, LoadPlay's non-game features, LoadTasks, WSA, Attain, Attain
+      Jr, Load, Load Maps, LoadStudio, Study, or Load Survival (the
+      `/loadsurvival/` emergency-preparedness reference app — a
+      differently-purposed product despite the similar name, not a game,
+      and not covered here). If another game is added to the repo later,
+      whether this no-AI-runtime requirement extends to it is a separate
+      decision for the user to make at that time, not an automatic
+      inheritance from this rule.
     - **Two permanent play options, neither inferior to the other:**
       (1) **Multiplayer** — human teams playing against or alongside each
       other on the existing shared-device, pass-the-iPad system, unchanged.
