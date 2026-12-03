@@ -409,7 +409,7 @@
     function rules(back) {
       var html = h2('How to Play') +
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
-        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 12 teams of 2 to 4 players choose a shelter location, set up alliances, then each team picks a crew specialist and, if it wants, dependents to shelter. The game runs for ' + DAYS + ' days.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 12 teams of 2 to 4 players choose a shelter location, set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. The game runs for ' + DAYS + ' days.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div><div class="mv-sm">A crew specialist does not play the game, but lends the team a lasting skill (a doctor adds medicine every day, an officer searches for free, a lawyer gets an extra round of counter-offers, and so on). Dependents, like a child, an elderly team member, or a pregnant team member, do not play either, but raise what the team actually needs to survive, every single day, whether or not that need is the day\'s named crisis.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores, spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Hidden Resources and Booby Traps</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend a point to search it. Most of the time a search pays off and the find lasts the rest of the game, but sometimes it is a booby trap instead, costing the team health. Either way, the result comes with a real, short lesson worth remembering.</div></div>' +
@@ -478,24 +478,21 @@
     }
 
     function crewPhase(names, groups) {
-      var crewPicks = names.map(function () { return NPC_ROLES[0].id; });
-      var depPicks = names.map(function () { return 'none'; });
-      function draw() {
-        var html = h2('Assign Your Crew') +
-          nt('Each team may add one specialist, who does not play but lends a skill, and may take on dependents, who do not play either but raise what the team actually needs to survive, every day.');
-        names.forEach(function (nm, i) {
-          html += '<div class="mv-box"><div class="mv-ct">' + esc(nm) + '</div>' +
-            '<div class="mv-tag" style="margin-top:8px;">Crew specialist</div><select class="mv-sel" onchange="MallEngine.h(' + act((function (idx) { return function (v) { crewPicks[idx] = v; }; })(i)) + ',this.value)">' +
-            NPC_ROLES.map(function (r) { return '<option value="' + r.id + '"' + (crewPicks[i] === r.id ? ' selected' : '') + '>' + esc(r.name) + ' - ' + esc(r.desc) + '</option>'; }).join('') + '</select>' +
-            '<div class="mv-tag" style="margin-top:8px;">Dependents sheltering with them</div><select class="mv-sel" onchange="MallEngine.h(' + act((function (idx) { return function (v) { depPicks[idx] = v; }; })(i)) + ',this.value)">' +
-            '<option value="none"' + (depPicks[i] === 'none' ? ' selected' : '') + '>None</option>' +
-            DEPENDENT_TYPES.map(function (d) { return '<option value="' + d.id + '"' + (depPicks[i] === d.id ? ' selected' : '') + '>' + esc(d.name) + ' - ' + esc(d.desc) + '</option>'; }).join('') + '</select>' +
-            '</div>';
-        });
-        html += btn('Start the Shelter', function () { begin(names, groups, crewPicks, depPicks); }) + btn('Back', alliances, 'alt');
-        R('Crew and Dependents', html);
-      }
-      draw();
+      var shuffledRoles = shuffle(NPC_ROLES);
+      var crewPicks = names.map(function (nm, i) { return shuffledRoles[i % shuffledRoles.length].id; });
+      var depPool = ['none'].concat(DEPENDENT_TYPES.map(function (d) { return d.id; }));
+      var depPicks = names.map(function () { return depPool[Math.floor(Math.random() * depPool.length)]; });
+      var html = h2('Your Crew') +
+        nt('Each team has been randomly assigned a crew specialist, who does not play but lends a skill, and may have been assigned dependents, who do not play either but raise what the team actually needs to survive, every day. This is drawn at random, so every team starts on equal footing.');
+      names.forEach(function (nm, i) {
+        var role = roleById(crewPicks[i]), dep = depById(depPicks[i]);
+        html += '<div class="mv-box"><div class="mv-ct">' + esc(nm) + '</div>' +
+          '<div class="mv-sm" style="color:var(--tx);">Specialist: ' + esc(role.name) + ' - ' + esc(role.desc) + '</div>' +
+          '<div class="mv-sm" style="color:var(--tx);">' + (dep ? 'Sheltering: ' + esc(dep.name) + ' - ' + esc(dep.desc) : 'No additional dependents.') + '</div>' +
+          '</div>';
+      });
+      html += btn('Start the Shelter', function () { begin(names, groups, crewPicks, depPicks); }) + btn('Back', alliances, 'alt');
+      R('Your Crew', html);
     }
 
     function begin(names, groups, crewPicks, depPicks) {
