@@ -124,7 +124,7 @@
   ];
   var HIDDEN_MALL = [
     { store: 'baby', name: 'A backroom pallet of pet food, never opened.', sup: { food: 1 },
-      lesson: 'Pet food is edible for humans in a real emergency, and it is one of the most overlooked food sources in any building.' },
+      lesson: 'Pet food is not made or regulated for human nutrition, and is not a safe substitute for real food even in an emergency. It is worth noting as a find, not a recommended meal.' },
     { store: 'hard', name: 'A locked cage of extra tools in the back.', sup: { safety: 1 },
       lesson: 'A working tool kit multiplies what one team can repair, barricade, or build, long after any one crisis passes.' },
     { store: 'elec', name: 'A shelf of backup batteries behind the counter.', sup: { power: 1 },
@@ -173,7 +173,7 @@
     { id: 'a1', name: 'Siphon jet fuel from a parked plane', text: 'Draw fuel from the tank to run a generator.', cost: 2, gain: { power: 3 },
       lesson: "Fuel can be redirected between systems it wasn't designed for, but doing so safely takes real caution around fumes and sparks." },
     { id: 'a2', name: 'Raid the de-icing truck', text: "Rig the truck's heating system for warmth.", cost: 1, gain: { warmth: 2 },
-      lesson: 'Specialized equipment, like a de-icing heater, can often be repurposed for a different need than the one it was built for.' },
+      lesson: 'De-icing trucks run on industrial fluids and wiring built for trained ground crews, not a quick warmth hack. Treat specialized vehicles and industrial equipment as a job for someone who actually knows them.' },
     { id: 'a3', name: 'Drive out to the farmland past the runway', text: 'The fields just beyond the airport fence still have crops nobody has gathered.', cost: 1, gain: { food: 2 },
       lesson: 'Airports are often built next to open farmland, not cities. The nearest working food source may be a short drive away, not inside the terminal at all.' }
   ];
@@ -209,8 +209,8 @@
       lesson: 'The most overlooked rooms are often the ones nobody wants to search, but real need does not care about comfort.' }
   ];
   var IDEAS_HOSPITAL = [
-    { id: 'h1', name: 'Drain IV saline bags', text: 'Sterile saline can be boiled down into drinking water.', cost: 1, gain: { water: 2 },
-      lesson: 'Sterile saline is mostly salt water. Boiling or distilling it can recover clean drinking water from an unexpected source.' },
+    { id: 'h1', name: 'Drain IV saline bags', text: 'Sterile saline can be distilled into drinking water, catching and cooling the steam with lab equipment.', cost: 1, gain: { water: 2 },
+      lesson: 'Saline is salt water. Boiling it alone does not remove the salt, which stays behind as the water evaporates -- only catching and recondensing that steam (true distillation) separates clean water from it. Saline is also a scarce medical supply other patients may need.' },
     { id: 'h2', name: "Rewire the hospital's backup generator", text: 'Reroute backup power to your own ward.', cost: 2, gain: { power: 2 },
       lesson: 'Hospitals route power to life support first. Rerouting it elsewhere always has a real cost to someone else.' }
   ];
@@ -242,7 +242,7 @@
   ];
   var HIDDEN_SCHOOL = [
     { store: 'sc_lab', name: 'A box of water purification tablets kept for experiments.', sup: { water: 2 },
-      lesson: 'Chemical purification tablets kill most pathogens in about 30 minutes and are far lighter to carry than a filter.' },
+      lesson: 'Chemical purification tablets are far lighter to carry than a filter, but their stated treatment time assumes clear, room-temperature water -- cold or cloudy water needs longer, and not every tablet reliably kills every parasite. Read what the label actually says.' },
     { store: 'sc_pantry', name: 'A walk-in freezer nobody has checked yet.', sup: { food: 2 },
       lesson: 'A freezer without power still protects food for hours if it stays shut. Opening it to check wastes the cold you have left.' },
     { store: 'sc_grounds', name: 'Spare fuel cans kept for the mowers and generators.', sup: { power: 1 },
@@ -253,10 +253,10 @@
   var IDEAS_SCHOOL = [
     { id: 's1', name: 'Rig the boiler to run longer', text: 'Keep it running past its normal hours on scavenged fuel.', cost: 2, gain: { warmth: 2 },
       lesson: "Extending a heat source's run time means feeding it carefully and steadily, not piling on more fuel all at once." },
-    { id: 's2', name: 'Distill the lab chemicals', text: "The science lab's own equipment can purify questionable water.", cost: 1, gain: { water: 1 },
-      lesson: 'Distillation separates water from contaminants by evaporating and recondensing it. It is slow, but one of the most reliable purification methods there is.' },
-    { id: 's3', name: 'Filter seawater at the shore', text: 'The ocean is close enough to walk to and filter.', cost: 1, gain: { water: 2 },
-      lesson: 'Seawater will dehydrate you faster than it hydrates you if drunk directly. It must be desalinated, by boiling and recondensing or by filtering, before it is safe.' },
+    { id: 's2', name: "Use the lab's distillation setup on water", text: "The science lab's own glassware can distill questionable water -- not whatever unlabeled chemicals are left on the shelves.", cost: 1, gain: { water: 1 },
+      lesson: 'Distillation separates water from contaminants by evaporating and recondensing it -- slow, but reliable, as long as what goes in is water. Never drink, or distill, an unidentified lab chemical on the assumption it is safe.' },
+    { id: 's3', name: 'Distill seawater at the shore', text: 'The ocean is close enough to walk to, and the school lab has what it takes to distill what you bring back.', cost: 1, gain: { water: 2 },
+      lesson: 'Seawater will dehydrate you faster than it hydrates you if drunk directly, and ordinary filtering does not remove the dissolved salt. Only distillation -- boiling it and catching, then cooling, the steam -- actually desalinates it.' },
     { id: 's4', name: 'Fish the coastline', text: 'The ocean down the hill holds more food than the pantry alone.', cost: 1, gain: { food: 2 },
       lesson: 'Fishing is one of the oldest, most reliable food strategies near any coastline, but it takes time and the right gear, not just the water being nearby.' },
     { id: 's5', name: 'Harvest the surrounding farmland', text: 'The fields around the school still have crops nobody has gathered.', cost: 1, gain: { food: 2 },
@@ -287,7 +287,7 @@
   ];
   var HIDDEN_HOTEL = [
     { store: 'ht_pool', name: "A filtration tank feeding the pool from the river outside.", sup: { water: 2 },
-      lesson: "A pool's own filtration system can sometimes be redirected to filter river or rain water for drinking, with real caution." },
+      lesson: "A pool's own filtration only strains out particles, and chlorinated pool water itself is not meant for drinking. Redirected river or rain water still needs real disinfection, by boiling or tablets, after the filter -- not instead of it." },
     { store: 'ht_minibar', name: 'A locked stockroom behind the minibar shelves.', sup: { food: 1 },
       lesson: 'Small, individually packaged supplies are easy to overlook but add up fast across many rooms.' },
     { store: 'ht_maint', name: 'A spare, charged generator battery in the workshop.', sup: { power: 1 },
@@ -459,7 +459,8 @@
       return '<button class="mv-btn ' + (cls || '') + '"' + (dis ? ' disabled' : '') + ' onclick="MallEngine.h(' + act(fn) + ')">' + label + '</button>';
     }
     function card(label, sub, fn, on, cls) {
-      return '<div class="mv-card' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '" onclick="MallEngine.h(' + act(fn) + ')"><div class="mv-ct">' + label + '</div>' + (sub ? '<div class="mv-cs">' + sub + '</div>' : '') + '</div>';
+      var idx = act(fn);
+      return '<div class="mv-card' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '" role="button" tabindex="0" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="MallEngine.h(' + idx + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();MallEngine.h(' + idx + ');}"><div class="mv-ct">' + label + '</div>' + (sub ? '<div class="mv-cs">' + sub + '</div>' : '') + '</div>';
     }
     function h2(t) { return '<h2>' + t + '</h2>'; }
     function nt(t) { return '<div class="mv-n">' + t + '</div>'; }
