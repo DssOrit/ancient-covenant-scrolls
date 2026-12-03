@@ -18,6 +18,16 @@
   'use strict';
 
   var H = [];
+  /* Render generation. Every act()-registered handler is tagged with the
+     generation it was built for; R() advances the generation whenever it
+     redraws. A handler only fires if its tag still matches the live
+     generation, so a stale, already-superseded handler (e.g. a second
+     click event delivered to a button whose screen has already been
+     replaced) is rejected by the dispatcher itself, not just by the UI.
+     This is the fix for DEF-001: without it, a same-tick double click on
+     a button that triggers a redraw could re-run that handler a second
+     time against a screen that no longer exists. */
+  var GEN = 0;
   var NEEDS = ['water', 'food', 'medicine', 'warmth', 'power', 'safety'];
   var NL = { water: 'Water', food: 'Food', medicine: 'Medicine', warmth: 'Warmth', power: 'Power', safety: 'Safety' };
   var DAYS = 8;
@@ -439,11 +449,12 @@
     }
     function L(t) { if (opts.setLabel) opts.setLabel(t); }
     function R(label, html) {
+      GEN++;
       L(label);
       root.innerHTML = '<div class="mv">' + html + '</div>';
       try { root.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
     }
-    function act(fn) { H.push(fn); return H.length - 1; }
+    function act(fn) { H.push({ f: fn, g: GEN + 1 }); return H.length - 1; }
     function btn(label, fn, cls, dis) {
       return '<button class="mv-btn ' + (cls || '') + '"' + (dis ? ' disabled' : '') + ' onclick="MallEngine.h(' + act(fn) + ')">' + label + '</button>';
     }
@@ -1217,5 +1228,12 @@
     return { open: pickLocation };
   }
 
-  global.MallEngine = { create: create, h: function (i, v) { var f = H[i]; if (f) f(v); } };
+  global.MallEngine = {
+    create: create,
+    h: function (i, v) {
+      var e = H[i];
+      if (!e || e.g !== GEN) return;
+      e.f(v);
+    }
+  };
 })(window);
