@@ -20,6 +20,9 @@ async function run() {
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
   await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
   await page.waitForSelector('text=Pass the iPad to', { timeout: 8000 });
+  // Day-1 turn order is shuffled, so the team acting first is not
+  // reliably "Team 1" -- capture its real name instead of assuming one.
+  const firstTeamName = (await page.locator('.mv').innerText()).split('\n')[1];
   await clickFirst(page, 'button.mv-btn', 'We are');
   await page.waitForSelector('text=Claim Stores', { timeout: 8000 });
 
@@ -44,7 +47,8 @@ async function run() {
   let guard = 0, sawTeam2Claim = false, claimedCount = 0;
   while (guard++ < 100 && !sawTeam2Claim) {
     const body = await page.locator('.mv').innerText();
-    if (/Team 2: Claim Stores/.test(body)) {
+    const claimHeading = body.match(/^(.+): Claim Stores/m);
+    if (claimHeading && claimHeading[1] !== firstTeamName) {
       sawTeam2Claim = true;
       claimedCount = (body.match(new RegExp(storeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
       break;
@@ -58,10 +62,10 @@ async function run() {
   }
 
   if (!sawTeam2Claim) {
-    console.log('FAIL: team 2 never reached its own Claim Stores screen (turn was skipped)');
+    console.log('FAIL: the next team (not ' + firstTeamName + ') never reached its own Claim Stores screen (turn was skipped)');
     failed = true;
   } else {
-    console.log('PASS: team 2 reached its own Claim Stores screen (turn not skipped)');
+    console.log('PASS: the next team reached its own Claim Stores screen (turn not skipped)');
   }
   if (claimedCount > 1) {
     console.log('FAIL: "' + storeName + '" appears claimed ' + claimedCount + ' times (expected 1 -- duplicate claim)');
