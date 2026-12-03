@@ -1,0 +1,34 @@
+# Survival engine regression tests
+
+Plain Node + Playwright scripts that exercise `Solar/mall-engine.js` /
+`LoadPlay/mall-engine.js` (the shared Survival engine) through a real
+headless browser, not by reading the source. They are dev-only tooling —
+not served to players and not part of the shipped game.
+
+## Running
+
+Requires Node and Playwright's Chromium (`npm i -D playwright` once, if not
+already available in your environment). From the repo root:
+
+```
+python3 -m http.server 8123 &            # serve the repo root
+node tests/survival/def001-regression.js
+node tests/survival/core-loop-smoke.js
+```
+
+Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
+
+## What each test covers
+
+- `def001-regression.js` — the stale-handler double-click defect (DEF-001):
+  a same-tick double click on the claim-confirm button must process the
+  claim exactly once and must not skip the next team's claim turn. This is
+  the regression test for the fix in `mall-engine.js`'s `R()`/`act()`/`h()`
+  render-generation guard.
+- `core-loop-smoke.js` — a basic sanity pass through the core day loop
+  (location pick → crew/dependents → claim → search-or-skip → trade-skip →
+  reckoning) to catch a broken screen transition early.
+
+Add new scenarios here as new systems are built, per the project's
+"no committed regression suite = incomplete" standard. Do not let these
+scripts go back to living only in a scratch/tmp directory.
