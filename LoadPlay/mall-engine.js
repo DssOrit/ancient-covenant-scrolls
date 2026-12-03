@@ -146,6 +146,7 @@
     { id: 'ap_newsstand', name: 'Newsstand and Bookstore', sup: { food: 1 }, cost: 1 },
     { id: 'ap_vending', name: 'Concourse Vending Machines', sup: { food: 1, water: 1 }, cost: 1 },
     { id: 'ap_info', name: 'Information Desk', sup: { safety: 1 }, cost: 1 },
+    { id: 'ap_cargo', name: 'Cargo Hangar Farm Shipment', sup: { food: 2 }, cost: 2 },
     { id: 'ap_currency', name: 'Currency Exchange Booth', sup: {}, cost: 2, trap: true },
     { id: 'ap_jewelry', name: 'Duty-Free Jewelry Case', sup: {}, cost: 3, trap: true },
     { id: 'ap_perfume', name: 'Duty-Free Perfume Counter', sup: {}, cost: 2, trap: true }
@@ -162,7 +163,9 @@
     { id: 'a1', name: 'Siphon jet fuel from a parked plane', text: 'Draw fuel from the tank to run a generator.', cost: 2, gain: { power: 3 },
       lesson: "Fuel can be redirected between systems it wasn't designed for, but doing so safely takes real caution around fumes and sparks." },
     { id: 'a2', name: 'Raid the de-icing truck', text: "Rig the truck's heating system for warmth.", cost: 1, gain: { warmth: 2 },
-      lesson: 'Specialized equipment, like a de-icing heater, can often be repurposed for a different need than the one it was built for.' }
+      lesson: 'Specialized equipment, like a de-icing heater, can often be repurposed for a different need than the one it was built for.' },
+    { id: 'a3', name: 'Drive out to the farmland past the runway', text: 'The fields just beyond the airport fence still have crops nobody has gathered.', cost: 1, gain: { food: 2 },
+      lesson: 'Airports are often built next to open farmland, not cities. The nearest working food source may be a short drive away, not inside the terminal at all.' }
   ];
 
   var STORES_HOSPITAL = [
@@ -330,7 +333,7 @@
 
   var LOCATIONS = [
     { id: 'mall', name: 'The Mall', desc: 'A shopping mall, turned shelter.', stores: STORES_MALL, hidden: HIDDEN_MALL, ideas: IDEAS_MALL },
-    { id: 'airport', name: 'The Airport', desc: 'A grounded airport terminal, turned shelter.', stores: STORES_AIRPORT, hidden: HIDDEN_AIRPORT, ideas: IDEAS_AIRPORT },
+    { id: 'airport', name: 'The Airport', desc: 'A grounded airport terminal, turned shelter, with farmland just past the runway.', stores: STORES_AIRPORT, hidden: HIDDEN_AIRPORT, ideas: IDEAS_AIRPORT },
     { id: 'hospital', name: 'The Hospital', desc: 'A hospital running on what is left, turned shelter.', stores: STORES_HOSPITAL, hidden: HIDDEN_HOSPITAL, ideas: IDEAS_HOSPITAL },
     { id: 'school', name: 'The Boarding School', desc: 'A boarding school far from town, turned shelter, with the ocean just down the hill, a shipping port nearby, and farmland surrounding the grounds.', stores: STORES_SCHOOL, hidden: HIDDEN_SCHOOL, ideas: IDEAS_SCHOOL },
     { id: 'hotel', name: 'The Hotel', desc: 'A hotel beside a river, turned shelter.', stores: STORES_HOTEL, hidden: HIDDEN_HOTEL, ideas: IDEAS_HOTEL },
@@ -485,7 +488,7 @@
           ? '<div class="mv-box"><div class="mv-tag">Store Policies (Moral Mode)</div><div class="mv-sm">After claiming, each team sets a secret policy on every store it owns: Open Door shares half with everyone and keeps half, Trade keeps three quarters and shares a quarter, Hoard keeps everything and shares nothing. A shelter whose shared stock runs too thin builds strain, and at 3 strain the whole shelter falls for every team.</div></div>' +
             '<div class="mv-box"><div class="mv-tag">Night Decisions (Moral Mode)</div><div class="mv-sm">Each night brings a moral choice. Giving costs points but raises council trust. Keeping gains points but lowers it. Some choices are sealed and private, some are made in the open. Allied teams may report their choice to each other, truthfully or not, backed by a stake of points, and allies can trust, doubt, or ignore each report. A team whose council trust falls to zero is expelled from the shelter.</div></div>'
           : '') +
-        '<div class="mv-box"><div class="mv-tag">Winning</div><div class="mv-sm">The game ends when one team remains, the days run out, or (in moral mode) the shelter falls. Survivors are ranked by health' + (moral ? ', council trust,' : '') + ' and how useful their claimed stores were. The full record at the end shows how every team actually played, and collects what everyone\'s searches, traps, and ideas actually taught, win or lose.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Winning</div><div class="mv-sm">The game ends when one team remains, the days run out, or (in moral mode) the shelter falls. Survivors are ranked by health' + (moral ? ', council trust,' : '') + ' how useful their claimed stores were, and a separate survival score for days fully covered and raids repelled, so a team cannot win on stockpile size alone. The full record at the end shows how every team actually played, and collects what everyone\'s searches, traps, and ideas actually taught, win or lose.</div></div>' +
         btn('Back', back || pickLocation, 'alt');
       R('How to Play', html);
     }
@@ -494,9 +497,10 @@
     function setup() {
       var tot = 0; TEAMS.forEach(function (t) { tot += t.size; });
       var html = h2(title) +
-        nt((moral
-          ? 'The world has failed and ' + loc.name.toLowerCase() + ' is now a shelter. Each team of 2 to 4 claims stores that hold survival supplies, sets secret policies on how it shares them, and faces a new crisis every day. Teams that hoard may last longer, but a shelter that is stripped of shared supplies falls for everyone. Choices are sealed and the inspection opens every record.'
-          : 'The world has failed and ' + loc.name.toLowerCase() + ' is now a shelter. Each team of 2 to 4 claims the stores that hold the supplies it will need, reads the radio forecast, and survives a new crisis every day. Pick the stores wisely. Teams that run out of health fall.') +
+        nt('Six months ago the world collapsed. Many did not survive what came after. ' + loc.name + ' still stands, mostly as it was. It is not a shelter yet. It is up to your team to decide how to adapt it into one that can actually keep you alive.' +
+          (moral
+            ? ' Each team of 2 to 4 claims stores that hold survival supplies, sets secret policies on how it shares them, and faces a new crisis every day. Teams that hoard may last longer, but a shelter that is stripped of shared supplies falls for everyone. Choices are sealed and the inspection opens every record.'
+            : ' Each team of 2 to 4 claims the stores that hold the supplies it will need, reads the radio forecast, and survives a new crisis every day. Pick the stores wisely. Teams that run out of health fall.') +
           ' Some stores hide more than they show, and this place has its own clever ideas worth trying.');
       TEAMS.forEach(function (t, i) {
         html += '<div class="mv-row"><input class="mv-in" maxlength="20" value="' + esc(t.name) + '" oninput="MallEngine.h(' + act(function (v) { TEAMS[i].name = v; }) + ',this.value)">' +
@@ -585,7 +589,7 @@
         teams: names.map(function (nm, i) {
           var t = { id: i, name: nm, size: TEAMS[i].size, health: 8, trust: 5, points: 8, stores: [], pol: {}, alive: true, group: groups[i],
             truths: 0, lies: 0, gave: 0, kept: 0, hist: [], out: '', bonus: zero(), usedIdeas: {}, searched: {}, trapLessons: {},
-            eventLessons: {}, eventNote: '',
+            eventLessons: {}, eventNote: '', daysCovered: 0, raidsRepelled: 0,
             extraNeed: zero(), npcDmgReduce: 0, npcIdeaDiscount: 0, npcFreeSearch: false, npcExtraCounter: false, npcTrustBoost: false,
             crewId: crewPicks[i], depId: depPicks[i] };
           applyRole(t, roleById(crewPicks[i]));
@@ -853,6 +857,7 @@
       var strength = 2 + Math.floor(Math.random() * 3);
       var repelled = defense >= strength;
       var lostStore = null;
+      if (repelled) t.raidsRepelled++;
       var html = h2(tname(t) + ': Raid') +
         nt('A group outside has noticed what your team is holding and tries to take it. Your defense (Safety): ' + defense + '. Their strength: ' + strength + '.');
       if (!repelled && t.stores.length) {
@@ -1091,7 +1096,7 @@
         });
         var dmgRaw = short > 0 ? Math.min(5, Math.ceil(short)) : 0;
         var dmg = (dmgRaw && t.npcDmgReduce) ? Math.max(0, dmgRaw - t.npcDmgReduce) : dmgRaw;
-        if (dmg) t.health -= dmg; else t.health = Math.min(10, t.health + 1);
+        if (dmg) t.health -= dmg; else { t.health = Math.min(10, t.health + 1); t.daysCovered++; }
         allDamage[t.id] = dmg;
         notes[t.id].push(lines.join('. '));
         if (t.npcDmgReduce && dmgRaw > dmg) notes[t.id].push('The team nurse softened the blow: damage reduced by ' + (dmgRaw - dmg) + '.');
@@ -1142,7 +1147,8 @@
       NEEDS.forEach(function (n) { s += (t.bonus[n] || 0); });
       return s;
     }
-    function score(t) { return t.health * 3 + (moral ? t.trust * 2 : 0) + useful(t); }
+    function survived(t) { return t.daysCovered * 2 + t.raidsRepelled * 2; }
+    function score(t) { return t.health * 3 + (moral ? t.trust * 2 : 0) + useful(t) + survived(t); }
 
     function outcome() {
       var html, left = alive();
@@ -1154,9 +1160,9 @@
         var rank = left.slice().sort(function (a, b) { return score(b) - score(a); });
         var w = rank[0];
         html = h2(tname(w) + ' Survives and Wins') +
-          nt(left.length === 1 ? 'The last team standing.' : 'Survivors ranked by health' + (moral ? ', council trust' : '') + ' and useful supplies.');
+          nt(left.length === 1 ? 'The last team standing.' : 'Survivors ranked by health' + (moral ? ', council trust,' : '') + ' useful supplies, and how well they actually survived, not just what they stockpiled.');
         rank.forEach(function (t, i) {
-          html += '<div class="mv-box' + (i === 0 ? ' good' : '') + '"><div class="mv-ct">' + (i + 1) + '. ' + tname(t) + ' - score ' + score(t) + '</div><div class="mv-sm">Health ' + t.health + (moral ? ', council trust ' + t.trust : '') + ', stores ' + t.stores.length + '.</div></div>';
+          html += '<div class="mv-box' + (i === 0 ? ' good' : '') + '"><div class="mv-ct">' + (i + 1) + '. ' + tname(t) + ' - score ' + score(t) + '</div><div class="mv-sm">Health ' + t.health + (moral ? ', council trust ' + t.trust : '') + ', stores ' + t.stores.length + '. Adapted and converted: ' + useful(t) + ' supply points. Actually survived: ' + t.daysCovered + ' day(s) fully covered, ' + t.raidsRepelled + ' raid(s) repelled.</div></div>';
         });
       }
       html += btn('See the Full Record', recap);
