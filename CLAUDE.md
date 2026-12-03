@@ -1077,6 +1077,56 @@ These have been re-locked on 2026-05-04 after repeated violations.
     `origin/main` after the previous PR is confirmed merged on GitHub, and
     never stack a PR on a branch that may be merged first.
 
+40. **SURVIVAL: FREE PWA PRODUCT AND ARCHITECTURE LOCK — LOCKED
+    2026-12-03 by user.** Survival (`Solar/mall-engine.js` /
+    `LoadPlay/mall-engine.js`, kept byte-identical) is a completely free,
+    offline-first PWA. This governs all future development on it,
+    superseding any earlier terminology or recommendation that implied a
+    runtime AI dependency.
+    - **Two permanent play options, neither inferior to the other:**
+      (1) **Multiplayer** — human teams playing against or alongside each
+      other on the existing shared-device, pass-the-iPad system, unchanged.
+      (2) **Single Player** — one human plays against programmed automated
+      opponents ("automated teams," never called "AI teams"). Both options
+      must be fully developed, intellectually challenging, entertaining,
+      extensively replayable, and both must include fully developed NPC
+      characters. Both must share the same authoritative core engine, with
+      mode-specific behavior only.
+    - **No AI dependency, ever, for core gameplay.** Survival must never
+      require: AI services, machine learning, large language models,
+      AI-generated runtime dialogue, external APIs for gameplay, paid API
+      credits, subscriptions, mandatory accounts, cloud-based processing,
+      or internet connectivity during gameplay. No recurring service
+      expense may be required to sustain gameplay. All essential
+      functionality executes locally on the player's device. Internet may
+      be used for install and optional updates only — never required to
+      play the installed game.
+    - **Automated opponents are built from traditional programmed game
+      logic only**: conditional rules, decision trees, weighted strategic
+      priorities, state-based behavior, resource calculations, character
+      personalities, local memory, relationship tracking, scenario
+      variables, seeded randomization, context-sensitive scripted dialogue.
+      They must be able to complete an entire game independently, and must
+      follow the exact same rule validation as a human player — no secret
+      advantages, no bypassing resource limits.
+    - **NPCs must be fully developed in both modes** — defined
+      personalities, professional capabilities, motivations, relationships,
+      memories, and conditional behaviors, acting through opportunities,
+      negotiations, challenges, disagreements, discoveries, and
+      consequences. Their sophistication comes from game design and
+      programming, never from an AI service.
+    - **The game stays free, permanently.** This is a nonnegotiable
+      product and architectural requirement, not a preference to be
+      traded off for implementation convenience.
+    - **Development-time vs. runtime, the line the user drew explicitly:**
+      Claude (or any AI) may be used to help *develop* Survival — design,
+      write, and reason about the code. The *finished game* must never
+      require AI to operate. Sophisticated behavior comes from hundreds of
+      interconnected rules, character personalities, and thousands of
+      possible circumstances, all traditional programming — not from a
+      runtime AI API call. Every future development evaluation of
+      Survival must respect this distinction.
+
 These are LOCKED. They take precedence over politeness, helpfulness,
 acknowledgements, "thinking out loud", or any pattern from earlier in
 training. Treat them as hard constraints, not preferences.
