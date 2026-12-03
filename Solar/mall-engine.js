@@ -4,6 +4,9 @@
    mode 'moral'   : same game plus secret store policies, night decisions,
                     ally reports and bets, a council trust ledger, and a
                     shared-fate shelter strain meter.
+   Both modes share: a choice of shelter location, hidden resources that
+   reward searching a claimed store, one-time clever ideas, and direct
+   team-to-team bargaining.
    2 to 12 teams, 2 to 4 players per team, one iPad passed team to team. */
 (function (global) {
   'use strict';
@@ -13,7 +16,7 @@
   var NL = { water: 'Water', food: 'Food', medicine: 'Medicine', warmth: 'Warmth', power: 'Power', safety: 'Safety' };
   var DAYS = 8;
 
-  var STORES = [
+  var STORES_MALL = [
     { id: 'super', name: 'Supermarket', sup: { food: 3, water: 1 }, cost: 4 },
     { id: 'grocer', name: 'Corner grocery', sup: { food: 2 }, cost: 2 },
     { id: 'bakery', name: 'Bakery', sup: { food: 2 }, cost: 2 },
@@ -38,8 +41,119 @@
     { id: 'game', name: 'Game store', sup: {}, cost: 2, trap: true },
     { id: 'watch', name: 'Watch kiosk', sup: {}, cost: 1, trap: true }
   ];
-  var STORE = {};
-  STORES.forEach(function (s) { STORE[s.id] = s; });
+  var HIDDEN_MALL = [
+    { store: 'baby', name: 'A backroom pallet of pet food, never opened.', sup: { food: 1 } },
+    { store: 'hard', name: 'A locked cage of extra tools in the back.', sup: { safety: 1 } },
+    { store: 'elec', name: 'A shelf of backup batteries behind the counter.', sup: { power: 1 } }
+  ];
+  var IDEAS_MALL = [
+    { id: 'm1', name: 'Strip the department store mannequins', text: 'Pull the display clothing off every mannequin in the store.', cost: 1, gain: { warmth: 1 } },
+    { id: 'm2', name: "Rig the mall's own backup generator", text: 'Get the loading-dock generator running on whatever fuel is left.', cost: 2, gain: { power: 2 } }
+  ];
+
+  var STORES_AIRPORT = [
+    { id: 'ap_lounge', name: 'Airline Lounge', sup: { food: 2, water: 1 }, cost: 3 },
+    { id: 'ap_food', name: 'Food Court Stall', sup: { food: 3 }, cost: 3 },
+    { id: 'ap_cater', name: 'Catering Kitchen', sup: { food: 2, water: 2 }, cost: 4 },
+    { id: 'ap_duty', name: 'Duty-Free Shop', sup: { warmth: 1, safety: 1 }, cost: 2 },
+    { id: 'ap_pharm', name: 'Pharmacy Kiosk', sup: { medicine: 3 }, cost: 4 },
+    { id: 'ap_firstaid', name: 'TSA First-Aid Station', sup: { medicine: 1, safety: 2 }, cost: 3 },
+    { id: 'ap_bag', name: 'Baggage Claim Storage', sup: { warmth: 2 }, cost: 2 },
+    { id: 'ap_charge', name: 'Charging Station Bank', sup: { power: 2 }, cost: 2 },
+    { id: 'ap_maint', name: 'Maintenance Closet', sup: { power: 1, safety: 1 }, cost: 2 },
+    { id: 'ap_deice', name: 'De-Icing Equipment Shed', sup: { warmth: 3 }, cost: 4 },
+    { id: 'ap_fuel', name: 'Tarmac Fuel Depot', sup: { power: 3 }, cost: 5 },
+    { id: 'ap_carrental', name: 'Car Rental Counter', sup: { power: 1, safety: 1 }, cost: 2 },
+    { id: 'ap_shower', name: 'Lounge Shower Suite', sup: { water: 2 }, cost: 2 },
+    { id: 'ap_security', name: 'Airport Security Office', sup: { safety: 3 }, cost: 3 },
+    { id: 'ap_chapel', name: 'Airport Chapel', sup: { safety: 1 }, cost: 1 },
+    { id: 'ap_newsstand', name: 'Newsstand and Bookstore', sup: { food: 1 }, cost: 1 },
+    { id: 'ap_vending', name: 'Concourse Vending Machines', sup: { food: 1, water: 1 }, cost: 1 },
+    { id: 'ap_info', name: 'Information Desk', sup: { safety: 1 }, cost: 1 },
+    { id: 'ap_currency', name: 'Currency Exchange Booth', sup: {}, cost: 2, trap: true },
+    { id: 'ap_jewelry', name: 'Duty-Free Jewelry Case', sup: {}, cost: 3, trap: true },
+    { id: 'ap_perfume', name: 'Duty-Free Perfume Counter', sup: {}, cost: 2, trap: true }
+  ];
+  var HIDDEN_AIRPORT = [
+    { store: 'ap_duty', name: 'A sealed case of bottled water behind the counter.', sup: { water: 2 } },
+    { store: 'ap_bag', name: "An unclaimed bag with a traveler's own medicine inside.", sup: { medicine: 1 } },
+    { store: 'ap_maint', name: 'A spare can of generator fuel on the shelf.', sup: { power: 2 } }
+  ];
+  var IDEAS_AIRPORT = [
+    { id: 'a1', name: 'Siphon jet fuel from a parked plane', text: 'Draw fuel from the tank to run a generator.', cost: 2, gain: { power: 3 } },
+    { id: 'a2', name: 'Raid the de-icing truck', text: "Rig the truck's heating system for warmth.", cost: 1, gain: { warmth: 2 } }
+  ];
+
+  var STORES_HOSPITAL = [
+    { id: 'hp_cafe', name: 'Hospital Cafeteria', sup: { food: 3, water: 1 }, cost: 4 },
+    { id: 'hp_pharm', name: 'Hospital Pharmacy', sup: { medicine: 4 }, cost: 5 },
+    { id: 'hp_supply', name: 'Supply Closet', sup: { medicine: 1, safety: 1 }, cost: 2 },
+    { id: 'hp_blood', name: 'Blood Bank Fridge', sup: { medicine: 2 }, cost: 3 },
+    { id: 'hp_gen', name: 'Backup Generator Room', sup: { power: 3 }, cost: 4 },
+    { id: 'hp_laundry', name: 'Laundry and Linens', sup: { warmth: 2 }, cost: 2 },
+    { id: 'hp_security', name: 'Hospital Security Desk', sup: { safety: 3 }, cost: 3 },
+    { id: 'hp_mat', name: 'Maternity Ward Supply', sup: { medicine: 1, warmth: 1 }, cost: 2 },
+    { id: 'hp_water', name: 'Water Treatment Room', sup: { water: 3 }, cost: 3 },
+    { id: 'hp_chapel', name: 'Hospital Chapel', sup: { safety: 1 }, cost: 1 },
+    { id: 'hp_icu', name: 'ICU Ward Stock', sup: { medicine: 3, power: 1 }, cost: 4 },
+    { id: 'hp_dock', name: 'Loading Dock Storage', sup: { food: 2, water: 1 }, cost: 3 },
+    { id: 'hp_vending', name: 'Vending Alcove', sup: { food: 1, water: 1 }, cost: 1 },
+    { id: 'hp_radiology', name: 'Radiology Department', sup: { power: 1, safety: 1 }, cost: 2 },
+    { id: 'hp_helipad', name: 'Rooftop Helipad Shed', sup: { power: 1, safety: 1 }, cost: 2 },
+    { id: 'hp_lab', name: 'Pathology Lab', sup: { medicine: 1 }, cost: 2 },
+    { id: 'hp_oxygen', name: 'Oxygen Supply Room', sup: { medicine: 1, power: 1 }, cost: 2 },
+    { id: 'hp_gift', name: 'Hospital Gift Shop', sup: {}, cost: 2, trap: true },
+    { id: 'hp_admin', name: 'Administration Office', sup: {}, cost: 2, trap: true },
+    { id: 'hp_morgue', name: 'The Morgue', sup: {}, cost: 1, trap: true }
+  ];
+  var HIDDEN_HOSPITAL = [
+    { store: 'hp_pharm', name: 'A second, locked narcotics cabinet behind the counter.', sup: { medicine: 2 } },
+    { store: 'hp_blood', name: "A backup battery kept to protect the fridge's cold chain.", sup: { power: 1 } },
+    { store: 'hp_morgue', name: 'Extra linens and blankets kept in cold storage.', sup: { warmth: 1 } }
+  ];
+  var IDEAS_HOSPITAL = [
+    { id: 'h1', name: 'Drain IV saline bags', text: 'Sterile saline can be boiled down into drinking water.', cost: 1, gain: { water: 2 } },
+    { id: 'h2', name: "Rewire the hospital's backup generator", text: 'Reroute backup power to your own ward.', cost: 2, gain: { power: 2 } }
+  ];
+
+  var STORES_SCHOOL = [
+    { id: 'sc_dining', name: 'Dining Hall', sup: { food: 4 }, cost: 5 },
+    { id: 'sc_pantry', name: 'Kitchen Pantry', sup: { food: 2, water: 1 }, cost: 3 },
+    { id: 'sc_infirmary', name: 'Infirmary', sup: { medicine: 3 }, cost: 4 },
+    { id: 'sc_lab', name: 'Science Lab', sup: { medicine: 1, water: 1 }, cost: 2 },
+    { id: 'sc_gym', name: 'Gymnasium Equipment Room', sup: { warmth: 1, safety: 1 }, cost: 2 },
+    { id: 'sc_boiler', name: 'Boiler Room', sup: { warmth: 3 }, cost: 4 },
+    { id: 'sc_maint', name: 'Maintenance Shed', sup: { power: 2 }, cost: 3 },
+    { id: 'sc_linen', name: 'Dormitory Linen Closet', sup: { warmth: 2 }, cost: 2 },
+    { id: 'sc_library', name: 'Library', sup: { safety: 1 }, cost: 1 },
+    { id: 'sc_chapel', name: 'Assembly Hall', sup: { safety: 1 }, cost: 1 },
+    { id: 'sc_grounds', name: "Groundskeeper's Shed", sup: { power: 1, safety: 1 }, cost: 2 },
+    { id: 'sc_faculty', name: 'Faculty Lounge', sup: { food: 1, water: 1 }, cost: 1 },
+    { id: 'sc_security', name: 'Reception Security Desk', sup: { safety: 3 }, cost: 3 },
+    { id: 'sc_tower', name: 'Water Tower Access', sup: { water: 3 }, cost: 3 },
+    { id: 'sc_nurse', name: "Nurse's Office", sup: { medicine: 1, warmth: 1 }, cost: 2 },
+    { id: 'sc_dorm', name: 'Dorm Common Room', sup: { warmth: 1, safety: 1 }, cost: 2 },
+    { id: 'sc_admin', name: 'Admin Office Supply Closet', sup: { food: 1 }, cost: 1 },
+    { id: 'sc_trophy', name: 'Trophy Case', sup: {}, cost: 1, trap: true },
+    { id: 'sc_art', name: 'Art Studio', sup: {}, cost: 2, trap: true },
+    { id: 'sc_music', name: 'Music Room', sup: {}, cost: 2, trap: true }
+  ];
+  var HIDDEN_SCHOOL = [
+    { store: 'sc_lab', name: 'A box of water purification tablets kept for experiments.', sup: { water: 2 } },
+    { store: 'sc_pantry', name: 'A walk-in freezer nobody has checked yet.', sup: { food: 2 } },
+    { store: 'sc_grounds', name: 'Spare fuel cans kept for the mowers and generators.', sup: { power: 1 } }
+  ];
+  var IDEAS_SCHOOL = [
+    { id: 's1', name: 'Rig the boiler to run longer', text: 'Keep it running past its normal hours on scavenged fuel.', cost: 2, gain: { warmth: 2 } },
+    { id: 's2', name: 'Distill the lab chemicals', text: "The science lab's own equipment can purify questionable water.", cost: 1, gain: { water: 1 } }
+  ];
+
+  var LOCATIONS = [
+    { id: 'mall', name: 'The Mall', desc: 'A shopping mall, turned shelter.', stores: STORES_MALL, hidden: HIDDEN_MALL, ideas: IDEAS_MALL },
+    { id: 'airport', name: 'The Airport', desc: 'A grounded airport terminal, turned shelter.', stores: STORES_AIRPORT, hidden: HIDDEN_AIRPORT, ideas: IDEAS_AIRPORT },
+    { id: 'hospital', name: 'The Hospital', desc: 'A hospital running on what is left, turned shelter.', stores: STORES_HOSPITAL, hidden: HIDDEN_HOSPITAL, ideas: IDEAS_HOSPITAL },
+    { id: 'school', name: 'The Boarding School', desc: 'A boarding school far from town, turned shelter.', stores: STORES_SCHOOL, hidden: HIDDEN_SCHOOL, ideas: IDEAS_SCHOOL }
+  ];
 
   var CRISES = [
     { name: 'Contaminated water', hint: 'dirty water in the pipes', need: { water: 4, medicine: 2 } },
@@ -124,6 +238,17 @@
     var TEAMS = [{ name: 'Team 1', size: 2 }, { name: 'Team 2', size: 2 }];
     var S = null;
 
+    var loc = LOCATIONS[0];
+    var STORES = [];
+    var STORE = {};
+    function setLoc(l) {
+      loc = l; STORES = l.stores; STORE = {};
+      STORES.forEach(function (s) { STORE[s.id] = s; });
+    }
+    setLoc(loc);
+    function ideaById(id) { var f = null; (loc.ideas || []).forEach(function (i) { if (i.id === id) f = i; }); return f; }
+    function hiddenFor(storeId) { return (loc.hidden || []).filter(function (hh) { return hh.store === storeId; }); }
+
     if (!document.getElementById('mv-css')) {
       var st = document.createElement('style'); st.id = 'mv-css'; st.textContent = CSS; document.head.appendChild(st);
     }
@@ -150,14 +275,44 @@
     }
     function tname(t) { return esc(t.name); }
 
+    /* ---------- location pick and rules ---------- */
+    function pickLocation() {
+      if (H.length > 1500) H = [];
+      var html = h2(title) +
+        nt('Choose where this shelter will be. Each place has its own stores, its own hidden resources worth searching out, and its own clever ideas teams can try.');
+      LOCATIONS.forEach(function (l) {
+        html += card(esc(l.name), esc(l.desc), function () { setLoc(l); setup(); }, loc.id === l.id);
+      });
+      html += btn('How to Play', function () { rules(pickLocation); }, 'alt');
+      R(title, html);
+    }
+
+    function rules(back) {
+      var html = h2('How to Play') +
+        nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
+        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 12 teams of 2 to 4 players choose a shelter location, then set up alliances. The game runs for ' + DAYS + ' days.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores, spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Hidden Resources</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend 1 point to search it. A search is never a sure thing ahead of time, but a find lasts the rest of the game.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Clever Ideas</div><div class="mv-sm">Each location has one-time ideas any team can try once, for a point cost and a lasting gain. Once a team uses an idea, that team cannot use it again.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Bargaining</div><div class="mv-sm">After claiming, each team may offer another team one of its stores in exchange for points or one of their stores. The other team accepts or declines. Trading is optional every day.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">The Crisis</div><div class="mv-sm">Each day ends with a crisis that demands certain needs. The radio forecast hints at it along with a decoy, so only one report is true. A team\'s own stores, half of its allies\' stores, and a share of everyone\'s pooled supply all count toward covering the need. Falling short costs health. Covering it fully gains a point of health back.</div></div>' +
+        (moral
+          ? '<div class="mv-box"><div class="mv-tag">Store Policies (Moral Mode)</div><div class="mv-sm">After claiming, each team sets a secret policy on every store it owns: Open Door shares half with everyone and keeps half, Trade keeps three quarters and shares a quarter, Hoard keeps everything and shares nothing. A shelter whose shared stock runs too thin builds strain, and at 3 strain the whole shelter falls for every team.</div></div>' +
+            '<div class="mv-box"><div class="mv-tag">Night Decisions (Moral Mode)</div><div class="mv-sm">Each night brings a moral choice. Giving costs points but raises council trust. Keeping gains points but lowers it. Some choices are sealed and private, some are made in the open. Allied teams may report their choice to each other, truthfully or not, backed by a stake of points, and allies can trust, doubt, or ignore each report. A team whose council trust falls to zero is expelled from the shelter.</div></div>'
+          : '') +
+        '<div class="mv-box"><div class="mv-tag">Winning</div><div class="mv-sm">The game ends when one team remains, the days run out, or (in moral mode) the shelter falls. Survivors are ranked by health' + (moral ? ', council trust,' : '') + ' and how useful their claimed stores were. The full record at the end shows how every team actually played.</div></div>' +
+        btn('Back', back || pickLocation, 'alt');
+      R('How to Play', html);
+    }
+
     /* ---------- setup ---------- */
     function setup() {
-      if (H.length > 1500) H = [];
       var tot = 0; TEAMS.forEach(function (t) { tot += t.size; });
       var html = h2(title) +
-        nt(moral
-          ? 'The world has failed and the mall is now a shelter. Each team of 2 to 4 claims stores that hold survival supplies, sets secret policies on how it shares them, and faces a new crisis every day. Teams that hoard may last longer, but a shelter that is stripped of shared supplies falls for everyone. Choices are sealed and the inspection opens every record.'
-          : 'The world has failed and the mall is now a shelter. Each team of 2 to 4 claims the stores that hold the supplies it will need, reads the radio forecast, and survives a new crisis every day. Pick the stores wisely. Teams that run out of health fall.');
+        nt((moral
+          ? 'The world has failed and ' + loc.name.toLowerCase() + ' is now a shelter. Each team of 2 to 4 claims stores that hold survival supplies, sets secret policies on how it shares them, and faces a new crisis every day. Teams that hoard may last longer, but a shelter that is stripped of shared supplies falls for everyone. Choices are sealed and the inspection opens every record.'
+          : 'The world has failed and ' + loc.name.toLowerCase() + ' is now a shelter. Each team of 2 to 4 claims the stores that hold the supplies it will need, reads the radio forecast, and survives a new crisis every day. Pick the stores wisely. Teams that run out of health fall.') +
+          ' Some stores hide more than they show, and this place has its own clever ideas worth trying.');
       TEAMS.forEach(function (t, i) {
         html += '<div class="mv-row"><input class="mv-in" maxlength="20" value="' + esc(t.name) + '" oninput="MallEngine.h(' + act(function (v) { TEAMS[i].name = v; }) + ',this.value)">' +
           '<select class="mv-sel" onchange="MallEngine.h(' + act(function (v) { TEAMS[i].size = parseInt(v, 10); setup(); }) + ',this.value)">' +
@@ -166,7 +321,8 @@
       html += '<div class="mv-row">' +
         btn('Remove Team', function () { TEAMS.pop(); setup(); }, 'alt', TEAMS.length <= 2) +
         btn('Add Team', function () { TEAMS.push({ name: 'Team ' + (TEAMS.length + 1), size: 2 }); setup(); }, 'alt', TEAMS.length >= 12) + '</div>' +
-        '<div class="mv-sm mv-ctr" style="margin:6px 0;">' + TEAMS.length + ' teams, ' + tot + ' players. One iPad is passed from team to team.</div>' +
+        '<div class="mv-sm mv-ctr" style="margin:6px 0;">' + TEAMS.length + ' teams, ' + tot + ' players. Location: ' + esc(loc.name) + '. One iPad is passed from team to team.</div>' +
+        '<div class="mv-row">' + btn('Change Location', pickLocation, 'alt') + btn('How to Play', function () { rules(setup); }, 'alt') + '</div>' +
         btn('Next: Alliances', alliances);
       R(title, html);
     }
@@ -210,9 +366,9 @@
       S = {
         teams: names.map(function (nm, i) {
           return { id: i, name: nm, size: TEAMS[i].size, health: 8, trust: 5, points: 8, stores: [], pol: {}, alive: true, group: groups[i],
-            truths: 0, lies: 0, gave: 0, kept: 0, hist: [], out: '' };
+            truths: 0, lies: 0, gave: 0, kept: 0, hist: [], out: '', bonus: zero(), usedIdeas: {}, searched: {} };
         }),
-        pool: pool, owner: {}, day: 0, strain: 0, pot: 0,
+        pool: pool, owner: {}, day: 0, strain: 0, pot: 0, locId: loc.id, locName: loc.name,
         crises: shuffle(CRISES).slice(0, DAYS - 1).concat([FINAL_CRISIS]),
         cur: null, over: false
       };
@@ -262,7 +418,7 @@
         ? 'Radio: the last report. ' + c.name + '. Every need is in play.'
         : 'Radio: reports of ' + c.hint + '. Rumors of ' + decoy.hint + '. Only one of them is true.';
       S.cur.forecast = fc;
-      R('Day ' + S.day, h2('Day ' + S.day + ' of ' + DAYS) + strip() +
+      R('Day ' + S.day, h2('Day ' + S.day + ' of ' + DAYS + ' - ' + loc.name) + strip() +
         '<div class="mv-box"><div class="mv-tag">Radio forecast</div>' + esc(fc) + '</div>' +
         ownedBoard() +
         (moral ? '<div class="mv-box"><div class="mv-tag">Shelter strain: ' + S.strain + ' of 3</div><div class="mv-sm">If the shared stock stays too thin, strain rises. At 3 the shelter falls and every team loses.</div></div>' : '') +
@@ -275,7 +431,36 @@
       order = S.day === 1 ? shuffle(order) : order.sort(function (a, b) { return a.health - b.health; });
       turns(order, function (t, next) {
         var sel = {};
-        function total() { var c = 0, n = 0; Object.keys(sel).forEach(function (id) { if (sel[id]) { c += STORE[id].cost; n++; } }); return { c: c, n: n }; }
+        function total() {
+          var c = 0, n = 0;
+          Object.keys(sel).forEach(function (k) {
+            if (!sel[k]) return;
+            if (k.indexOf('idea:') === 0) { var ii = ideaById(k.slice(5)); if (ii) c += ii.cost; }
+            else { c += STORE[k].cost; n++; }
+          });
+          return { c: c, n: n };
+        }
+        function searchPhase(ids, cb) {
+          var opts3 = [];
+          ids.forEach(function (id) { hiddenFor(id).forEach(function (hh) { if (!t.searched[id]) opts3.push({ store: id, hh: hh }); }); });
+          if (!opts3.length) { cb(); return; }
+          function draw2() {
+            var html = h2(tname(t) + ': Search the Shelves') +
+              nt('A newly claimed store may hold more than it shows. Searching costs 1 point and is never a sure thing ahead of time.');
+            opts3.forEach(function (o) {
+              html += card('Search ' + esc(STORE[o.store].name), esc(o.hh.name), function () {
+                t.points = Math.max(0, t.points - 1);
+                t.searched[o.store] = true;
+                NEEDS.forEach(function (n) { t.bonus[n] += (o.hh.sup[n] || 0); });
+                opts3 = opts3.filter(function (x) { return x !== o; });
+                draw2();
+              });
+            });
+            html += btn('Done Searching', cb);
+            R(t.name + ': Search', html);
+          }
+          draw2();
+        }
         function draw() {
           var tt = total();
           var html = h2(tname(t) + ': Claim Stores') +
@@ -287,17 +472,95 @@
               html += card(esc(s.name), supText(s) + '. Cost ' + s.cost, function () { sel[s.id] = !sel[s.id]; draw(); }, !!sel[s.id]);
             }
           });
-          var bad = tt.c > t.points ? 'Too expensive. Remove a store.' : (tt.n > 3 ? 'Three stores at most.' : '');
+          if (loc.ideas && loc.ideas.length) {
+            html += '<div class="mv-tag" style="margin-top:10px;">Clever Ideas (one time, lasts the whole game)</div>';
+            loc.ideas.forEach(function (idea) {
+              if (t.usedIdeas[idea.id]) {
+                html += '<div class="mv-card taken"><div class="mv-ct">' + esc(idea.name) + '</div><div class="mv-cs">Already used by your team.</div></div>';
+              } else {
+                html += card(esc(idea.name), esc(idea.text) + ' Costs ' + idea.cost + ' pts, gains ' + needText(idea.gain) + '.', function () { var k = 'idea:' + idea.id; sel[k] = !sel[k]; draw(); }, !!sel['idea:' + idea.id]);
+              }
+            });
+          }
+          var bad = tt.c > t.points ? 'Too expensive. Remove something.' : (tt.n > 3 ? 'Three stores at most.' : '');
           html += '<div class="mv-sm mv-ctr" style="margin-top:10px;">Selected: ' + tt.n + ' store(s), cost ' + tt.c + '. ' + bad + '</div>' +
-            btn(tt.n ? 'Claim Selected' : 'Pass This Round', function () {
-              Object.keys(sel).forEach(function (id) {
-                if (sel[id]) { t.stores.push(id); S.owner[id] = t.id; t.pol[id] = 'trade'; }
+            btn((tt.n || tt.c) ? 'Claim Selected' : 'Pass This Round', function () {
+              var newlyOwned = [];
+              Object.keys(sel).forEach(function (k) {
+                if (!sel[k]) return;
+                if (k.indexOf('idea:') === 0) {
+                  var idea = ideaById(k.slice(5));
+                  if (idea) { t.usedIdeas[idea.id] = true; NEEDS.forEach(function (n) { t.bonus[n] += (idea.gain[n] || 0); }); }
+                } else {
+                  t.stores.push(k); S.owner[k] = t.id; t.pol[k] = 'trade'; newlyOwned.push(k);
+                }
               });
-              t.points -= tt.c; next();
+              t.points -= tt.c;
+              searchPhase(newlyOwned, next);
             }, '', tt.c > t.points || tt.n > 3);
           R(t.name + ': Claim', html);
         }
         draw();
+      }, bargainPhase);
+    }
+
+    function bargainPhase() {
+      var order = alive().slice();
+      turns(order, function (t, next) {
+        function askTarget() {
+          var targets = alive().filter(function (q) { return q !== t; });
+          if (!targets.length || !t.stores.length) { next(); return; }
+          var html = h2(tname(t) + ': Propose a Trade') +
+            nt('Your team may offer a store it holds to another team in exchange for points or one of their stores. Trading is optional.');
+          targets.forEach(function (q) {
+            html += card(tname(q), q.stores.length + ' store(s) held, ' + q.points + ' pts', function () { buildOffer(q); });
+          });
+          html += btn('Skip Trading', next, 'alt');
+          R(t.name + ': Trade', html);
+        }
+        function buildOffer(target) {
+          var give = null, wantStore = null, wantPts = 0;
+          function draw() {
+            var html = h2('Offer to ' + tname(target)) + nt('Choose a store your team gives up, then what your team wants back.');
+            html += '<div class="mv-tag">You give</div>';
+            t.stores.forEach(function (id) {
+              html += card(esc(STORE[id].name), supText(STORE[id]), function () { give = id; draw(); }, give === id);
+            });
+            html += '<div class="mv-tag" style="margin-top:10px;">You want back: points</div>' +
+              '<div class="mv-seg">' + [0, 1, 2, 3, 4].map(function (p) {
+                return '<button class="' + (wantStore === null && wantPts === p ? 'on' : '') + '" onclick="MallEngine.h(' + act(function () { wantPts = p; wantStore = null; draw(); }) + ')">' + p + ' pts</button>';
+              }).join('') + '</div>';
+            if (target.stores.length) {
+              html += '<div class="mv-tag" style="margin-top:10px;">Or one of their stores</div>';
+              target.stores.forEach(function (id) {
+                html += card(esc(STORE[id].name) + ' (theirs)', supText(STORE[id]), function () { wantStore = id; draw(); }, wantStore === id);
+              });
+            }
+            html += btn(give ? 'Send Offer' : 'Choose a store to give', function () {
+              cover(target, function () { reviewOffer(target, give, wantStore, wantPts); }, 'A trade offer has come in from ' + tname(t) + '.');
+            }, '', !give) + btn('Cancel', askTarget, 'alt');
+            R(t.name + ': Offer', html);
+          }
+          draw();
+        }
+        function reviewOffer(target, give, wantStore, wantPts) {
+          var html = h2(tname(target) + ': Trade Offer') +
+            nt(tname(t) + ' offers ' + esc(STORE[give].name) + ' (' + supText(STORE[give]) + ') for ' +
+              (wantStore ? esc(STORE[wantStore].name) : wantPts + ' point(s)') + '.');
+          html += btn('Accept the Trade', function () {
+            t.stores = t.stores.filter(function (id) { return id !== give; });
+            target.stores.push(give); S.owner[give] = target.id; target.pol[give] = target.pol[give] || 'trade';
+            if (wantStore) {
+              target.stores = target.stores.filter(function (id) { return id !== wantStore; });
+              t.stores.push(wantStore); S.owner[wantStore] = t.id; t.pol[wantStore] = t.pol[wantStore] || 'trade';
+            } else if (wantPts) {
+              var paid = Math.min(wantPts, target.points); target.points -= paid; t.points += paid;
+            }
+            cover(t, next, 'The trade with ' + tname(target) + ' was accepted.');
+          }) + btn('Decline the Trade', function () { cover(t, next, 'The trade with ' + tname(target) + ' was declined.'); }, 'alt');
+          R(target.name + ': Offer', html);
+        }
+        askTarget();
       }, afterClaim);
     }
 
@@ -390,6 +653,7 @@
     function ownSupply(t) {
       var o = zero();
       t.stores.forEach(function (id) { var f = polFactor(t.pol[id] || 'trade'); NEEDS.forEach(function (n) { o[n] += (STORE[id].sup[n] || 0) * f; }); });
+      NEEDS.forEach(function (n) { o[n] += t.bonus[n] || 0; });
       return o;
     }
     function pactSupply(t) {
@@ -523,6 +787,7 @@
     function useful(t) {
       var s = 0;
       t.stores.forEach(function (id) { NEEDS.forEach(function (n) { s += (STORE[id].sup[n] || 0); }); });
+      NEEDS.forEach(function (n) { s += (t.bonus[n] || 0); });
       return s;
     }
     function score(t) { return t.health * 3 + (moral ? t.trust * 2 : 0) + useful(t); }
@@ -568,11 +833,11 @@
         }
         html += '<div class="mv-box"><div class="mv-ct">' + tname(t) + ' (' + t.size + ' players)' + (t.alive ? '' : ' - out') + '</div><div class="mv-sm">Health ' + Math.max(0, t.health) + '. ' + extra + (t.out ? esc(t.out) : '') + '</div></div>';
       });
-      html += btn('Play Again', setup) + (opts.onClose ? btn('Close', function () { opts.onClose(); }, 'alt') : '');
+      html += btn('Play Again', pickLocation) + (opts.onClose ? btn('Close', function () { opts.onClose(); }, 'alt') : '');
       R('Record', html);
     }
 
-    return { open: setup };
+    return { open: pickLocation };
   }
 
   global.MallEngine = { create: create, h: function (i, v) { var f = H[i]; if (f) f(v); } };
