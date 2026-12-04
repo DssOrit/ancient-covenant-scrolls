@@ -34,6 +34,14 @@ async function playClaimPhaseToReckoning(page, onClaimScreen, onCoverScreen) {
   await page.waitForSelector('text=Pass the iPad to', { timeout: 8000 });
   if (onCoverScreen) await onCoverScreen();
   await clickFirst(page, 'button.mv-btn', 'We are');
+  // The acting team's own specialist may have an unprompted NPC
+  // initiative eligible before Claim Stores even renders -- decline it
+  // generically, since this prerequisite/cap check is unrelated to NPC
+  // behavior and must not depend on which of the 13 specialists random
+  // crew assignment dealt this team.
+  for (let g = 0; g < 10 && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count(); g++) {
+    await clickFirst(page, 'button.mv-btn', 'Not now');
+  }
   await page.waitForSelector('text=Claim Stores', { timeout: 8000 });
   if (onClaimScreen) await onClaimScreen();
   else await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/);
@@ -42,6 +50,7 @@ async function playClaimPhaseToReckoning(page, onClaimScreen, onCoverScreen) {
   while (guard++ < 150) {
     body = await page.locator('.mv').innerText();
     if (/^Reckoning: Day \d+/m.test(body)) return body;
+    if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); continue; }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) { await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/); continue; }
@@ -102,7 +111,13 @@ async function run() {
     return;
   }
   expect(preIdeaFood !== null, 'found a day with a food figure before the harvest idea was used');
-  expect(preIdeaFood !== null && preIdeaFood < 3, 'farm cluster contributed nothing before the harvest idea was used (got ' + preIdeaFood + ', well under the un-gated 1 ration + 4 flat)');
+  // Ration (1) + a Chef/Vet specialist's flat +1 = 2 is the old ceiling.
+  // If the team's specialist is specifically the Chef AND this happens to
+  // be a food-needing crisis day with its own NPC initiative also
+  // accepted (Stage A), its one-time crisis boost adds one further +1 =
+  // 3 -- still strictly under what an un-gated, un-capped farm cluster
+  // itself would add on top of that.
+  expect(preIdeaFood !== null && preIdeaFood <= 3, 'farm cluster contributed nothing before the harvest idea was used (got ' + preIdeaFood + ', at or under every non-farm food source stacked at once)');
 
   // Now use the harvest idea, then walk forward until Food shows up again.
   // An elimination or an early game-ending outcome on these unclaimed-
@@ -133,11 +148,13 @@ async function run() {
   } else {
     // Ration (1) + capped farm cluster (<=3) = at most 4. A Chef or Vet
     // crew specialist adds a further +1 Food every day regardless of the
-    // farm cluster (t.bonus, assigned randomly at setup), so the real
-    // ceiling with that one extra source is 5 -- still strictly less
-    // than the un-gated, un-capped 1 (ration) + 2 + 2 (raw stores) + 1
-    // (specialist) = 6 a flat-recurring farm cluster would allow.
-    expect(postIdeaFood <= 5, 'farm cluster is capped once gated (got ' + postIdeaFood + ', expected <= 5 even with a food-boosting specialist, not the raw 6)');
+    // farm cluster (t.bonus, assigned randomly at setup) = 5. If the
+    // farm-claiming team's specialist is specifically the Chef AND this
+    // happens to be a food-needing crisis day with the Chef's own NPC
+    // initiative also accepted, its one-time crisis boost (Stage A) adds
+    // one further +1 on top of its own flat bonus = 6, the real ceiling
+    // with every stackable source present at once.
+    expect(postIdeaFood <= 6, 'farm cluster is capped once gated (got ' + postIdeaFood + ', expected <= 6 even with every stackable food source present at once, not an un-gated, un-capped total)');
   }
 
   expect(errors.length === 0, 'no page errors (' + JSON.stringify(errors) + ')');

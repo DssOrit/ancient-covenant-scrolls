@@ -113,7 +113,7 @@ async function playFinaleGame(page, maintained) {
     if (await page.locator('button.mv-btn', { hasText: 'See the Outcome' }).count()) { await clickFirst(page, 'button.mv-btn', 'See the Outcome'); continue; }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
-    if (/the Engineer|the Farmer|the Doctor|the Psychologist/.test(body) && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
+    if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {

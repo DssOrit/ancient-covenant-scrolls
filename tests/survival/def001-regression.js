@@ -24,6 +24,14 @@ async function run() {
   // reliably "Team 1" -- capture its real name instead of assuming one.
   const firstTeamName = (await page.locator('.mv').innerText()).split('\n')[1];
   await clickFirst(page, 'button.mv-btn', 'We are');
+  // The acting team's own specialist may have an unprompted NPC
+  // initiative eligible before Claim Stores even renders -- decline it
+  // generically so this double-click regression check (unrelated to
+  // NPC behavior) is not at the mercy of which of the 13 specialists
+  // random crew assignment happened to deal this team.
+  for (let g = 0; g < 10 && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count(); g++) {
+    await clickFirst(page, 'button.mv-btn', 'Not now');
+  }
   await page.waitForSelector('text=Claim Stores', { timeout: 8000 });
 
   const storeCard = page.locator('.mv-card:not(.taken)').filter({ hasNotText: 'Costs' }).first();
@@ -53,6 +61,7 @@ async function run() {
       claimedCount = (body.match(new RegExp(storeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
       break;
     }
+    if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); continue; }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {

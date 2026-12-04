@@ -847,6 +847,7 @@
             eventLessons: {}, eventNote: '', daysCovered: 0, raidsRepelled: 0,
             extraNeed: zero(), npcDmgReduce: 0, npcIdeaDiscount: 0, npcFreeSearch: false, npcExtraCounter: false, npcTrustBoost: false,
             consecutiveDamageDays: 0, npcPsychBoost: 0,
+            npcCrisisBoost: 0, npcCrisisBoostNeed: null, npcBuilderBoost: 0, npcVetBoost: 0, npcNurseDepRelief: false,
             crewId: crewPicks[i], depId: depPicks[i], automated: !!(automatedFlags && automatedFlags[i]) };
           applyRole(t, roleById(crewPicks[i]));
           applyDependent(t, depById(depPicks[i]));
@@ -1003,7 +1004,7 @@
           if (!t.npcFreeSearch && t.points < 1) return;
           t.points = Math.max(0, t.points - (t.npcFreeSearch ? 0 : 1));
           t.searched[id] = true;
-          if (Math.random() < 0.3) {
+          if (Math.random() < trapChance(t)) {
             var bt = BOOBY_TRAPS[Math.floor(Math.random() * BOOBY_TRAPS.length)];
             t.health = Math.max(0, t.health - 1);
             t.trapLessons[bt.lesson] = true;
@@ -1078,7 +1079,7 @@
               html += card('Search ' + esc(STORE[o.store].name), esc(o.hh.name), function () {
                 t.points = Math.max(0, t.points - (t.npcFreeSearch ? 0 : 1));
                 t.searched[o.store] = true;
-                if (Math.random() < 0.3) {
+                if (Math.random() < trapChance(t)) {
                   var bt = BOOBY_TRAPS[Math.floor(Math.random() * BOOBY_TRAPS.length)];
                   t.health = Math.max(0, t.health - 1);
                   t.trapLessons[bt.lesson] = true;
@@ -1250,28 +1251,40 @@
     }
 
     function raidEvent(t) {
-      var defense = Math.round(ownSupply(t).safety || 0);
+      // Builder's NPC initiative (Stage A) reinforces today's defense
+      // roll only (t.npcBuilderBoost, consumed immediately below);
+      // Soldier's braces the consequence instead of the roll itself --
+      // a practiced fallback keeps the claimed store even when the
+      // raid still gets through. Both default to 0/false, so a team
+      // without that specialist sees the original, unchanged math.
+      var defense = Math.round(ownSupply(t).safety || 0) + (t.npcBuilderBoost || 0);
+      t.npcBuilderBoost = 0;
       var strength = 2 + Math.floor(Math.random() * 3);
       var repelled = defense >= strength;
       var lostStore = null;
+      var braced = !repelled && t.npcSoldierNoLoss === S.day;
       if (repelled) t.raidsRepelled++;
       var html = h2(tname(t) + ': Raid') +
         nt('A group outside has noticed what your team is holding and tries to take it. Your defense (Safety): ' + defense + '. Their strength: ' + strength + '.');
       if (!repelled && t.stores.length) {
-        lostStore = t.stores[Math.floor(Math.random() * t.stores.length)];
-        t.stores = t.stores.filter(function (id) { return id !== lostStore; });
-        delete S.owner[lostStore];
         t.health = Math.max(0, t.health - 1);
+        if (!braced) {
+          lostStore = t.stores[Math.floor(Math.random() * t.stores.length)];
+          t.stores = t.stores.filter(function (id) { return id !== lostStore; });
+          delete S.owner[lostStore];
+        }
       }
       t.eventLessons[RAID_LESSON] = true;
-      t.eventNote = repelled ? 'A raid attempt was repelled.' : ('A raid took ' + STORE[lostStore].name + '. Health -1.');
+      t.eventNote = repelled ? 'A raid attempt was repelled.' : (lostStore ? ('A raid took ' + STORE[lostStore].name + '. Health -1.') : 'A raid broke through, but a practiced fallback kept every claimed store in hand. Health -1.');
       // The outcome above is already resolved by the time any screen
       // would render -- an automated team has nothing left to decide,
       // so it moves straight on rather than wait on an unclickable
       // "Continue".
       if (t.automated) { schoolChallengePhase(); return; }
       html += '<div class="mv-box' + (repelled ? ' good' : ' bad') + '"><div class="mv-sm" style="color:var(--tx);">' +
-        (repelled ? 'Your team held the line. The raid was repelled.' : 'The raid broke through. ' + esc(STORE[lostStore].name) + ' was lost back to the shelter pool, and your team lost 1 health.') +
+        (repelled ? 'Your team held the line. The raid was repelled.'
+          : (lostStore ? ('The raid broke through. ' + esc(STORE[lostStore].name) + ' was lost back to the shelter pool, and your team lost 1 health.')
+            : "The raid broke through, but your team's fallback plan kept every claimed store in hand. Your team still lost 1 health.")) +
         '</div></div>' +
         '<div class="mv-box"><div class="mv-sm">' + esc(RAID_LESSON) + '</div></div>';
       html += btn('Continue', schoolChallengePhase);
@@ -1568,6 +1581,11 @@
       FARM_CLUSTER_IDS.forEach(function (id) { if (t.stores.indexOf(id) !== -1) raw += (STORE[id].sup.food || 0); });
       return Math.min(raw, FARM_DAILY_CAP);
     }
+    // Officer's NPC initiative (Stage A) sharpens search odds for the
+    // rest of that one day only (t.npcOfficerTrapReduceDay stamped to
+    // S.day on accept) -- every other team keeps the original 0.3 trap
+    // chance, unchanged.
+    function trapChance(t) { return (t && t.npcOfficerTrapReduceDay === S.day) ? 0.15 : 0.3; }
     function ownSupply(t) {
       var o = zero();
       t.stores.forEach(function (id) {
@@ -1673,6 +1691,112 @@
         acceptCost: 1,
         onAccept: function (t) { if (moral) { t.trust += 1; } else { t.npcPsychBoost = 1; } },
         lesson: 'Strain that is never actively addressed compounds on its own -- whether that strain is eroding trust or eroding judgment under repeated loss.'
+      },
+      // Stage A (full-development expansion): the remaining nine
+      // specialists, each gated on real current state rather than a
+      // scripted day, each a genuine addition on top of (never a
+      // duplicate of) that specialist's existing flat applyRole bonus.
+      nurse: {
+        name: 'the Nurse',
+        trigger: function (t) {
+          var dep = depById(t.depId);
+          return !!(dep && dep.need) && !t.npcNurseDepRelief;
+        },
+        urgency: function () { return 0.4; },
+        line: function (t) {
+          var dep = depById(t.depId);
+          return 'Looking after ' + (dep ? dep.name.toLowerCase() : 'this team') + " takes more than a glance once a day. I can take that on directly, so the extra care is actually consistent, not just whenever someone remembers.";
+        },
+        acceptCost: 1,
+        onAccept: function (t) {
+          t.npcNurseDepRelief = true;
+          var dep = depById(t.depId);
+          if (dep && dep.need) NEEDS.forEach(function (n) { if (dep.need[n]) t.extraNeed[n] = Math.max(0, (t.extraNeed[n] || 0) - 1); });
+        },
+        lesson: "A dependent's higher needs are ongoing, not a one-time cost -- what actually keeps them met day after day is consistent, hands-on care, not an occasional check-in."
+      },
+      chef: {
+        name: 'the Chef',
+        trigger: function (t) { return !!(S.cur && S.cur.crisis && (S.cur.crisis.need.food || 0) > 0); },
+        urgency: function () { return 0.5; },
+        line: function () { return "Tonight's crisis is going to ask for more food than the pantry shows. I can stretch what we actually have further than it looks like it should go."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.npcCrisisBoostNeed = 'food'; t.npcCrisisBoost = 1; },
+        lesson: 'A cook who stretches rations before a shortfall hits covers more real need than the same effort spent after rationing has already failed.'
+      },
+      pilot: {
+        name: 'the Pilot',
+        trigger: function (t) { return !!(S.cur && S.cur.crisis && (S.cur.crisis.need.power || 0) > 0); },
+        urgency: function () { return 0.5; },
+        line: function () { return "Tonight's crisis is going to lean hard on power. I can rig a backup line from whatever we're already holding -- it's the same contingency planning as a pre-flight check, just pointed at a generator instead of an engine."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.npcCrisisBoostNeed = 'power'; t.npcCrisisBoost = 1; },
+        lesson: 'Backup power planned before a system is stressed holds up; backup power improvised after it has already failed usually does not.'
+      },
+      builder: {
+        name: 'the Builder',
+        trigger: function (t) { return t.stores.length > 0 && t.npcBuilderBraceDay !== S.day; },
+        urgency: function () { return 0.4; },
+        line: function () { return "We haven't actually reinforced anything we're holding. Give me today to brace the doors and shore up what we've claimed -- it's a lot cheaper now than rebuilding after someone gets through."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.npcBuilderBoost = 2; t.npcBuilderBraceDay = S.day; },
+        lesson: 'Reinforcing a shelter before trouble arrives is reliably cheaper than repairing the damage a break-in leaves behind.'
+      },
+      officer: {
+        name: 'the Officer',
+        trigger: function (t) { return Object.keys(t.searched || {}).length > 0 && t.npcOfficerTrapReduceDay !== S.day; },
+        urgency: function () { return 0.4; },
+        line: function () { return "Searching a new claim isn't random if you know what to look for. Let me walk it first, systematically, before anyone starts pulling things off shelves."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.npcOfficerTrapReduceDay = S.day; },
+        lesson: 'A trained, systematic search finds more and risks less than searching at random, even for the exact same amount of effort.'
+      },
+      soldier: {
+        name: 'the Soldier',
+        trigger: function (t) { return t.stores.length > 0 && t.npcSoldierBraceDay !== S.day; },
+        urgency: function () { return 0.4; },
+        line: function () { return "If we get hit today, I'd rather the team fall back on a drill than lose a whole store to it. Let me walk through what we protect first if it comes to that."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.npcSoldierBraceDay = S.day; t.npcSoldierNoLoss = S.day; },
+        lesson: 'A team with a practiced fallback plan loses less to the same raid than a team that is only ever reacting to it in the moment.'
+      },
+      teacher: {
+        name: 'the Teacher',
+        trigger: function (t) { return !!(S.cur && S.cur.crisis && (S.cur.crisis.need.warmth || 0) > 0); },
+        urgency: function () { return 0.5; },
+        line: function () { return "Tonight's crisis is going to need real warmth, and that only works if everyone actually uses what we're holding the same way. I can get the team organized on it before the cold sets in, not after."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.npcCrisisBoostNeed = 'warmth'; t.npcCrisisBoost = 1; },
+        lesson: 'Shared supplies only help as much as a group is organized enough to actually use them -- a disorganized team can own enough warmth and still lose it to how unevenly it gets used.'
+      },
+      lawyer: {
+        name: 'the Lawyer',
+        trigger: function (t) {
+          var need = S.cur && S.cur.crisis && S.cur.crisis.need;
+          if (!need) return false;
+          var own = ownSupply(t), found = null;
+          Object.keys(need).forEach(function (n) { if (!found && (need[n] || 0) > (own[n] || 0)) found = n; });
+          t.npcLawyerWorst = found;
+          return !!found;
+        },
+        urgency: function () { return 0.4; },
+        line: function () { return "Tonight's crisis is asking for more than we're holding on our own. I can get the council to put a firmer, specific share of the pool in writing before this turns into a dispute -- a vague understanding never holds up once everyone needs the same thing at once."; },
+        acceptCost: 1,
+        // A one-time, tonight-only commitment, not a permanent renegotiation
+        // of everyone's standing obligations -- reuses the same temporary
+        // boost Chef/Pilot/Teacher consume in resolveDay, so it cannot stack
+        // into an unbounded permanent gain across many days.
+        onAccept: function (t) { if (t.npcLawyerWorst) { t.npcCrisisBoostNeed = t.npcLawyerWorst; t.npcCrisisBoost = 1; } },
+        lesson: 'A shared arrangement that is only a verbal understanding tends to fall apart exactly when the resource it covers becomes scarce -- a specific, settled share is worth negotiating before that point, not after.'
+      },
+      vet: {
+        name: 'the Vet',
+        trigger: function (t) { return (ownSupply(t).medicine || 0) <= 0 && t.health > 4 && t.health <= 7; },
+        urgency: function () { return 0.4; },
+        line: function () { return "We're not carrying any medicine right now, and the team's starting to show it even though no one's called it serious yet. Triage works the same whether the patient has four legs or two -- catch it early and it costs less."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.npcVetBoost = 1; },
+        lesson: 'A problem caught at early, non-specific symptoms is a form of triage in its own right -- waiting until it is unmistakable is what makes it expensive to treat.'
       }
     };
     function npcInitiativeFor(t) {
@@ -1797,7 +1921,7 @@
         Object.keys(crisis.need).forEach(function (n) { needKeys[n] = true; });
         NEEDS.forEach(function (n) { if (t.extraNeed[n]) needKeys[n] = true; });
         Object.keys(needKeys).forEach(function (n) {
-          var sup = 1 + own[n] + pact[n] + (nTeams ? pool[n] / nTeams : 0);
+          var sup = 1 + own[n] + pact[n] + (nTeams ? pool[n] / nTeams : 0) + (t.npcCrisisBoostNeed === n ? (t.npcCrisisBoost || 0) : 0);
           var need = (crisis.need[n] || 0) + (t.extraNeed[n] || 0);
           var sf = Math.max(0, need - sup);
           short += sf;
@@ -1805,7 +1929,7 @@
           lines.push(NL[n] + ': need ' + need + ', supply ' + r1(sup) + (sf > 0 ? ' (short ' + r1(sf) + ')' : ' (covered)'));
         });
         var dmgRaw = short > 0 ? Math.min(5, Math.ceil(short)) : 0;
-        var reduce = (t.npcDmgReduce || 0) + (t.npcPsychBoost || 0);
+        var reduce = (t.npcDmgReduce || 0) + (t.npcPsychBoost || 0) + (t.npcVetBoost || 0);
         var dmg = (dmgRaw && reduce) ? Math.max(0, dmgRaw - reduce) : dmgRaw;
         if (dmg) { t.health -= dmg; t.consecutiveDamageDays = (t.consecutiveDamageDays || 0) + 1; }
         else { t.health = Math.min(10, t.health + 1); t.daysCovered++; t.consecutiveDamageDays = 0; }
@@ -1813,7 +1937,11 @@
         notes[t.id].push(lines.join('. '));
         if (dmgRaw && t.npcDmgReduce) notes[t.id].push('The team nurse softened the blow: damage reduced by up to ' + t.npcDmgReduce + '.');
         if (dmgRaw && t.npcPsychBoost) notes[t.id].push("The Psychologist's coping strategies softened the blow: damage reduced by up to " + t.npcPsychBoost + '.');
+        if (dmgRaw && t.npcVetBoost) notes[t.id].push("The Vet's early triage softened the blow: damage reduced by up to " + t.npcVetBoost + '.');
         t.npcPsychBoost = 0;
+        t.npcVetBoost = 0;
+        t.npcCrisisBoost = 0;
+        t.npcCrisisBoostNeed = null;
         notes[t.id].push(dmg ? 'Health -' + dmg + '.' : 'All needs covered. Health +1.');
         if (dmg && worstNeed) notes[t.id].push('Adapt: ' + ADAPT_TIPS[worstNeed]);
       });

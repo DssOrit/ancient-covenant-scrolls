@@ -130,7 +130,7 @@ async function playOneRun(page) {
     if (await page.locator('button.mv-btn', { hasText: 'See the Outcome' }).count()) { await clickFirst(page, 'button.mv-btn', 'See the Outcome'); continue; }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(10); continue; }
-    if (/the Engineer|the Farmer|the Doctor|the Psychologist/.test(body) && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
+    if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       if (/the Farmer/.test(body)) { await clickFirst(page, 'button.mv-btn', /Listen to/); farmerInitiativeAccepted = true; }
       else { await clickFirst(page, 'button.mv-btn', /Listen to|Not now/); }
       continue;

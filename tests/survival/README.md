@@ -70,6 +70,18 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
   asserted individually, not just that the run completed. See
   `VERTICAL_SLICE_DEMONSTRATION.md` at the repo root for what this
   slice actually demonstrates.
+- `npc-specialist-coverage.js` — Stage A (full-development expansion):
+  the 9 specialists added this stage (Nurse, Chef, Pilot, Builder,
+  Officer, Soldier, Teacher, Lawyer, Vet) each get a real, triggerable
+  initiative distinct from their existing flat daily bonus. Forces each
+  one onto the human team in turn and plays forward until its own
+  "Listen to the X" screen becomes eligible under real game state,
+  accepts it, and confirms its lesson then appears in the end-of-game
+  record. Several triggers depend on real random state this test
+  cannot force (a dealt dependent, a given day's crisis need, whether a
+  raid lands on this team at all) -- each specialist gets its own retry
+  loop and is reported inconclusive, not failed, if its condition never
+  comes up within the attempt budget.
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these
