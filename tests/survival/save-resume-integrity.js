@@ -145,6 +145,14 @@ async function run() {
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
     await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
     await clickFirst(page, 'button.mv-btn', 'We are');
+    // The acting team's own specialist may have an unprompted NPC
+    // initiative eligible before Claim Stores even renders -- decline
+    // it generically, since this save/resume check is unrelated to NPC
+    // behavior and must not depend on which of the 13 specialists
+    // random crew assignment dealt this team.
+    for (let g = 0; g < 10 && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count(); g++) {
+      await clickFirst(page, 'button.mv-btn', 'Not now');
+    }
 
     // Whichever team acts first today claims one real store, then its
     // points/store count are captured right before the reload.

@@ -137,8 +137,12 @@
   var IDEAS_MALL = [
     { id: 'm1', name: 'Strip the department store mannequins', text: 'Pull the display clothing off every mannequin in the store.', cost: 1, gain: { warmth: 1 },
       lesson: 'Layering clothing traps air between layers, which insulates far better than one thick layer of the same total weight.' },
-    { id: 'm2', name: "Rig the mall's own backup generator", text: 'Get the loading-dock generator running on whatever fuel is left.', cost: 2, gain: { power: 2 },
-      lesson: 'A generator is a system to manage, with fuel, maintenance, and ventilation, not a switch to flip and forget.' }
+    // Stage B: no longer a one-time jump-start -- keeping the
+    // Electronics store and Battery kiosk running as a real jury-rigged
+    // grid is an ongoing, capped renewable source (see
+    // RENEWABLE_CLUSTERS), not a single flip-and-forget bonus.
+    { id: 'm2', name: "Rig the mall's own backup generator", text: 'Get the loading-dock generator running on whatever fuel is left, and keep it fed and running day after day from the Electronics store and Battery kiosk.', cost: 2, gain: {},
+      lesson: 'A generator is a system to manage, with fuel, maintenance, and ventilation, not a switch to flip and forget -- what it produces depends on keeping it running, every day, not on the day it first starts.' }
   ];
 
   var STORES_AIRPORT = [
@@ -178,8 +182,12 @@
       lesson: "Jet fuel will not run an ordinary generator. A generator needs the gasoline or diesel a ground vehicle carries, not what's in an aircraft's own tanks -- fuel has to match the engine, not just be flammable." },
     { id: 'a2', name: 'Raid the de-icing truck', text: "Rig the truck's heating system for warmth.", cost: 1, gain: { warmth: 2 },
       lesson: 'De-icing trucks run on industrial fluids and wiring built for trained ground crews, not a quick warmth hack. Treat specialized vehicles and industrial equipment as a job for someone who actually knows them.' },
-    { id: 'a3', name: 'Drive out to the farmland past the runway', text: 'The fields just beyond the airport fence still have crops nobody has gathered.', cost: 1, gain: { food: 2 },
-      lesson: 'Airports are often built next to open farmland, not cities. The nearest working food source may be a short drive away, not inside the terminal at all.' }
+    // Stage B: the drive is a renewable supply run, not a single haul --
+    // what actually reaches the shelter each day is capped by what the
+    // Cargo Hangar's own Farm Shipment stock can move (see
+    // RENEWABLE_CLUSTERS), not the whole field at once.
+    { id: 'a3', name: 'Drive out to the farmland past the runway', text: 'The fields just beyond the airport fence still have crops nobody has gathered, and the Cargo Hangar can keep moving what gets picked, day after day.', cost: 1, gain: {},
+      lesson: 'Airports are often built next to open farmland, not cities, but a renewable food source still only moves as fast as someone keeps running the route, not all at once on the first trip.' }
   ];
 
   var STORES_HOSPITAL = [
@@ -216,7 +224,12 @@
     { id: 'h1', name: 'Drain IV saline bags', text: 'Sterile saline can be distilled into drinking water, catching and cooling the steam with lab equipment.', cost: 1, gain: { water: 2 },
       lesson: 'Saline is salt water. Boiling it alone does not remove the salt, which stays behind as the water evaporates -- only catching and recondensing that steam (true distillation) separates clean water from it. Saline is also a scarce medical supply other patients may need.' },
     { id: 'h2', name: "Rewire the hospital's backup generator", text: 'Reroute backup power to your own ward.', cost: 2, gain: { power: 2 },
-      lesson: 'Hospitals route power to life support first. Rerouting it elsewhere always has a real cost to someone else.' }
+      lesson: 'Hospitals route power to life support first. Rerouting it elsewhere always has a real cost to someone else.' },
+    // Stage B: a renewable, capped medicine source distinct from the
+    // Pharmacy's and Blood Bank's fixed stock -- running the compounding
+    // lab as an ongoing operation, not raiding a shelf once.
+    { id: 'h3', name: "Keep the compounding lab running", text: 'The Pathology Lab can keep compounding basic medicine from raw ingredients, as long as the Supply Closet keeps it stocked with what it needs.', cost: 2, gain: {},
+      lesson: 'A compounding lab is a production line, not a cabinet -- what it makes depends on someone keeping both the equipment and the raw supply running, day after day, not on a single batch.' }
   ];
 
   var STORES_SCHOOL = [
@@ -302,8 +315,12 @@
       lesson: 'Moving water, like a river, is generally safer to draw from than standing water, but it still must be boiled or filtered before drinking.' },
     { id: 'ht2', name: 'Rig the boiler to the river intake', text: "Reroute the heating plant's water intake from the river.", cost: 2, gain: { warmth: 2 },
       lesson: 'Redirecting an intake only helps if you also filter or boil what comes through it. A new source does not mean a clean one.' },
-    { id: 'ht3', name: 'Fish the river', text: 'The river holds more food than the kitchen alone.', cost: 1, gain: { food: 2 },
-      lesson: 'A river is a renewable food source if you have the patience and the right technique, not just proximity to the water.' },
+    // Stage B: the pool's own river-fed filtration tank (see
+    // HIDDEN_HOTEL) is the real access point behind this -- what it
+    // actually yields each day is capped (see RENEWABLE_CLUSTERS), a
+    // genuine renewable limit rather than one large one-time catch.
+    { id: 'ht3', name: 'Fish the river', text: 'The river holds more food than the kitchen alone, and the Loading Dock can keep storing and moving what the boats bring back, day after day.', cost: 1, gain: {},
+      lesson: 'A river is a renewable food source if you have the patience and the right technique, not just proximity to the water -- and renewable still means a daily limit, not an unlimited catch.' },
     { id: 'ht4', name: 'Build a raft from hotel furniture', text: 'Pool loungers and bed frames lash together into something that floats, reaching supplies downriver.', cost: 2, gain: { food: 1, water: 1 },
       lesson: 'Mobility is its own kind of resource: a raft or small boat means a team is no longer limited to what is within walking distance.' }
   ];
@@ -339,8 +356,11 @@
       lesson: 'Field medical kits are built to be grabbed fast in an emergency, which also means they are often stored in more than one place.' }
   ];
   var IDEAS_MILITARY = [
-    { id: 'mb1', name: 'Strip a vehicle for parts', text: 'A motor pool vehicle can be cannibalized for a working battery and tools.', cost: 2, gain: { power: 2 },
-      lesson: 'Any vehicle is a rolling store of parts: battery, fuel, tools, and metal, worth more broken down than intact once it cannot be driven out.' },
+    // Stage B: an ongoing scavenging operation across the whole motor
+    // pool, not a single vehicle stripped once -- capped at what the
+    // pool can keep yielding day after day (see RENEWABLE_CLUSTERS).
+    { id: 'mb1', name: 'Strip a vehicle for parts', text: 'A motor pool vehicle can be cannibalized for a working battery and tools, and the pool holds enough vehicles to keep the operation running.', cost: 2, gain: {},
+      lesson: 'Any vehicle is a rolling store of parts: battery, fuel, tools, and metal -- a whole motor pool is a renewable source only as long as someone keeps working through it, not a one-time strip-down.' },
     { id: 'mb2', name: 'Ration the base supply by need', text: 'Military logistics already has a system for this: use it.', cost: 1, gain: { food: 1, safety: 1 },
       lesson: 'Established rationing systems exist because ad hoc distribution under pressure reliably fails. Reusing a working system beats inventing one from scratch.' }
   ];
@@ -795,11 +815,18 @@
     // create(), consumed solely by startSinglePlayer) -- every normal
     // gameplay call site passes undefined here, so every specialist
     // assignment a real player ever sees stays genuinely random.
+    // opts.forcedDepPicks is the same idea for dependents (one dependent
+    // id per name, in order) -- again test-only, never set by any real
+    // gameplay call site, so a real game's dependents stay random.
     function crewPhase(names, groups, automatedFlags, backFn, forcedCrewPicks) {
       var shuffledRoles = shuffle(NPC_ROLES);
-      var crewPicks = forcedCrewPicks || names.map(function (nm, i) { return shuffledRoles[i % shuffledRoles.length].id; });
+      // opts.forcedCrewPicks also applies here directly (not only via
+      // the forcedCrewPicks parameter startSinglePlayer passes), so the
+      // same test-only override works for the Multiplayer alliances()
+      // call site too, which never passes this parameter explicitly.
+      var crewPicks = forcedCrewPicks || opts.forcedCrewPicks || names.map(function (nm, i) { return shuffledRoles[i % shuffledRoles.length].id; });
       var depPool = ['none'].concat(DEPENDENT_TYPES.map(function (d) { return d.id; }));
-      var depPicks = names.map(function () { return depPool[Math.floor(Math.random() * depPool.length)]; });
+      var depPicks = opts.forcedDepPicks || names.map(function () { return depPool[Math.floor(Math.random() * depPool.length)]; });
       var html = h2('Your Crew') +
         nt('Each team has been randomly assigned a crew specialist, who does not play but lends a skill, and may have been assigned dependents, who do not play either but raise what the team actually needs to survive, every day. This is drawn at random, so every team starts on equal footing.');
       names.forEach(function (nm, i) {
@@ -854,7 +881,13 @@
           return t;
         }),
         pool: pool, owner: {}, day: 0, strain: 0, pot: 0, locId: loc.id, locName: loc.name,
-        crises: shuffle(CRISES).slice(0, DAYS - 1).concat([FINAL_CRISIS]),
+        // opts.forcedCrisisSequence (test-only, same convention as
+        // forcedCrewPicks/forcedDepPicks above): a full DAYS-length
+        // array of crisis objects (each { name, hint, need }) used
+        // verbatim instead of the random shuffle. No real gameplay
+        // call site ever sets this, so a real game's crisis order
+        // stays genuinely random.
+        crises: opts.forcedCrisisSequence || shuffle(CRISES).slice(0, DAYS - 1).concat([FINAL_CRISIS]),
         cur: null, over: false
       };
       startDay();
@@ -1114,7 +1147,11 @@
               if (t.usedIdeas[idea.id]) {
                 html += '<div class="mv-card taken"><div class="mv-ct">' + esc(idea.name) + '</div><div class="mv-cs">Already used by your team.</div></div>';
               } else {
-                html += card(esc(idea.name), esc(idea.text) + ' Costs ' + ideaCost(idea) + ' pts, gains ' + needText(idea.gain) + '. ' + esc(idea.lesson || ''), function () { var k = 'idea:' + idea.id; sel[k] = !sel[k]; draw(); }, !!sel['idea:' + idea.id]);
+                // A renewable-cluster idea (Stage B) carries no instant
+                // gain of its own -- it only unlocks a capped, ongoing
+                // production tied to stores already held, so "gains" is
+                // left out entirely rather than showing an empty value.
+                html += card(esc(idea.name), esc(idea.text) + ' Costs ' + ideaCost(idea) + ' pts' + (needText(idea.gain) ? ', gains ' + needText(idea.gain) : '') + '. ' + esc(idea.lesson || ''), function () { var k = 'idea:' + idea.id; sel[k] = !sel[k]; draw(); }, !!sel['idea:' + idea.id]);
               }
             });
           }
@@ -1244,9 +1281,24 @@
 
     function eventPhase() {
       var elig = alive().filter(function (t) { return t.stores.length > 0; });
-      if (!elig.length || S.day === 1 || S.day === DAYS || Math.random() > 0.5) { schoolChallengePhase(); return; }
-      var target = elig[Math.floor(Math.random() * elig.length)];
-      var isRaid = Math.random() < 0.5;
+      // opts.forcedEvent (test-only, same convention as the other
+      // forced* hooks above): { day, type: 'raid'|'visitor', teamId }
+      // forces that one day's event instead of the random day/target/
+      // type draw below. No real gameplay call site ever sets this, so
+      // a real game's events stay genuinely random; the raid's own
+      // defense-vs-strength roll is untouched either way.
+      // opts.suppressRandomEvents (test-only, same convention): skips
+      // the random roll entirely on every day forcedEvent does not
+      // itself claim, so a resource-math test isn't also at the mercy
+      // of an unrelated raid stealing a store mid-check. No real
+      // gameplay call site ever sets this.
+      var forced = opts.forcedEvent && opts.forcedEvent.day === S.day;
+      if (!forced && (opts.suppressRandomEvents || !elig.length || S.day === 1 || S.day === DAYS || Math.random() > 0.5)) { schoolChallengePhase(); return; }
+      var target = forced
+        ? (S.teams[opts.forcedEvent.teamId] || elig[0])
+        : elig[Math.floor(Math.random() * elig.length)];
+      if (!target || !target.stores.length) { schoolChallengePhase(); return; }
+      var isRaid = forced ? (opts.forcedEvent.type === 'raid') : (Math.random() < 0.5);
       cover(target, function () { isRaid ? raidEvent(target) : visitorEvent(target); }, isRaid ? 'Something is happening at your shelter.' : 'Someone is at your door.');
     }
 
@@ -1581,6 +1633,80 @@
       FARM_CLUSTER_IDS.forEach(function (id) { if (t.stores.indexOf(id) !== -1) raw += (STORE[id].sup.food || 0); });
       return Math.min(raw, FARM_DAILY_CAP);
     }
+
+    /* ---------- resource interdependency and renewable mechanics
+       (Stage B, full-development expansion) ----------
+       The same two patterns the School's farm cluster and Dining Hall
+       established in Stage 1, extended to the other five locations --
+       each with its own member stores, idea gate, daily cap, and
+       dependency, authentic to that location rather than a recolored
+       copy of the School's. */
+    var RENEWABLE_CLUSTERS = [
+      // Mall: a jury-rigged backup grid, not a renewable "harvest" --
+      // the same cap-and-gate shape, pointed at the Mall's own
+      // electronics/battery stores instead of farmland.
+      { ideaId: 'm2', ids: ['elec', 'batt'], cap: 3, need: 'power' },
+      // Airport: the farmland idea (a3) already existed as flavor text
+      // with no store behind it -- the Cargo Hangar's own "Farm
+      // Shipment" stock is the real access point this gates.
+      { ideaId: 'a3', ids: ['ap_cargo'], cap: 2, need: 'food' },
+      // Hospital: the pathology lab and supply closet, kept running as
+      // an ongoing compounding operation rather than a one-time raid.
+      { ideaId: 'h3', ids: ['hp_lab', 'hp_supply'], cap: 2, need: 'medicine' },
+      // Hotel: the Loading Dock is the real access point behind the
+      // existing "fish the river" idea (ht3) -- what the boats
+      // actually bring back is stored and moved through the dock.
+      { ideaId: 'ht3', ids: ['ht_dock'], cap: 2, need: 'food' },
+      // Military Base: siphoned vehicle fuel/parts from the motor pool,
+      // kept up as an ongoing scavenging operation (mb1), not a
+      // one-time strip-down.
+      { ideaId: 'mb1', ids: ['mb_motorpool'], cap: 2, need: 'power' }
+    ];
+    var RENEWABLE_CLUSTER_IDS = RENEWABLE_CLUSTERS.reduce(function (acc, c) { return acc.concat(c.ids); }, []);
+    function renewableClusterSupply(t, o) {
+      RENEWABLE_CLUSTERS.forEach(function (c) {
+        if (!t.usedIdeas || !t.usedIdeas[c.ideaId]) return;
+        var raw = 0;
+        c.ids.forEach(function (id) { if (t.stores.indexOf(id) !== -1 && STORE[id]) raw += (STORE[id].sup[c.need] || 0); });
+        o[c.need] += Math.min(raw, c.cap);
+      });
+    }
+    // True "any other source" check for a dependency below -- counts a
+    // role's flat daily bonus too, but never the dependent store's own
+    // listed supply (excludeId), so a store that happens to also supply
+    // a little of its own dependency can't trivially satisfy itself.
+    function hasAnySup(t, need, excludeId) {
+      if ((t.bonus[need] || 0) > 0) return true;
+      var any = false;
+      t.stores.forEach(function (id) { if (id !== excludeId && STORE[id] && (STORE[id].sup[need] || 0) > 0) any = true; });
+      return any;
+    }
+    var SUPPLY_DEPENDENCIES = [
+      // Mall: the Food Court Kitchen's fresh food is a real looting
+      // target without any security presence nearby.
+      { storeId: 'kitchen', need: 'food', ok: function (t, id) { return hasAnySup(t, 'safety', id); } },
+      // Airport: the Charging Station Bank runs down fast without the
+      // Maintenance Closet's spare parts and upkeep.
+      { storeId: 'ap_charge', need: 'power', ok: function (t) { return t.stores.indexOf('ap_maint') !== -1; } },
+      // Hospital: the Blood Bank Fridge's cold chain fails without
+      // power -- the exact risk its own hidden-item note already
+      // names.
+      { storeId: 'hp_blood', need: 'medicine', ok: function (t, id) { return hasAnySup(t, 'power', id); } },
+      // Hotel: the Banquet Kitchen's food prep needs a real water
+      // source of its own, not just what little the kitchen itself
+      // happens to carry.
+      { storeId: 'ht_kitchen', need: 'food', ok: function (t, id) { return hasAnySup(t, 'water', id); } },
+      // Military Base: the Fuel Depot's reserves are a real pilferage
+      // risk without the Armory's security presence nearby.
+      { storeId: 'mb_fuel', need: 'power', ok: function (t) { return t.stores.indexOf('mb_armory') !== -1; } }
+    ];
+    function applySupplyDependencies(t, o) {
+      SUPPLY_DEPENDENCIES.forEach(function (dep) {
+        if (t.stores.indexOf(dep.storeId) === -1) return;
+        if (dep.ok(t, dep.storeId)) return;
+        o[dep.need] -= (STORE[dep.storeId].sup[dep.need] || 0) * 0.5;
+      });
+    }
     // Officer's NPC initiative (Stage A) sharpens search odds for the
     // rest of that one day only (t.npcOfficerTrapReduceDay stamped to
     // S.day on accept) -- every other team keeps the original 0.3 trap
@@ -1589,11 +1715,12 @@
     function ownSupply(t) {
       var o = zero();
       t.stores.forEach(function (id) {
-        if (FARM_CLUSTER_IDS.indexOf(id) !== -1) return; // handled below: gated and capped
+        if (FARM_CLUSTER_IDS.indexOf(id) !== -1 || RENEWABLE_CLUSTER_IDS.indexOf(id) !== -1) return; // handled below: gated and capped
         var f = polFactor(t.pol[id] || 'trade');
         NEEDS.forEach(function (n) { o[n] += (STORE[id].sup[n] || 0) * f; });
       });
       o.food += farmClusterFood(t);
+      renewableClusterSupply(t, o);
       NEEDS.forEach(function (n) { o[n] += t.bonus[n] || 0; });
       // Resource interdependency, scoped to this one store: without any
       // power, the Dining Hall's food is at real spoilage risk (no
@@ -1603,6 +1730,7 @@
       if (t.stores.indexOf('sc_dining') !== -1 && o.power <= 0 && t.npcDiningFixedDay !== S.day) {
         o.food -= (STORE.sc_dining.sup.food || 0) * 0.5;
       }
+      applySupplyDependencies(t, o);
       return o;
     }
     function pactSupply(t) {
@@ -1803,13 +1931,30 @@
       var def = t.crewId && NPC_CHARACTERS[t.crewId];
       if (!def) return null;
       if (t.npcLastInitiativeDay === S.day) return null; // at most one unprompted action per day
-      var eligible = !!def.trigger(t);
+      var triggerMet = !!def.trigger(t);
       // The Psychologist's trigger compares trust against its value as
       // of the last check -- update that baseline every time this runs,
       // after reading it, so the next check compares against today's
       // value, not a stale one. A no-op for every other specialist.
       t.npcLastTrust = t.trust;
-      var action = { id: t.crewId, eligible: eligible, urgency: eligible ? def.urgency(t) : 0 };
+      if (!triggerMet) return null;
+      var urgency = def.urgency(t);
+      // Memory and relationship have a real effect on whether this
+      // specialist actually speaks up, not just a log nobody reads:
+      // a history of being turned down raises how urgent a situation
+      // has to be before they bother bringing it up again (they stop
+      // nagging); a history of being listened to lowers that bar a
+      // little (earned trust makes them more forthcoming). This can
+      // only ever change whether an ALREADY-eligible initiative fires
+      // this time -- it never invents eligibility a real trigger
+      // didn't establish, and a genuinely urgent trigger (urgency
+      // near 1) still gets through even after a long run of declines.
+      var rel = (t.npcRelationship && t.npcRelationship[def.name]) || 0;
+      var reluctance = Math.min(0.9, Math.max(0, -rel) * 0.12);
+      var confidence = Math.max(0, rel) * 0.05;
+      var threshold = Math.max(0, reluctance - confidence);
+      var willSpeak = urgency >= threshold;
+      var action = { id: t.crewId, eligible: willSpeak, urgency: urgency };
       var chosen = npcDecide([action], null, S.day * 97 + t.id);
       return (chosen && chosen.eligible) ? def : null;
     }

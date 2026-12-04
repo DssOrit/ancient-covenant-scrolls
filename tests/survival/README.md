@@ -70,18 +70,55 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
   asserted individually, not just that the run completed. See
   `VERTICAL_SLICE_DEMONSTRATION.md` at the repo root for what this
   slice actually demonstrates.
-- `npc-specialist-coverage.js` — Stage A (full-development expansion):
-  the 9 specialists added this stage (Nurse, Chef, Pilot, Builder,
-  Officer, Soldier, Teacher, Lawyer, Vet) each get a real, triggerable
-  initiative distinct from their existing flat daily bonus. Forces each
-  one onto the human team in turn and plays forward until its own
-  "Listen to the X" screen becomes eligible under real game state,
-  accepts it, and confirms its lesson then appears in the end-of-game
-  record. Several triggers depend on real random state this test
-  cannot force (a dealt dependent, a given day's crisis need, whether a
-  raid lands on this team at all) -- each specialist gets its own retry
-  loop and is reported inconclusive, not failed, if its condition never
-  comes up within the attempt budget.
+- `npc-specialist-behavior.js` — Stage A, superseding an earlier
+  random-retry version per the owner's explicit direction ("replace
+  inconclusive randomized tests with deterministic seeded scenarios
+  wherever possible"; "test both acceptance and rejection
+  consequences for all 13 specialists"). For every one of the 13 crew
+  specialists, engineers one continuous game via the engine's own
+  test-only override hooks (`forcedCrewPicks`, `forcedDepPicks`,
+  `forcedCrisisSequence`, `forcedEvent` -- see their own comments in
+  `mall-engine.js`) so that specialist's trigger is deterministically
+  false, then true (DECLINED -- points confirmed unchanged), then true
+  again (ACCEPTED -- points confirmed reduced by exactly its
+  acceptCost, lesson confirmed in the end-of-game record). The second
+  human-controlled team always passes every claim round with nothing
+  selected, so there is no automated-opponent randomness or store
+  contention in the way. A day-1 store pool is still a random sample
+  of a location's full list (same documented miss rate as
+  `school-finale-branch.js` etc.), so a claim-dependent scenario
+  retries with a fresh game on a miss rather than failing on it;
+  likewise a full game that completes without both occurrences
+  retries rather than fails outright, since a residual roll (a booby
+  trap during the Officer's search, for one) can still occasionally
+  land wrong. A genuine defect still fails: it misses every attempt,
+  not just an occasional one. Documented, not forced: the
+  Psychologist's Moral-Mode trust trigger and the Builder/Soldier
+  raid's own repelled/not-repelled roll.
+- `resource-interdependency-expansion.js` -- Stage B (full-development
+  expansion): the School's two Stage 1 resource-engine patterns
+  (RENEWABLE_CLUSTERS -- a gated, capped renewable production cluster;
+  SUPPLY_DEPENDENCIES -- a store whose output depends on a real other
+  resource it does not itself list) extended to the other five
+  locations, each with its own authentic stores and dependency, not a
+  recolored copy of the School's: Mall's jury-rigged generator (power)
+  and Food Court Kitchen needing safety against looting; Airport's
+  farmland supply run (food) and Charging Station Bank needing the
+  Maintenance Closet; Hospital's compounding lab (medicine) and Blood
+  Bank Fridge needing power for its cold chain; Hotel's river fishing
+  via the Loading Dock (food) and Banquet Kitchen needing a real water
+  source; Military Base's motor-pool scavenging (power) and Fuel Depot
+  needing the Armory against pilferage. Deterministic by the same
+  construction as `npc-specialist-behavior.js` (forced crisis sequence,
+  forced neutral crew, forced no-dependents, `suppressRandomEvents` so
+  an unrelated raid/visitor can't steal a store mid-check), with 4
+  Multiplayer teams (not Single Player) so the day-1 store pool is as
+  large as the UI allows and 3 fully passive teams never contest a
+  named store or contribute to the shared pool. A day-1 pool is still a
+  genuinely random sample of a location's full list, so a scenario
+  needing one or two specific named stores retries with a fresh game on
+  a miss, same convention as `npc-specialist-behavior.js` and
+  `school-finale-branch.js`.
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these
