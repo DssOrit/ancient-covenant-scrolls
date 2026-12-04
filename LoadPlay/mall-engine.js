@@ -1055,7 +1055,7 @@
         if (t.claimedDay === S.day) { next(); return; }
         var sel = {};
         function ideaCost(idea) { return Math.max(1, idea.cost - (t.npcIdeaDiscount || 0)); }
-        if (t.automated) { automatedClaimTurn(t, next); return; }
+        if (t.automated) { automatedNpcInitiative(t); automatedClaimTurn(t, next); return; }
         function total() {
           var c = 0, n = 0;
           Object.keys(sel).forEach(function (k) {
@@ -1689,28 +1689,50 @@
       var chosen = npcDecide([action], null, S.day * 97 + t.id);
       return (chosen && chosen.eligible) ? def : null;
     }
-    function npcInitiativeScreen(t, def, onDone) {
+    // Shared accept/decline bookkeeping an NPC initiative always does,
+    // whether a human tapped "Listen to X"/"Not now" or an automated
+    // team's own check (below) decided the same thing without a
+    // screen. Keeps the two paths from ever quietly diverging in how
+    // they record the choice.
+    function applyNpcInitiativeChoice(t, def, accepted) {
       t.npcLastInitiativeDay = S.day;
+      if (accepted) {
+        t.points = Math.max(0, t.points - (def.acceptCost || 0));
+        def.onAccept(t);
+      }
+      t.npcMemory = t.npcMemory || [];
+      t.npcMemory.push({ day: S.day, character: def.name, choice: accepted ? 'accepted' : 'declined' });
+      t.npcRelationship = t.npcRelationship || {};
+      t.npcRelationship[def.name] = (t.npcRelationship[def.name] || 0) + (accepted ? 1 : -1);
+    }
+    function npcInitiativeScreen(t, def, onDone) {
       var html = h2(tname(t) + ': ' + def.name) +
         nt('"' + def.line(t) + '"') +
         '<div class="mv-box"><div class="mv-sm">' + esc(def.lesson) + '</div></div>' +
         btn('Listen to ' + def.name + (def.acceptCost ? ' (costs ' + def.acceptCost + ' pt)' : ''), function () {
-          t.points = Math.max(0, t.points - (def.acceptCost || 0));
-          def.onAccept(t);
-          t.npcMemory = t.npcMemory || [];
-          t.npcMemory.push({ day: S.day, character: def.name, choice: 'accepted' });
-          t.npcRelationship = t.npcRelationship || {};
-          t.npcRelationship[def.name] = (t.npcRelationship[def.name] || 0) + 1;
+          applyNpcInitiativeChoice(t, def, true);
           onDone();
         }, '', (def.acceptCost || 0) > t.points) +
         btn('Not now', function () {
-          t.npcMemory = t.npcMemory || [];
-          t.npcMemory.push({ day: S.day, character: def.name, choice: 'declined' });
-          t.npcRelationship = t.npcRelationship || {};
-          t.npcRelationship[def.name] = (t.npcRelationship[def.name] || 0) - 1;
+          applyNpcInitiativeChoice(t, def, false);
           onDone();
         }, 'alt');
       R(tname(t) + ': ' + def.name, html);
+    }
+    // Automated teams get the same unprompted NPC initiatives a human
+    // team does (claimPhase calls this before automatedClaimTurn) --
+    // without this, a specialist assigned to an automated team could
+    // never actually do anything, no matter how long the game runs.
+    // Cautious default: accept whenever affordable, since every
+    // defined initiative is a net-positive trade at its stated cost
+    // (the same "never pass up a clearly beneficial, affordable deal"
+    // profile the automated search behavior already uses) -- never a
+    // weighed npcDecide call, since there is no real downside modeled
+    // for any of them to weigh against.
+    function automatedNpcInitiative(t) {
+      var def = npcInitiativeFor(t);
+      if (!def) return;
+      applyNpcInitiativeChoice(t, def, (def.acceptCost || 0) <= t.points);
     }
 
     /* ---------- resolution ---------- */
@@ -1890,6 +1912,17 @@
         });
         Object.keys(t.trapLessons).forEach(function (l) { allLessons[l] = true; });
         Object.keys(t.eventLessons).forEach(function (l) { allLessons[l] = true; });
+        // NPC-initiative lessons (Doctor/Engineer/Farmer/Psychologist)
+        // were collected into npcMemory but never actually surfaced
+        // anywhere afterward -- a real gap for every game, human or
+        // automated, closed here the same way every other lesson
+        // source already feeds this same summary.
+        (t.npcMemory || []).forEach(function (m) {
+          if (m.choice !== 'accepted') return;
+          Object.keys(NPC_CHARACTERS).forEach(function (k) {
+            if (NPC_CHARACTERS[k].name === m.character && NPC_CHARACTERS[k].lesson) allLessons[NPC_CHARACTERS[k].lesson] = true;
+          });
+        });
       });
       var lessonKeys = Object.keys(allLessons);
       var html = h2(moral ? 'What Your Choices Showed Under Pressure' : 'The Full Record') +

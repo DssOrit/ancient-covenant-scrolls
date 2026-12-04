@@ -60,6 +60,16 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
   the old 2-4/2-12); Multiplayer at 2, 3, and 4 teams and Single
   Player with 1, 2, or 3 automated opponents each reach day 1's
   reckoning without stalling, in both modes.
+- `vertical-slice-integration.js` — Stage 7 (Complete Vertical Slice):
+  one continuous four-team Moral-Mode game (forcedCrewPicks assigns
+  Doctor/Engineer/Farmer/Psychologist, one per team) demonstrating the
+  Farmer's renewable-food mechanic via its own NPC initiative (not a
+  human-bought idea), the automated opponents competing for stores,
+  and an interconnected consequence (the farm cluster's production
+  measurably reduces a later reckoning's food shortfall) -- each
+  asserted individually, not just that the run completed. See
+  `VERTICAL_SLICE_DEMONSTRATION.md` at the repo root for what this
+  slice actually demonstrates.
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these
