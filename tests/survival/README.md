@@ -175,6 +175,51 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
   Beyond the Fence Line, Old Ordnance in Storage, and so on) that
   `location-challenge-pools.js` does not force, since forcing those
   would need 3-4 specific named stores in the same day-1 pool at once.
+- `stage-d-rewards-progression.js` -- Stage D (Rewards, Achievements
+  and Progression). Five independent parts, each against the real
+  engine and real browser storage, not a reimplementation:
+  1. A cross-location achievement pair (`came_back_strong`,
+     `lean_shelter`, from the new `GENERIC_ACHIEVEMENTS` table) fires
+     exactly once across two qualifying games played back to back in
+     the same storage (the "Play Again" flow), the same discipline
+     `achievement-no-duplicate.js` already established for the one
+     Stage 6 achievement, now extended to a cross-location one.
+  2. The persistent Field Notes knowledge record (`loadKnowledge()` /
+     `recordKnowledge()`, written from `recap()`'s own lesson
+     collection) accumulates across separate, unrelated games rather
+     than resetting -- a second game's own lesson joins the first's,
+     it does not replace it.
+  3. The relationship delayed consequence (`npcAcceptCost()`): a
+     specialist actually trusted across several real accepted
+     initiatives (net relationship +3) is confirmed, on the real NPC-
+     initiative screen itself, to stop costing points from that point
+     on -- a genuine future opportunity earned from an actual history,
+     not a flat rule everyone gets.
+  4. The resource-availability delayed consequence
+     (`permanentResourceLoss()`): a dependency challenge's bad branch
+     (Mall's Looters at the Kitchen) leaves that need permanently
+     diminished for the rest of the game, read directly from a later
+     day's own Reckoning supply line, not just the one day's health
+     cost. This scenario is confirmed working in repeated standalone
+     runs (landing its required day-1 store roughly 1 in 4-7
+     attempts), but has come up empty embedded in this file across
+     runs of up to 150 attempts more than once, a discrepancy not yet
+     root-caused (ruled out so far: a dead local test server, and
+     browser/context reuse across this file's earlier parts -- Part 4
+     now runs on its own fresh browser regardless). Kept as an
+     automated check anyway, reporting "inconclusive" honestly rather
+     than ever asserting a false pass.
+  5. The Achievements and Field Notes screen itself (reached from the
+     main menu's new "Achievements and Field Notes" button) actually
+     renders, distinguishes an earned achievement by name from a
+     locked one, and returns to the main menu.
+  Deterministic by the same conventions as the rest of this suite
+  (forced crisis sequences, forced neutral crew where the scenario
+  doesn't need a specific specialist, `suppressRandomEvents`, and a
+  new `forcedChallengeSequence` filled with a challenge id that
+  matches nothing anywhere, which reliably suppresses Stage C/5's
+  random location-challenge gate for scenarios this file isn't testing
+  that against).
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these

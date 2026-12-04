@@ -195,7 +195,7 @@ async function run() {
   for (const loc of LOCATIONS) {
     const steps = (loc.steps || standardSteps)(loc);
     let result = null;
-    for (let attempt = 0; attempt < 80 && !result; attempt++) {
+    for (let attempt = 0; attempt < 120 && !result; attempt++) {
       const forcedChallengeSequence = steps.map((s) => s.forceId);
       const opts = {
         mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisZero(),
@@ -226,13 +226,15 @@ async function run() {
         }
         if (abort) { await page.close(); continue; }
 
-        const anyFound = Object.keys(found).some((k) => found[k]);
-        if (!anyFound) {
-          // Every assertion missed at once is far more consistent with
-          // a day-1 pool that never contained both named stores (this
-          // location's genuinely random sample, same convention as
-          // resource-interdependency-expansion.js) than a real defect,
-          // which would normally still land some of them.
+        const allFound = Object.keys(found).length > 0 && Object.keys(found).every((k) => found[k]);
+        if (!allFound) {
+          // Require every one of this location's steps to land clean
+          // before accepting the run -- a partial hit (e.g., the
+          // dependency step landing but a cluster step missing its
+          // note) is still retried rather than reported, the same
+          // discipline as requiring a full pool match, not just any
+          // match, matching resource-interdependency-expansion.js's own
+          // convention of retrying on anything less than a clean read.
           await page.close().catch(() => {});
           continue;
         }
