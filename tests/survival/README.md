@@ -119,6 +119,62 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
   needing one or two specific named stores retries with a fresh game on
   a miss, same convention as `npc-specialist-behavior.js` and
   `school-finale-branch.js`.
+- `location-challenge-pools.js` -- Stage C (full-development
+  expansion): the School's own challenge-pool pattern (Stage 5)
+  generalized to the other five locations, each with its own
+  genuinely distinct pool, not a recolored copy of the School's: each
+  has a cluster-integrity challenge tied to its Stage B renewable
+  cluster, a dependency-rescue challenge tied to its Stage B
+  dependency and to a specialist whose expertise actually fits (the
+  Builder for the Mall, the Pilot for the Airport, the Doctor for the
+  Hospital, the Chef for the Hotel, the Soldier for the Military
+  Base), a security scenario with a different condition per location
+  (never the same safety >= 2 check merely renamed), and a location-
+  authentic hazard. For every location this forces both the cluster
+  challenge's bad and good branch and the dependency challenge's bad
+  branch, via `opts.forcedChallengeSequence` (documented in-engine the
+  same way as `forcedEvent`), demonstrating the escalation/delayed-
+  consequence requirement directly: for four of the five locations the
+  dependency challenge's bad branch is forced AFTER the cluster
+  challenge has already failed, and the note asserted is the escalated
+  "on top of an already-failing..." -2 variant, not the baseline -1 --
+  proving the compounding effect (`t.locClusterFailed`,
+  `escalatedHealthLoss()`) actually fires in real play. The Hotel is
+  the one documented exception: its cluster store (the Loading Dock)
+  itself supplies a little water, the exact resource its Banquet
+  Kitchen dependency needs from elsewhere, so holding the cluster
+  store at all already satisfies that dependency's own check -- a
+  real, sensible interaction (the Dock's catch helping the kitchen),
+  not a defect. That makes the escalated combination structurally
+  unreachable for the Hotel specifically; its own dependency challenge
+  is forced first, before the Loading Dock is ever claimed, and
+  asserts the baseline -1 note instead. Found and fixed in the course
+  of writing this test: a merged-location bug where `S.locId` can be a
+  `'+'`-joined pair (begin()'s own small-game merge, which happens on
+  every 2-4 team game) that an earlier exact-key lookup in both
+  `locationChallengePhase()` and the alternate-finale block in
+  `outcome()` silently missed, breaking the School's own existing
+  `school-finale-branch.js` test as a side effect -- both lookups now
+  split on `'+'` and check every part. Deterministic by the same
+  construction as `resource-interdependency-expansion.js` (forced
+  crisis need of 0 on every day, forced neutral crew, forced no-
+  dependents, `suppressRandomEvents`, 4 Multiplayer teams), scoped to
+  exactly 2 named stores per location rather than 3-4: a 4-team game's
+  day-1 pool only samples 9 non-trap stores out of as many as ~37 once
+  a second random location is merged in, so needing more than 2
+  specific stores at once is impractical within a reasonable retry
+  budget -- an "inconclusive this run" log line for that same reason is
+  not a failure, same convention as this suite's other scenarios.
+- `location-challenge-eligibility.js` -- the same false-case safeguard
+  as `school-challenge-eligibility.js`, extended to all 20 new
+  challenges across the five locations (plus the School's own four, in
+  case a merged game folds the School in): two teams that own nothing
+  at all, ever, across several days, confirm no challenge title from
+  any location ever appears. Needs no specific stores at all, so it
+  also covers the safety and hazard challenges (Crowd at the Doors,
+  Beyond the Fence Line, Old Ordnance in Storage, and so on) that
+  `location-challenge-pools.js` does not force, since forcing those
+  would need 3-4 specific named stores in the same day-1 pool at once.
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these
