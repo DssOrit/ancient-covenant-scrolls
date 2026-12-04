@@ -426,6 +426,109 @@
   function groupCap(n) { return n <= 4 ? 2 : (n <= 8 ? 3 : 4); }
   function r1(x) { return Math.round(x * 10) / 10; }
 
+  /* ---------- NPC two-layer decision engine (Stage 2) ----------
+     Standalone and pure: no rendering, no reading or writing of any
+     live game state of its own. Stage 3 wires real NPC/automated-team
+     data into this; it is independently testable without either.
+     Traditional programmed logic only, per Rule 40 -- weighted scoring
+     and conditional rules, never an AI/ML call. */
+
+  // Small deterministic PRNG (mulberry32), seeded, used only for the
+  // last-resort tie-break below -- never for anything that needs to be
+  // unpredictable to a player, and never in place of Math.random()
+  // elsewhere in the engine.
+  function seededRandom(seed) {
+    var t = (seed >>> 0) || 1;
+    return function () {
+      t += 0x6D2B79F5;
+      var r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // The default weights for the nine scoring factors (Section 18 of the
+  // design doc). A caller may override any of them; weights not given
+  // default to these.
+  var NPC_DEFAULT_WEIGHTS = {
+    urgency: 0.25, objectiveFit: 0.15, expertiseFit: 0.15, personalityFit: 0.1,
+    cost: 0.15, risk: 0.1, relationshipObligation: 0.1, priorOutcome: 0.05, informationConfidence: 0.05
+  };
+
+  // npcDecide(actions, weights, seed) -> the chosen action object, or
+  // null if nothing is eligible.
+  //
+  // Each entry in `actions` is a plain object describing one candidate
+  // action a character could take this turn:
+  //   { id, eligible, emergencyOverride, urgency, objectiveFit,
+  //     expertiseFit, personalityFit, cost, risk, relationshipObligation,
+  //     priorOutcome, informationConfidence, environmentModifier }
+  // Every scoring field is expected in the 0-1 range (already computed
+  // by the caller from the real character/world state -- this function
+  // does not read or interpret a character record itself). `eligible`
+  // defaults to true; set it false to exclude an action this turn
+  // (cooldowns, repetition caps, affordability) without removing it
+  // from the list.
+  //
+  // Layer 1, emergency override: if any eligible action has
+  // `emergencyOverride: true`, scoring is skipped entirely and the
+  // override action with the highest `urgency` wins (ties broken the
+  // same deterministic way as layer 2). This is the only place a fixed
+  // priority rule preempts weighted scoring, per the owner's correction
+  // to the original Section 7 proposal.
+  //
+  // Layer 2, weighted scoring: every other eligible action is scored as
+  // a weighted sum of the nine factors above (cost and risk subtract).
+  // The highest score wins. A tie is broken, in order: higher urgency,
+  // then lower cost, then a seeded random draw -- so the same inputs
+  // and the same seed always produce the same choice (required for
+  // testing and for reproducible automated-opponent behavior).
+  function npcDecide(actions, weights, seed) {
+    var w = weights || NPC_DEFAULT_WEIGHTS;
+    var eligible = (actions || []).filter(function (a) { return a.eligible !== false; });
+    if (!eligible.length) return null;
+
+    var overrides = eligible.filter(function (a) { return !!a.emergencyOverride; });
+    var pool = overrides.length ? overrides : eligible;
+
+    var scored = pool.map(function (a) {
+      var score;
+      if (overrides.length) {
+        score = a.urgency || 0; // emergencies are ranked by urgency alone, never weighted
+      } else {
+        var raw =
+          (w.urgency || 0) * (a.urgency || 0) +
+          (w.objectiveFit || 0) * (a.objectiveFit || 0) +
+          (w.expertiseFit || 0) * (a.expertiseFit || 0) +
+          (w.personalityFit || 0) * (a.personalityFit || 0) -
+          (w.cost || 0) * (a.cost || 0) -
+          (w.risk || 0) * (a.risk || 0) +
+          (w.relationshipObligation || 0) * (a.relationshipObligation || 0) +
+          (w.priorOutcome || 0) * (a.priorOutcome || 0) +
+          (w.informationConfidence || 0) * (a.informationConfidence || 0);
+        var mod = (a.environmentModifier == null) ? 1 : a.environmentModifier;
+        score = raw * mod;
+      }
+      return { action: a, score: score };
+    });
+
+    var maxScore = scored.reduce(function (m, s) { return s.score > m ? s.score : m; }, -Infinity);
+    var top = scored.filter(function (s) { return s.score === maxScore; });
+    if (top.length === 1) return top[0].action;
+
+    top.sort(function (x, y) {
+      return (y.action.urgency || 0) - (x.action.urgency || 0) || (x.action.cost || 0) - (y.action.cost || 0);
+    });
+    var best = top[0].action;
+    var stillTied = top.filter(function (s) {
+      return (s.action.urgency || 0) === (best.urgency || 0) && (s.action.cost || 0) === (best.cost || 0);
+    });
+    if (stillTied.length === 1) return stillTied[0].action;
+
+    var rng = seededRandom(seed || 1);
+    return stillTied[Math.floor(rng() * stillTied.length)].action;
+  }
+
   function create(opts) {
     var moral = opts.mode === 'moral';
     var root = opts.root;
@@ -1265,6 +1368,7 @@
       var e = H[i];
       if (!e || e.g !== GEN) return;
       e.f(v);
-    }
+    },
+    npcDecide: npcDecide
   };
 })(window);
