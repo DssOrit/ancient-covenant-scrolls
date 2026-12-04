@@ -117,8 +117,12 @@ async function playScenario(page, specId, cfg) {
     // Team 2's own Claim Stores screen also matches "Points: N" -- only
     // ever read team 1's (the specialist under test's own team) points,
     // never team 2's, regardless of which team's turn comes first in a
-    // given day's order.
-    const pm = /^Team 1:/.test(body) ? body.match(/Points: (\d+)/) : null;
+    // given day's order. /m (not just the default anchor-at-string-start)
+    // because the Stage F accessibility toolbar now renders its own text
+    // ahead of the screen's own "Team 1: ..." heading inside the same
+    // .mv container -- the heading is still the start of its own line,
+    // just no longer the start of the whole innerText string.
+    const pm = /^Team 1:/m.test(body) ? body.match(/Points: (\d+)/) : null;
     if (pm) {
       const val = parseInt(pm[1], 10);
       if (awaitingAfter) {

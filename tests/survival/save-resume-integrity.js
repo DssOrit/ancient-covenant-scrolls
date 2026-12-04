@@ -157,7 +157,9 @@ async function run() {
     // Whichever team acts first today claims one real store, then its
     // points/store count are captured right before the reload.
     const claimBody = await page.locator('.mv').innerText();
-    const firstTeamName = (claimBody.match(/^([^\n]+?): Claim Stores/) || [])[1];
+    // /m: the Stage F accessibility toolbar renders ahead of the screen's
+    // own heading inside the same .mv container.
+    const firstTeamName = (claimBody.match(/^([^\n]+?): Claim Stores/m) || [])[1];
     const card = page.locator('.mv-card:not(.taken)').first();
     await card.click();
     await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/);
@@ -190,7 +192,7 @@ async function run() {
     for (; guard < 30; guard++) {
       const body = await page.locator('.mv').innerText();
       if (/^Reckoning: Day \d+/m.test(body)) { finalBoard = body; break; }
-      const m = body.match(/^([^\n]+?): Claim Stores/);
+      const m = body.match(/^([^\n]+?): Claim Stores/m);
       if (m && m[1] === firstTeamName) sawFirstTeamClaimScreenAgain = true;
       if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
       if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
