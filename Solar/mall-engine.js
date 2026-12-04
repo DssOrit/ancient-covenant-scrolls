@@ -456,6 +456,19 @@
     cost: 0.15, risk: 0.1, relationshipObligation: 0.1, priorOutcome: 0.05, informationConfidence: 0.05
   };
 
+  // Weight profile for the automated opponent's claim decisions (Stage
+  // 4). Same nine factors, same npcDecide engine -- just weighted more
+  // toward not overspending and not reaching for a risky pick, since an
+  // automated team has no human judgment to catch a bad bet. Urgency is
+  // computed only from a store/idea's own listed supply (see
+  // automatedClaimTurn), so a trap store (empty supply) naturally scores
+  // near zero without this weighting ever reading the hidden `trap`
+  // flag -- the same information a human has from the card text alone.
+  var CAUTIOUS_WEIGHTS = {
+    urgency: 0.3, objectiveFit: 0.1, expertiseFit: 0.05, personalityFit: 0.05,
+    cost: 0.25, risk: 0.2, relationshipObligation: 0, priorOutcome: 0, informationConfidence: 0.05
+  };
+
   // npcDecide(actions, weights, seed) -> the chosen action object, or
   // null if nothing is eligible.
   //
@@ -628,8 +641,22 @@
         btn('Add Team', function () { TEAMS.push({ name: 'Team ' + (TEAMS.length + 1), size: 2 }); setup(); }, 'alt', TEAMS.length >= 12) + '</div>' +
         '<div class="mv-sm mv-ctr" style="margin:6px 0;">' + TEAMS.length + ' teams, ' + tot + ' players. Location: ' + esc(loc.name) + '. One iPad is passed from team to team.</div>' +
         '<div class="mv-row">' + btn('Change Location', pickLocation, 'alt') + btn('How to Play', function () { rules(setup); }, 'alt') + '</div>' +
-        btn('Next: Alliances', alliances);
+        btn('Next: Alliances', alliances) +
+        (moral ? '' : '<div class="mv-row">' + btn('Single Player (vs. Automated Opponent)', startSinglePlayer, 'alt') + '</div>' +
+          '<div class="mv-sm mv-ctr" style="margin-top:4px;">Plays one human team against a programmed opponent. No iPad passing needed for its turns. (Single Player is not offered in Moral Mode yet.)</div>');
       R(title, html);
+    }
+
+    // Stage 4 (Play Options): a Single Player entry point separate from
+    // the normal multi-human setup flow. Forces exactly one human team
+    // (this device's own team) against one automated team, skips
+    // Alliances entirely (an alliance between a team and its own
+    // opponent has no meaning), and goes straight to crew assignment --
+    // the automated team is dealt a crew specialist and dependents the
+    // same random way a human team is, so it starts on equal footing.
+    function startSinglePlayer() {
+      var humanName = ((TEAMS[0] && TEAMS[0].name) || '').trim() || 'Team 1';
+      crewPhase([humanName, 'Automated Opponent'], [0, 0], [false, true], setup);
     }
 
     function alliances() {
@@ -661,7 +688,7 @@
       draw('');
     }
 
-    function crewPhase(names, groups) {
+    function crewPhase(names, groups, automatedFlags, backFn) {
       var shuffledRoles = shuffle(NPC_ROLES);
       var crewPicks = names.map(function (nm, i) { return shuffledRoles[i % shuffledRoles.length].id; });
       var depPool = ['none'].concat(DEPENDENT_TYPES.map(function (d) { return d.id; }));
@@ -670,16 +697,16 @@
         nt('Each team has been randomly assigned a crew specialist, who does not play but lends a skill, and may have been assigned dependents, who do not play either but raise what the team actually needs to survive, every day. This is drawn at random, so every team starts on equal footing.');
       names.forEach(function (nm, i) {
         var role = roleById(crewPicks[i]), dep = depById(depPicks[i]);
-        html += '<div class="mv-box"><div class="mv-ct">' + esc(nm) + '</div>' +
+        html += '<div class="mv-box"><div class="mv-ct">' + esc(nm) + (automatedFlags && automatedFlags[i] ? ' (automated)' : '') + '</div>' +
           '<div class="mv-sm" style="color:var(--tx);">Specialist: ' + esc(role.name) + ' - ' + esc(role.desc) + '</div>' +
           '<div class="mv-sm" style="color:var(--tx);">' + (dep ? 'Sheltering: ' + esc(dep.name) + ' - ' + esc(dep.desc) : 'No additional dependents.') + '</div>' +
           '</div>';
       });
-      html += btn('Start the Shelter', function () { begin(names, groups, crewPicks, depPicks); }) + btn('Back', alliances, 'alt');
+      html += btn('Start the Shelter', function () { begin(names, groups, crewPicks, depPicks, automatedFlags); }) + btn('Back', backFn || alliances, 'alt');
       R('Your Crew', html);
     }
 
-    function begin(names, groups, crewPicks, depPicks) {
+    function begin(names, groups, crewPicks, depPicks, automatedFlags) {
       crewPicks = crewPicks || names.map(function () { return null; });
       depPicks = depPicks || names.map(function () { return 'none'; });
       var n = names.length;
@@ -707,7 +734,7 @@
             truths: 0, lies: 0, gave: 0, kept: 0, hist: [], out: '', bonus: zero(), usedIdeas: {}, searched: {}, trapLessons: {},
             eventLessons: {}, eventNote: '', daysCovered: 0, raidsRepelled: 0,
             extraNeed: zero(), npcDmgReduce: 0, npcIdeaDiscount: 0, npcFreeSearch: false, npcExtraCounter: false, npcTrustBoost: false,
-            crewId: crewPicks[i], depId: depPicks[i] };
+            crewId: crewPicks[i], depId: depPicks[i], automated: !!(automatedFlags && automatedFlags[i]) };
           applyRole(t, roleById(crewPicks[i]));
           applyDependent(t, depById(depPicks[i]));
           return t;
@@ -746,6 +773,12 @@
       return h + '</div>';
     }
     function cover(t, go, what) {
+      // Stage 4: an automated team has no one to pass the iPad to. Every
+      // decision point downstream of cover() (claim turns, trade
+      // review/counter, raid/visitor events) checks t.automated itself
+      // and resolves without rendering, so skipping straight to go()
+      // here never leaves an unclickable screen behind.
+      if (t.automated) { go(); return; }
       R('Pass the iPad', '<div class="mv-ctr" style="padding:30px 6px;"><div class="mv-sm">Pass the iPad to</div><div class="mv-big" style="margin:6px 0 4px;">' + tname(t) + '</div>' +
         '<div class="mv-sm" style="margin-bottom:6px;">' + t.size + ' players</div>' +
         '<div class="mv-n">' + (what || 'Huddle together. Only this team should be looking.') + '</div>' + btn('We are ' + tname(t), go) + '</div>');
@@ -780,12 +813,93 @@
         btn('Open the Claim Round', claimPhase));
     }
 
+    /* ---------- automated opponent (Stage 4) ----------
+       Single Player's automated team runs every decision through the
+       same npcDecide engine Stage 2/3 already ship, and mutates game
+       state through the exact same fields a human claim does (t.stores,
+       S.owner, t.pol, t.usedIdeas, t.bonus, t.points) -- never a
+       shortcut path that could drift from what a human click does.
+       Traditional programmed logic only (Rule 40): weighted scoring
+       over real game state, no AI/ML call, no network dependency. */
+    function automatedClaimTurn(t, next) {
+      function ideaCost(idea) { return Math.max(1, idea.cost - (t.npcIdeaDiscount || 0)); }
+      // Urgency reads only a candidate's own listed supply (sup/gain),
+      // weighed against this team's current shortfall -- never the
+      // hidden `trap` flag. A trap store's empty supply already scores
+      // near zero on its own, the same deduction a human makes from the
+      // card showing no listed need. No omniscient advantage.
+      function urgencyFor(sup) {
+        var own = ownSupply(t), u = 0;
+        NEEDS.forEach(function (n) { u += Math.max(0, 2 - (own[n] || 0)) * (sup[n] || 0); });
+        return Math.min(1, u / 8);
+      }
+      function available() {
+        var out = [];
+        S.pool.forEach(function (s) {
+          if (S.owner[s.id] !== undefined) return;
+          out.push({ kind: 'store', id: s.id, cost: s.cost, sup: s.sup });
+        });
+        (loc.ideas || []).forEach(function (idea) {
+          if (t.usedIdeas[idea.id]) return;
+          out.push({ kind: 'idea', id: idea.id, cost: ideaCost(idea), sup: idea.gain });
+        });
+        return out;
+      }
+      var newlyOwned = [];
+      for (var round = 0; round < 3 && t.points > 0; round++) {
+        var cands = available().filter(function (c) { return c.cost <= t.points; });
+        if (!cands.length) break;
+        var actions = cands.map(function (c) {
+          var u = urgencyFor(c.sup);
+          return {
+            id: c.kind + ':' + c.id, urgency: u, objectiveFit: u, expertiseFit: 0.5, personalityFit: 0.5,
+            cost: Math.min(1, c.cost / 5), risk: 0.1, relationshipObligation: 0, priorOutcome: 0, informationConfidence: 0.5
+          };
+        });
+        var choice = npcDecide(actions, CAUTIOUS_WEIGHTS, S.day * 1013 + t.id * 37 + round);
+        if (!choice || choice.urgency <= 0) break; // nothing left worth its cost
+        var sep = choice.id.indexOf(':'), kind = choice.id.slice(0, sep), cid = choice.id.slice(sep + 1);
+        var picked = null;
+        cands.forEach(function (c) { if (c.kind === kind && c.id === cid) picked = c; });
+        if (!picked) break;
+        t.points -= picked.cost;
+        if (kind === 'store') { t.stores.push(cid); S.owner[cid] = t.id; t.pol[cid] = 'trade'; newlyOwned.push(cid); }
+        else { var idea = ideaById(cid); if (idea) { t.usedIdeas[idea.id] = true; NEEDS.forEach(function (n) { t.bonus[n] += (idea.gain[n] || 0); }); } }
+      }
+      automatedSearchPhase(t, newlyOwned, next);
+    }
+    // Mirrors searchPhase's own resolution math exactly (same 0.3 trap
+    // chance, same booby-trap/find application) so the automated team's
+    // odds are identical to a human's -- just resolved for every
+    // affordable find at once instead of one click at a time, matching
+    // a thorough-but-cautious default: always search what it can pay
+    // for, never search what it can't.
+    function automatedSearchPhase(t, ids, cb) {
+      ids.forEach(function (id) {
+        hiddenFor(id).forEach(function (hh) {
+          if (t.searched[id]) return;
+          if (!t.npcFreeSearch && t.points < 1) return;
+          t.points = Math.max(0, t.points - (t.npcFreeSearch ? 0 : 1));
+          t.searched[id] = true;
+          if (Math.random() < 0.3) {
+            var bt = BOOBY_TRAPS[Math.floor(Math.random() * BOOBY_TRAPS.length)];
+            t.health = Math.max(0, t.health - 1);
+            t.trapLessons[bt.lesson] = true;
+          } else {
+            NEEDS.forEach(function (n) { t.bonus[n] += (hh.sup[n] || 0); });
+          }
+        });
+      });
+      cb();
+    }
+
     function claimPhase() {
       var order = alive().slice();
       order = S.day === 1 ? shuffle(order) : order.sort(function (a, b) { return a.health - b.health; });
       turns(order, function (t, next) {
         var sel = {};
         function ideaCost(idea) { return Math.max(1, idea.cost - (t.npcIdeaDiscount || 0)); }
+        if (t.automated) { automatedClaimTurn(t, next); return; }
         function total() {
           var c = 0, n = 0;
           Object.keys(sel).forEach(function (k) {
@@ -874,6 +988,10 @@
     function bargainPhase() {
       var order = alive().slice();
       turns(order, function (t, next) {
+        // Stage 4 MVP: the automated team never initiates a trade. It
+        // can still receive one -- see reviewOffer's own automated
+        // check below, which declines on its behalf without rendering.
+        if (t.automated) { next(); return; }
         function askTarget() {
           var targets = alive().filter(function (q) { return q !== t; });
           if (!targets.length || !t.stores.length) { next(); return; }
@@ -921,6 +1039,10 @@
           }
         }
         function reviewOffer(target, give, wantStore, wantPts, round) {
+          // An automated target has no human reviewer. Decline outright
+          // (the same outcome its own "Decline the Trade" button would
+          // produce) rather than render a screen nothing can click.
+          if (target.automated) { cover(t, next, 'The trade with ' + tname(target) + ' was declined.'); return; }
           var cap = (t.npcExtraCounter || target.npcExtraCounter) ? 3 : 2;
           var html = h2(tname(target) + ': Trade Offer') +
             nt(tname(t) + ' offers ' + esc(STORE[give].name) + ' (' + supText(STORE[give]) + ') for ' +
@@ -986,6 +1108,11 @@
       }
       t.eventLessons[RAID_LESSON] = true;
       t.eventNote = repelled ? 'A raid attempt was repelled.' : ('A raid took ' + STORE[lostStore].name + '. Health -1.');
+      // The outcome above is already resolved by the time any screen
+      // would render -- an automated team has nothing left to decide,
+      // so it moves straight on rather than wait on an unclickable
+      // "Continue".
+      if (t.automated) { afterClaim(); return; }
       html += '<div class="mv-box' + (repelled ? ' good' : ' bad') + '"><div class="mv-sm" style="color:var(--tx);">' +
         (repelled ? 'Your team held the line. The raid was repelled.' : 'The raid broke through. ' + esc(STORE[lostStore].name) + ' was lost back to the shelter pool, and your team lost 1 health.') +
         '</div></div>' +
@@ -995,6 +1122,10 @@
     }
 
     function visitorEvent(t) {
+      // Cautious automated default: decline, matching CAUTIOUS_WEIGHTS'
+      // profile elsewhere (never spend on an unknown, no-information
+      // payoff when a safe no-cost option exists).
+      if (t.automated) { resolveVisitor(t, false); return; }
       var who = VISITORS[Math.floor(Math.random() * VISITORS.length)];
       var html = h2(tname(t) + ': Someone Is At Your Door') +
         nt('Your team finds ' + who + '. They are asking for help.');
@@ -1023,6 +1154,9 @@
         lesson = VISITOR_TURN_AWAY_LESSON;
       }
       t.eventLessons[lesson] = true;
+      // State is already fully applied above. An automated team has no
+      // one to click "Continue", so move straight on.
+      if (t.automated) { afterClaim(); return; }
       html += '<div class="mv-box"><div class="mv-sm">' + esc(lesson) + '</div></div>';
       html += btn('Continue', afterClaim);
       R(tname(t) + ': Visitor', html);
