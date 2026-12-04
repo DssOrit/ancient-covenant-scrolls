@@ -414,6 +414,24 @@
     try { localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(store)); } catch (e) {}
     return true;
   }
+  // Stage D (Rewards, Achievements and Progression): a persistent
+  // "Field Notes" record of every distinct lesson this device has ever
+  // actually seen, across any number of games -- not per-game (recap()
+  // already shows that), a permanent knowledge-discoveries record a
+  // player can look back on. Keyed by the lesson text itself, so a
+  // repeat lesson from a later game is simply already present, never
+  // duplicated.
+  var KNOWLEDGE_KEY = 'survival_knowledge_v1';
+  function loadKnowledge() {
+    try { var raw = localStorage.getItem(KNOWLEDGE_KEY); var parsed = raw ? JSON.parse(raw) : {}; return (parsed && typeof parsed === 'object') ? parsed : {}; }
+    catch (e) { return {}; }
+  }
+  function recordKnowledge(lessons) {
+    var store = loadKnowledge(), added = false;
+    lessons.forEach(function (l) { if (!store[l]) { store[l] = true; added = true; } });
+    if (added) { try { localStorage.setItem(KNOWLEDGE_KEY, JSON.stringify(store)); } catch (e) {} }
+    return store;
+  }
 
   var CRISES = [
     { name: 'Contaminated water', hint: 'dirty water in the pipes', need: { water: 4, medicine: 2 } },
@@ -705,7 +723,8 @@
       LOCATIONS.forEach(function (l) {
         html += card(esc(l.name), esc(l.desc), function () { setLoc(l); setup(); }, loc.id === l.id);
       });
-      html += btn('How to Play', function () { rules(pickLocation); }, 'alt');
+      html += btn('How to Play', function () { rules(pickLocation); }, 'alt') +
+        btn('Achievements and Field Notes', function () { achievementsScreen(pickLocation); }, 'alt');
       R(title, html);
     }
 
@@ -1430,7 +1449,7 @@
             return {
               text: "The boiler's igniter and circulation pump need electricity to run, even though the heat itself comes from burning fuel -- and with no power store, that line is thin. The Engineer, already trusted from an earlier fix, jury-rigs the same kind of workaround again.",
               lesson: "Most boiler and furnace heating systems depend on electricity for ignition and circulation, not just fuel -- which is why they can stop working in a power outage even with fuel still available.",
-              apply: function () {},
+              apply: function () { t.depRescued = t.depRescued || {}; t.depRescued.school = true; },
               note: 'The boiler lost power to its igniter and pump. The Engineer kept it running. No loss.'
             };
           }
@@ -1766,6 +1785,13 @@
       return !!(t.usedIdeas && t.usedIdeas[c.ideaId]) && c.ids.some(function (id) { return t.stores.indexOf(id) !== -1; });
     }
     function escalatedHealthLoss(t, base) { return Math.max(0, t.health - (t.locClusterFailed ? base + 1 : base)); }
+    // Stage D: delayed consequences that extend past a health number --
+    // a dependency challenge going badly leaves that one need
+    // genuinely diminished for the rest of THIS game, not just a
+    // one-day deduction. Capped at -2 so one bad run doesn't spiral
+    // into an unrecoverable, unfair permanent disadvantage; never
+    // persists into a later game (t.bonus is per-team, per-game state).
+    function permanentResourceLoss(t, need) { t.bonus[need] = Math.max(-2, (t.bonus[need] || 0) - 0.5); }
     // Reuses Stage B's own SUPPLY_DEPENDENCIES entry and its exact ok()
     // check -- not a separately reinvented resource threshold -- so a
     // dependency challenge's trigger can never disagree with the real
@@ -1811,14 +1837,14 @@
             return {
               text: 'Word gets around that the Food Court Kitchen is unguarded. With the Builder already trusted from an earlier reinforcement job, a barricade goes up fast enough to turn the looters away.',
               lesson: 'An unsecured food source in a shared space is a predictable target the moment it becomes known, not a surprise -- physical barriers deter opportunistic looting even without an armed presence.',
-              apply: function () {},
+              apply: function () { t.depRescued = t.depRescued || {}; t.depRescued.mall = true; },
               note: 'Looters tried the Food Court Kitchen. A prior reinforcement held. No loss.'
             };
           }
           return {
             text: 'Word gets around that the Food Court Kitchen is unguarded, and with no security presence and no one who already knows how to brace it fast, looters clear out what they can carry.',
             lesson: 'An unsecured food source in a shared space is a predictable target the moment it becomes known, not a surprise -- physical barriers deter opportunistic looting even without an armed presence.',
-            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); permanentResourceLoss(t2, 'food'); },
             note: t.locClusterFailed ? 'Looters cleared the unguarded kitchen, on top of an already-failing grid. Health -2.' : 'Looters cleared the unguarded kitchen. Health -1.'
           };
         }
@@ -1897,14 +1923,14 @@
             return {
               text: 'The Charging Station Bank drains overnight with no power store feeding it. The Pilot, already trusted from an earlier backup-power call, runs the same kind of contingency check that grounds a pre-flight inspection and rigs a line before it goes fully dead.',
               lesson: 'A charging or power-distribution system that is only ever fed when it happens to have slack runs down exactly when it is needed most -- contingency planning done ahead of a stress point holds up; improvising after it fails usually does not.',
-              apply: function () {},
+              apply: function () { t.depRescued = t.depRescued || {}; t.depRescued.airport = true; },
               note: 'The Charging Station Bank nearly drained. A prior contingency fix held. No loss.'
             };
           }
           return {
             text: 'The Charging Station Bank drains overnight with no power store feeding it and no one who already knows how to work around it, leaving the team without it for the day.',
             lesson: 'A charging or power-distribution system that is only ever fed when it happens to have slack runs down exactly when it is needed most -- contingency planning done ahead of a stress point holds up; improvising after it fails usually does not.',
-            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); permanentResourceLoss(t2, 'power'); },
             note: t.locClusterFailed ? 'The Charging Station Bank drained, on top of an already-failing farm run. Health -2.' : 'The Charging Station Bank drained overnight. Health -1.'
           };
         }
@@ -1983,14 +2009,14 @@
             return {
               text: 'The Blood Bank Fridge loses power overnight, putting its cold chain at risk. The Doctor, already trusted from an earlier call, triages what can still be safely used and relocates what cannot before it spoils.',
               lesson: 'Blood products and many medicines must be kept within a narrow refrigerated range to stay safe -- a broken cold chain is a loss of the supply itself, not just an inconvenience, which is why triage has to happen before anyone assumes it is still usable.',
-              apply: function () {},
+              apply: function () { t.depRescued = t.depRescued || {}; t.depRescued.hospital = true; },
               note: "The Blood Bank Fridge's cold chain broke. A prior relationship with the Doctor saved the stock. No loss."
             };
           }
           return {
             text: 'The Blood Bank Fridge loses power overnight, and with no one trained to triage the cold chain break in time, the stock spoils before anyone notices.',
             lesson: 'Blood products and many medicines must be kept within a narrow refrigerated range to stay safe -- a broken cold chain is a loss of the supply itself, not just an inconvenience, which is why triage has to happen before anyone assumes it is still usable.',
-            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); permanentResourceLoss(t2, 'medicine'); },
             note: t.locClusterFailed ? "The Blood Bank Fridge's cold chain broke, on top of an already-failing compounding line. Health -2." : "The Blood Bank Fridge's cold chain broke overnight. Health -1."
           };
         }
@@ -2069,14 +2095,14 @@
             return {
               text: 'The Banquet Kitchen runs short of its own water for food prep. The Chef, already trusted from an earlier stretch of the pantry, reworks the prep to use less water per portion without losing the meal.',
               lesson: 'Food preparation at any real scale depends on a water source of its own, not just what a kitchen happens to carry -- a cook who already knows how to stretch water-heavy prep steps covers more real need than rationing water blindly after the fact.',
-              apply: function () {},
+              apply: function () { t.depRescued = t.depRescued || {}; t.depRescued.hotel = true; },
               note: 'The Banquet Kitchen ran short of water. A prior fix from the Chef covered it. No loss.'
             };
           }
           return {
             text: 'The Banquet Kitchen runs short of its own water for food prep, and with no one who already knows how to rework it, the night’s meal comes up short.',
             lesson: 'Food preparation at any real scale depends on a water source of its own, not just what a kitchen happens to carry -- a cook who already knows how to stretch water-heavy prep steps covers more real need than rationing water blindly after the fact.',
-            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); permanentResourceLoss(t2, 'food'); },
             note: t.locClusterFailed ? 'The Banquet Kitchen ran dry, on top of an already-thin river run. Health -2.' : 'The Banquet Kitchen ran short of water. Health -1.'
           };
         }
@@ -2155,14 +2181,14 @@
             return {
               text: 'Someone is caught siphoning fuel from the Fuel Depot overnight, with no Armory presence nearby to deter it. The Soldier, already trusted from an earlier drill, runs the same practiced routine and catches it before much is lost.',
               lesson: "A fuel reserve held without a real security presence is a predictable pilferage target on any installation, military or otherwise -- a practiced, drilled routine catches an attempt in progress that an improvised response usually does not.",
-              apply: function () {},
+              apply: function () { t.depRescued = t.depRescued || {}; t.depRescued.military = true; },
               note: 'Fuel pilferage at the depot was caught by a drilled routine. No loss.'
             };
           }
           return {
             text: 'Someone siphons fuel from the Fuel Depot overnight. With no Armory presence nearby and no one already drilled on catching it, a real amount goes missing before anyone notices.',
             lesson: "A fuel reserve held without a real security presence is a predictable pilferage target on any installation, military or otherwise -- a practiced, drilled routine catches an attempt in progress that an improvised response usually does not.",
-            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); permanentResourceLoss(t2, 'power'); },
             note: t.locClusterFailed ? 'The Fuel Depot was pilfered, on top of an already-short motor pool. Health -2.' : 'The Fuel Depot was pilfered overnight. Health -1.'
           };
         }
@@ -2272,6 +2298,100 @@
         achievementText: 'Motor Pool Keeper -- completed the Military Base with the motor pool actively worked and held through to the end.'
       }
     };
+
+    /* ---------- Stage D: rewards, achievements, and progression ----------
+       Beyond the six FINALE_CONFIG achievements above (one per
+       location), a further set covering distinct accomplishments, not
+       repeatable farming of the same action: a dependency-rescue
+       achievement per location (cooperation -- actually trusting and
+       using a specialist, tracked via t.depRescued, set only in each
+       location's own dependency challenge's good branch above), five
+       cross-location achievements each requiring a genuinely different
+       approach to winning (survival competence, adaptability, resource
+       management, cooperation, strategic coverage), one requiring
+       Moral Mode specifically (the hardest, highest bar), and one meta-
+       achievement that cannot be farmed at a single location at all --
+       it requires actually having earned every one of the six
+       FINALE_CONFIG achievements, across however many games that took. */
+    var RESCUE_ACHIEVEMENTS = {
+      school: { id: 'school_engineered', tag: 'Jury-Rigged and Running', text: "Engineer Keeper -- completed the Boarding School with the Engineer's workaround already keeping the boiler's igniter and pump running through a power outage." },
+      mall: { id: 'mall_reinforced', tag: 'Reinforced in Time', text: "Builder Keeper -- completed the Mall with the Builder's reinforcement already in place when looters tried the Food Court Kitchen." },
+      airport: { id: 'airport_contingency', tag: 'Contingency Paid Off', text: "Pilot Keeper -- completed the Airport with the Pilot's contingency fix already in place when the Charging Station Bank lost power." },
+      hospital: { id: 'hospital_triage', tag: 'Triage Saved the Stock', text: "Doctor Keeper -- completed the Hospital with the Doctor's triage already in place when the Blood Bank Fridge's cold chain broke." },
+      hotel: { id: 'hotel_stretched', tag: 'Stretched But Not Broken', text: "Chef Keeper -- completed the Hotel with the Chef's fix already in place when the Banquet Kitchen ran short of water." },
+      military: { id: 'military_drilled', tag: 'The Drill Paid Off', text: "Soldier Keeper -- completed the Military Base with the Soldier's drilled routine already in place when the Fuel Depot was targeted." }
+    };
+    var GENERIC_ACHIEVEMENTS = [
+      {
+        id: 'came_back_strong', tag: 'Came Back Strong',
+        check: function (t) { return t.health >= 8; },
+        text: 'Survival Keeper -- won a game while ending at full health or better, whatever the crises actually cost along the way.'
+      },
+      {
+        id: 'jack_of_all_trades', tag: 'Jack of All Trades',
+        check: function (t) { return Object.keys(t.usedIdeas || {}).length >= 3; },
+        text: 'Adaptability Keeper -- won a game having actually used three or more different Clever Ideas, not just leaned on one trick.'
+      },
+      {
+        id: 'lean_shelter', tag: 'Lean Shelter',
+        check: function (t) { return t.stores.length > 0 && t.stores.length <= 3; },
+        text: 'Resourcefulness Keeper -- won a game having claimed three or fewer stores all game, making the most of a small footprint.'
+      },
+      {
+        id: 'allied_through_it', tag: 'Allied Through It',
+        check: function (t) { return allies(t).length > 0; },
+        text: 'Cooperation Keeper -- won a game with an allied team still standing at the end, not just outlasting everyone alone.'
+      },
+      {
+        id: 'no_surprises', tag: 'No Surprises',
+        check: function (t) { return t.daysCovered >= DAYS - 2; },
+        text: 'Strategic Keeper -- won a game having fully covered the crisis on all but at most one day.'
+      },
+      {
+        id: 'moral_victory', tag: 'Moral Victory',
+        check: function (t) { return moral && t.trust >= 8; },
+        text: "Council Keeper -- won a Moral Mode game with the council's trust at 8 or higher."
+      }
+    ];
+    // The full catalog, normalized for display -- every achievement
+    // this device could ever earn, whether or not it has yet.
+    function achievementCatalog() {
+      var list = [];
+      Object.keys(FINALE_CONFIG).forEach(function (k) {
+        var f = FINALE_CONFIG[k];
+        list.push({ id: f.achievementId, tag: f.tag, text: f.achievementText });
+      });
+      Object.keys(RESCUE_ACHIEVEMENTS).forEach(function (k) { list.push(RESCUE_ACHIEVEMENTS[k]); });
+      GENERIC_ACHIEVEMENTS.forEach(function (ga) { list.push({ id: ga.id, tag: ga.tag, text: ga.text }); });
+      list.push({ id: 'six_of_six', tag: 'Every Shelter Held', text: 'Mastery Keeper -- earned the alternate finale at all six locations, across however many games it took.' });
+      return list;
+    }
+    // Persistent records screen (Stage D): earned achievements and the
+    // cumulative Field Notes lesson record, reached from the main menu
+    // at any time, not only right after a qualifying game. Purely
+    // informational -- nothing shown here is ever read back into any
+    // gameplay number, so there is no permanent advantage to unlock,
+    // only a record of what has actually been done.
+    function achievementsScreen(back) {
+      var earned = loadAchievements();
+      var catalog = achievementCatalog();
+      var earnedCount = catalog.filter(function (a) { return earned[a.id]; }).length;
+      var knowledge = Object.keys(loadKnowledge());
+      var html = h2('Achievements and Field Notes') +
+        nt('Every achievement and lesson this device has ever actually earned, across any number of games. Nothing here grants any gameplay advantage -- it is a record, not a bonus.') +
+        '<div class="mv-box"><div class="mv-tag">Achievements (' + earnedCount + ' of ' + catalog.length + ')</div>' +
+        catalog.map(function (a) {
+          var got = !!earned[a.id];
+          return '<div class="mv-sm" style="margin-top:6px;' + (got ? '' : 'opacity:0.55;') + '"><b>' + (got ? esc(a.tag) : 'Locked') + '</b>' + (got ? ': ' + esc(a.text) : '') + '</div>';
+        }).join('') + '</div>' +
+        '<div class="mv-box"><div class="mv-tag">Field Notes (' + knowledge.length + ' lesson' + (knowledge.length === 1 ? '' : 's') + ' learned)</div>' +
+        (knowledge.length
+          ? knowledge.map(function (k) { return '<div class="mv-sm" style="margin-top:4px;">' + esc(k) + '</div>'; }).join('')
+          : '<div class="mv-sm">No lessons recorded yet -- play a game to start one.</div>') +
+        '</div>' +
+        btn('Back', back || pickLocation, 'alt');
+      R('Achievements', html);
+    }
 
     // Officer's NPC initiative (Stage A) sharpens search odds for the
     // rest of that one day only (t.npcOfficerTrapReduceDay stamped to
@@ -2529,10 +2649,20 @@
     // team's own check (below) decided the same thing without a
     // screen. Keeps the two paths from ever quietly diverging in how
     // they record the choice.
+    // Stage D: a delayed consequence via relationships, not just a
+    // flavor number -- a specialist trusted enough (net relationship
+    // of +3 or more, i.e. accepted more than declined by a real
+    // margin) stops charging for their own initiative from here on, a
+    // genuine future opportunity earned from an actual history of
+    // listening to them, not a flat discount anyone gets for free.
+    function npcAcceptCost(t, def) {
+      var rel = (t.npcRelationship && t.npcRelationship[def.name]) || 0;
+      return rel >= 3 ? 0 : (def.acceptCost || 0);
+    }
     function applyNpcInitiativeChoice(t, def, accepted) {
       t.npcLastInitiativeDay = S.day;
       if (accepted) {
-        t.points = Math.max(0, t.points - (def.acceptCost || 0));
+        t.points = Math.max(0, t.points - npcAcceptCost(t, def));
         def.onAccept(t);
       }
       t.npcMemory = t.npcMemory || [];
@@ -2541,13 +2671,14 @@
       t.npcRelationship[def.name] = (t.npcRelationship[def.name] || 0) + (accepted ? 1 : -1);
     }
     function npcInitiativeScreen(t, def, onDone) {
+      var cost = npcAcceptCost(t, def);
       var html = h2(tname(t) + ': ' + def.name) +
         nt('"' + def.line(t) + '"') +
         '<div class="mv-box"><div class="mv-sm">' + esc(def.lesson) + '</div></div>' +
-        btn('Listen to ' + def.name + (def.acceptCost ? ' (costs ' + def.acceptCost + ' pt)' : ''), function () {
+        btn('Listen to ' + def.name + (cost ? ' (costs ' + cost + ' pt)' : (def.acceptCost ? ' (free -- trusted)' : '')), function () {
           applyNpcInitiativeChoice(t, def, true);
           onDone();
-        }, '', (def.acceptCost || 0) > t.points) +
+        }, '', cost > t.points) +
         btn('Not now', function () {
           applyNpcInitiativeChoice(t, def, false);
           onDone();
@@ -2567,7 +2698,7 @@
     function automatedNpcInitiative(t) {
       var def = npcInitiativeFor(t);
       if (!def) return;
-      applyNpcInitiativeChoice(t, def, (def.acceptCost || 0) <= t.points);
+      applyNpcInitiativeChoice(t, def, npcAcceptCost(t, def) <= t.points);
     }
 
     /* ---------- resolution ---------- */
@@ -2744,6 +2875,30 @@
             html += '<div class="mv-box good"><div class="mv-tag">Achievement Unlocked</div><div class="mv-sm">' + fin.achievementText + '</div></div>';
           }
         });
+        // Stage D's own achievements: a dependency-rescue achievement
+        // per location (set only in that location's own dependency
+        // challenge's good branch, via t.depRescued), the cross-
+        // location set, and the meta-achievement that needs all six
+        // FINALE_CONFIG ones already earned (across any number of
+        // games, not just this one).
+        Object.keys(RESCUE_ACHIEVEMENTS).forEach(function (locPart) {
+          var ra = RESCUE_ACHIEVEMENTS[locPart];
+          if (!(w.depRescued && w.depRescued[locPart])) return;
+          if (awardAchievement(ra.id)) {
+            html += '<div class="mv-box good"><div class="mv-tag">Achievement Unlocked: ' + ra.tag + '</div><div class="mv-sm">' + ra.text + '</div></div>';
+          }
+        });
+        GENERIC_ACHIEVEMENTS.forEach(function (ga) {
+          if (!ga.check(w)) return;
+          if (awardAchievement(ga.id)) {
+            html += '<div class="mv-box good"><div class="mv-tag">Achievement Unlocked: ' + ga.tag + '</div><div class="mv-sm">' + ga.text + '</div></div>';
+          }
+        });
+        if (Object.keys(FINALE_CONFIG).every(function (k) { return !!loadAchievements()[FINALE_CONFIG[k].achievementId]; })) {
+          if (awardAchievement('six_of_six')) {
+            html += '<div class="mv-box good"><div class="mv-tag">Achievement Unlocked: Every Shelter Held</div><div class="mv-sm">Mastery Keeper -- earned the alternate finale at all six locations, across however many games it took.</div></div>';
+          }
+        }
         rank.forEach(function (t, i) {
           html += '<div class="mv-box' + (i === 0 ? ' good' : '') + '"><div class="mv-ct">' + (i + 1) + '. ' + tname(t) + ' - score ' + score(t) + '</div><div class="mv-sm">Health ' + t.health + (moral ? ', council trust ' + t.trust : '') + ', stores ' + t.stores.length + '. Adapted and converted: ' + useful(t) + ' supply points. Actually survived: ' + t.daysCovered + ' day(s) fully covered, ' + t.raidsRepelled + ' raid(s) repelled.</div></div>';
         });
@@ -2776,6 +2931,10 @@
         });
       });
       var lessonKeys = Object.keys(allLessons);
+      // Stage D: every lesson this game actually surfaced joins the
+      // permanent Field Notes record, win or lose -- the same source
+      // this screen already shows, just also kept past this one game.
+      recordKnowledge(lessonKeys);
       var html = h2(moral ? 'What Your Choices Showed Under Pressure' : 'The Full Record') +
         nt(moral ? 'This is a record of how each team chose in this game. It shows behavior under these conditions. It is not a verdict on anyone.' : 'How each team fared.');
       if (lessonKeys.length) {
