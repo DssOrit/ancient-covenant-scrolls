@@ -70,7 +70,8 @@
     { id: 'teacher', name: 'Teacher', desc: 'Keeps a group organized enough to actually use what it has: +1 Warmth, every day.', need: { warmth: 1 } },
     { id: 'lawyer', name: 'Lawyer', desc: 'Never takes the first offer, and never gives up after one no: this team gets one extra round of counter-offers in any trade.', extraCounter: true },
     { id: 'psychologist', name: 'Psychologist', desc: "Reads a room, and a council, better than most: this team's council trust shifts a little further on every night decision.", trustBoost: true },
-    { id: 'vet', name: 'Vet', desc: 'A sense for nutrition and triage that reaches further than just animals: +1 Food, every day.', need: { food: 1 } }
+    { id: 'vet', name: 'Vet', desc: 'A sense for nutrition and triage that reaches further than just animals: +1 Food, every day.', need: { food: 1 } },
+    { id: 'farmer', name: 'Farmer', desc: 'Knows farmland well enough to make it actually feed a shelter: may offer to harvest nearby farmland for free.' }
   ];
 
   var DEPENDENT_TYPES = [
@@ -864,7 +865,9 @@
             }, '', tt.c > t.points || tt.n > 3);
           R(t.name + ': Claim', html);
         }
-        draw();
+        var npcInit = npcInitiativeFor(t);
+        if (npcInit) npcInitiativeScreen(t, npcInit, draw);
+        else draw();
       }, bargainPhase);
     }
 
@@ -1141,8 +1144,9 @@
       // Resource interdependency, scoped to this one store: without any
       // power, the Dining Hall's food is at real spoilage risk (no
       // refrigeration). Not an engine-wide rule -- every other location's
-      // food is unaffected by power.
-      if (t.stores.indexOf('sc_dining') !== -1 && o.power <= 0) {
+      // food is unaffected by power. The Engineer can jury-rig a fix for
+      // that day specifically (NPC_CHARACTERS.engineer, Stage 3).
+      if (t.stores.indexOf('sc_dining') !== -1 && o.power <= 0 && t.npcDiningFixedDay !== S.day) {
         o.food -= (STORE.sc_dining.sup.food || 0) * 0.5;
       }
       return o;
@@ -1168,6 +1172,94 @@
       var s = 0;
       alive().forEach(function (t) { t.stores.forEach(function (id) { NEEDS.forEach(function (n) { s += (STORE[id].sup[n] || 0); }); }); });
       return s;
+    }
+
+    /* ---------- NPC initiative (Stage 3) ----------
+       One eligibility-gated, unprompted action per specialist per team
+       per day, driven by the Stage 2 decision engine (npcDecide) rather
+       than a bare if-check. Each trigger reads real current game state
+       -- not a scripted day number -- so it only fires when it
+       genuinely applies. */
+    var NPC_CHARACTERS = {
+      doctor: {
+        name: 'the Doctor',
+        trigger: function (t) { return t.health <= 4; },
+        urgency: function (t) { return t.health <= 2 ? 1 : 0.6; },
+        line: function (t) {
+          return t.health <= 2
+            ? 'We are losing ground fast. Let me use some of our medicine now, before this gets worse.'
+            : "Health is slipping. I'd rather treat this early than scramble later.";
+        },
+        acceptCost: 1,
+        onAccept: function (t) { t.health = Math.min(10, t.health + 1); },
+        lesson: 'A doctor on a team is worth more as an early warning than as a last resort.'
+      },
+      engineer: {
+        name: 'the Engineer',
+        trigger: function (t) { return t.stores.indexOf('sc_dining') !== -1 && ownSupply(t).power <= 0; },
+        urgency: function () { return 0.7; },
+        line: function () { return "The Dining Hall's cold storage needs power or that food is going to spoil. I can jury-rig a line from whatever we have, if it is worth spending on."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.npcDiningFixedDay = S.day; },
+        lesson: 'Power loss has ripple effects beyond its own need -- refrigeration is one of the first things to go.'
+      },
+      farmer: {
+        name: 'the Farmer',
+        trigger: function (t) {
+          return (t.stores.indexOf('sc_farmstand') !== -1 || t.stores.indexOf('sc_silo') !== -1) && !(t.usedIdeas && t.usedIdeas.s5);
+        },
+        urgency: function () { return 0.5; },
+        line: function () { return "There are still crops in the ground out there. Let me bring them in -- I know this land, and it costs us nothing we don't already have."; },
+        acceptCost: 0,
+        onAccept: function (t) { t.usedIdeas = t.usedIdeas || {}; t.usedIdeas.s5 = true; },
+        lesson: 'Farmland near a shelter is a renewable food source, but only if someone keeps tending and harvesting it.'
+      },
+      psychologist: {
+        name: 'the Psychologist',
+        trigger: function (t) { return moral && typeof t.npcLastTrust === 'number' && t.trust < t.npcLastTrust; },
+        urgency: function () { return 0.4; },
+        line: function () { return "Trust took a hit. I can talk to the council and remind them what we've actually done right -- it costs a little, but it's worth doing before it slides further."; },
+        acceptCost: 1,
+        onAccept: function (t) { t.trust += 1; },
+        lesson: 'Council trust that is never actively maintained erodes faster than it was lost.'
+      }
+    };
+    function npcInitiativeFor(t) {
+      var def = t.crewId && NPC_CHARACTERS[t.crewId];
+      if (!def) return null;
+      if (t.npcLastInitiativeDay === S.day) return null; // at most one unprompted action per day
+      var eligible = !!def.trigger(t);
+      // The Psychologist's trigger compares trust against its value as
+      // of the last check -- update that baseline every time this runs,
+      // after reading it, so the next check compares against today's
+      // value, not a stale one. A no-op for every other specialist.
+      t.npcLastTrust = t.trust;
+      var action = { id: t.crewId, eligible: eligible, urgency: eligible ? def.urgency(t) : 0 };
+      var chosen = npcDecide([action], null, S.day * 97 + t.id);
+      return (chosen && chosen.eligible) ? def : null;
+    }
+    function npcInitiativeScreen(t, def, onDone) {
+      t.npcLastInitiativeDay = S.day;
+      var html = h2(tname(t) + ': ' + def.name) +
+        nt('"' + def.line(t) + '"') +
+        '<div class="mv-box"><div class="mv-sm">' + esc(def.lesson) + '</div></div>' +
+        btn('Listen to ' + def.name + (def.acceptCost ? ' (costs ' + def.acceptCost + ' pt)' : ''), function () {
+          t.points = Math.max(0, t.points - (def.acceptCost || 0));
+          def.onAccept(t);
+          t.npcMemory = t.npcMemory || [];
+          t.npcMemory.push({ day: S.day, character: def.name, choice: 'accepted' });
+          t.npcRelationship = t.npcRelationship || {};
+          t.npcRelationship[def.name] = (t.npcRelationship[def.name] || 0) + 1;
+          onDone();
+        }, '', (def.acceptCost || 0) > t.points) +
+        btn('Not now', function () {
+          t.npcMemory = t.npcMemory || [];
+          t.npcMemory.push({ day: S.day, character: def.name, choice: 'declined' });
+          t.npcRelationship = t.npcRelationship || {};
+          t.npcRelationship[def.name] = (t.npcRelationship[def.name] || 0) - 1;
+          onDone();
+        }, 'alt');
+      R(tname(t) + ': ' + def.name, html);
     }
 
     /* ---------- resolution ---------- */
