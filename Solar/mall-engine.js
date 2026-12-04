@@ -1490,14 +1490,14 @@
           if (secured) {
             return {
               text: 'Supplies are running low enough that someone has to go past the school grounds to look for more. With a real watch and perimeter already in place, the run goes out and comes back without incident.',
-              lesson: 'Preparedness and security guidance consistently treats an isolated, unescorted supply run as one of the highest-risk activities a shelter undertakes -- an established watch and a buddy system measurably lower that risk, they do not just feel safer.',
+              lesson: 'Preparedness guidance consistently recommends a buddy system for exactly this kind of errand -- going out with at least one other person, and leaving word with someone about where you went, is a real safety practice, not just a feeling of safety.',
               apply: function () { t.points = Math.min(14, t.points + 1); },
               note: 'A supply run beyond the fence went out secured and came back with a little extra. Points +1.'
             };
           }
           return {
             text: 'Supplies are running low enough that someone has to go past the school grounds to look for more, with no real watch or perimeter in place to cover the run. It comes back having cost more than it gained.',
-            lesson: 'Preparedness and security guidance consistently treats an isolated, unescorted supply run as one of the highest-risk activities a shelter undertakes -- an established watch and a buddy system measurably lower that risk, they do not just feel safer.',
+            lesson: 'Preparedness guidance consistently recommends a buddy system for exactly this kind of errand -- going out with at least one other person, and leaving word with someone about where you went, is a real safety practice, not just a feeling of safety.',
             apply: function () { t.health = Math.max(0, t.health - 1); },
             note: 'An unescorted supply run beyond the fence went badly. Health -1.'
           };
@@ -1836,14 +1836,14 @@
           if (builderHelped) {
             return {
               text: 'Word gets around that the Food Court Kitchen is unguarded. With the Builder already trusted from an earlier reinforcement job, a barricade goes up fast enough to turn the looters away.',
-              lesson: 'An unsecured food source in a shared space is a predictable target the moment it becomes known, not a surprise -- physical barriers deter opportunistic looting even without an armed presence.',
+              lesson: 'An unsecured food source in a shared space is a predictable target the moment it becomes known, not a surprise -- a physical barrier is a commonly recommended first layer against opportunistic looting, though it is not a guarantee without a security presence behind it.',
               apply: function () { t.depRescued = t.depRescued || {}; t.depRescued.mall = true; },
               note: 'Looters tried the Food Court Kitchen. A prior reinforcement held. No loss.'
             };
           }
           return {
             text: 'Word gets around that the Food Court Kitchen is unguarded, and with no security presence and no one who already knows how to brace it fast, looters clear out what they can carry.',
-            lesson: 'An unsecured food source in a shared space is a predictable target the moment it becomes known, not a surprise -- physical barriers deter opportunistic looting even without an armed presence.',
+            lesson: 'An unsecured food source in a shared space is a predictable target the moment it becomes known, not a surprise -- a physical barrier is a commonly recommended first layer against opportunistic looting, though it is not a guarantee without a security presence behind it.',
             apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); permanentResourceLoss(t2, 'food'); },
             note: t.locClusterFailed ? 'Looters cleared the unguarded kitchen, on top of an already-failing grid. Health -2.' : 'Looters cleared the unguarded kitchen. Health -1.'
           };
@@ -1857,14 +1857,14 @@
           if (secured) {
             return {
               text: 'A crowd gathers at the mall entrance, drawn by the same rumor everyone else heard. A real security presence, or someone already trained in reading a crowd before it turns, keeps the doors orderly.',
-              lesson: 'Retail loss-prevention and crowd-management training exists specifically because an untrained presence cannot reliably tell a desperate crowd from a dangerous one until it is too late to act calmly.',
+              lesson: 'Reading a crowd and de-escalating it safely is a trained skill, which is why retail security and crowd-management training exist -- an untrained presence is more likely to misjudge the moment, in either direction, until it is too late to act calmly.',
               apply: function () { t.points = Math.min(14, t.points + 1); },
               note: 'A crowd at the doors was managed calmly. Points +1.'
             };
           }
           return {
             text: 'A crowd gathers at the mall entrance, drawn by the same rumor everyone else heard, and with no trained presence to manage it, the doors are forced before anyone can organize a response.',
-            lesson: 'Retail loss-prevention and crowd-management training exists specifically because an untrained presence cannot reliably tell a desperate crowd from a dangerous one until it is too late to act calmly.',
+            lesson: 'Reading a crowd and de-escalating it safely is a trained skill, which is why retail security and crowd-management training exist -- an untrained presence is more likely to misjudge the moment, in either direction, until it is too late to act calmly.',
             apply: function () { t.health = Math.max(0, t.health - 1); },
             note: 'A crowd forced the doors. Health -1.'
           };
@@ -2050,14 +2050,14 @@
           if (trained) {
             return {
               text: 'Two look-alike medications nearly get swapped during a rushed handout. Clinically trained hands on the team catch the labeling before it reaches anyone.',
-              lesson: 'Medication mix-ups from look-alike packaging or names are a well-documented, leading cause of preventable harm in understaffed or rushed care settings -- the fix is trained double-checking of labels, not caution alone.',
+              lesson: 'Medication mix-ups from look-alike packaging or names are a well-documented, serious source of preventable harm in understaffed or rushed care settings -- the fix is trained double-checking of labels, not caution alone.',
               apply: function () {},
               note: 'A medication mix-up was caught before it reached anyone. No loss.'
             };
           }
           return {
             text: 'Two look-alike medications get swapped during a rushed handout, with no one clinically trained free to double-check the labels first.',
-            lesson: 'Medication mix-ups from look-alike packaging or names are a well-documented, leading cause of preventable harm in understaffed or rushed care settings -- the fix is trained double-checking of labels, not caution alone.',
+            lesson: 'Medication mix-ups from look-alike packaging or names are a well-documented, serious source of preventable harm in understaffed or rushed care settings -- the fix is trained double-checking of labels, not caution alone.',
             apply: function () { t.health = Math.max(0, t.health - 1); },
             note: 'A medication mix-up went uncaught. Health -1.'
           };
