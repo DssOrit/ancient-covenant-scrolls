@@ -28,6 +28,17 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
 - `core-loop-smoke.js` — a basic sanity pass through the core day loop
   (location pick → crew/dependents → claim → search-or-skip → trade-skip →
   reckoning) to catch a broken screen transition early.
+- `automated-opponent-full-game.js` — Stage 4 (Play Options): Single
+  Player's automated opponent plays a complete game with zero clicks on
+  its own turns and never stalls; ordinary Multiplayer is unaffected.
+- `school-finale-branch.js` — Stage 5 (Advanced Gameplay): the School's
+  alternate "Farm Held" finale appears only when the winning team
+  genuinely harvested and still held the farm cluster at game end, and
+  does not appear otherwise. Forces both paths in real play.
+- `school-challenge-eligibility.js` — Stage 5 safeguard: every School
+  challenge's eligibility check is tested for the false case (a team
+  that owns nothing at all never sees one fire), not only the true
+  case, matching DEF-001's own discipline.
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these
