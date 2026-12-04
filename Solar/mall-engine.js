@@ -1086,7 +1086,7 @@
 
     function eventPhase() {
       var elig = alive().filter(function (t) { return t.stores.length > 0; });
-      if (!elig.length || S.day === 1 || S.day === DAYS || Math.random() > 0.5) { afterClaim(); return; }
+      if (!elig.length || S.day === 1 || S.day === DAYS || Math.random() > 0.5) { schoolChallengePhase(); return; }
       var target = elig[Math.floor(Math.random() * elig.length)];
       var isRaid = Math.random() < 0.5;
       cover(target, function () { isRaid ? raidEvent(target) : visitorEvent(target); }, isRaid ? 'Something is happening at your shelter.' : 'Someone is at your door.');
@@ -1112,12 +1112,12 @@
       // would render -- an automated team has nothing left to decide,
       // so it moves straight on rather than wait on an unclickable
       // "Continue".
-      if (t.automated) { afterClaim(); return; }
+      if (t.automated) { schoolChallengePhase(); return; }
       html += '<div class="mv-box' + (repelled ? ' good' : ' bad') + '"><div class="mv-sm" style="color:var(--tx);">' +
         (repelled ? 'Your team held the line. The raid was repelled.' : 'The raid broke through. ' + esc(STORE[lostStore].name) + ' was lost back to the shelter pool, and your team lost 1 health.') +
         '</div></div>' +
         '<div class="mv-box"><div class="mv-sm">' + esc(RAID_LESSON) + '</div></div>';
-      html += btn('Continue', afterClaim);
+      html += btn('Continue', schoolChallengePhase);
       R(tname(t) + ': Raid', html);
     }
 
@@ -1156,10 +1156,132 @@
       t.eventLessons[lesson] = true;
       // State is already fully applied above. An automated team has no
       // one to click "Continue", so move straight on.
-      if (t.automated) { afterClaim(); return; }
+      if (t.automated) { schoolChallengePhase(); return; }
       html += '<div class="mv-box"><div class="mv-sm">' + esc(lesson) + '</div></div>';
-      html += btn('Continue', afterClaim);
+      html += btn('Continue', schoolChallengePhase);
       R(tname(t) + ': Visitor', html);
+    }
+
+    /* ---------- School challenge pool (Stage 5) ----------
+       A small, School-only set of scripted challenges, each gated on
+       real current state (Stage 1's resource dependencies, Stage 3's
+       NPC relationship memory) rather than a scripted day number --
+       the same DEF-001-class discipline eventPhase already follows.
+       Each challenge pre-resolves its outcome from that state (no
+       choice buttons), so it works identically for a human team
+       (rendered, "Continue" to acknowledge) and an automated team
+       (resolved silently, same as a raid). Deliberately a small,
+       hand-written set for this stage, not the eventual ~20-30
+       prototype target named in Section 21 -- quality and source
+       accuracy over count, per the project's own content-verification
+       standard. */
+    function farmMaintained(t) {
+      return !!(t.usedIdeas && t.usedIdeas.s5) && (t.stores.indexOf('sc_farmstand') !== -1 || t.stores.indexOf('sc_silo') !== -1);
+    }
+    var SCHOOL_CHALLENGES = [
+      {
+        id: 'late_freeze', title: 'A Late Freeze',
+        trigger: function (t) { return t.stores.indexOf('sc_farmstand') !== -1 || t.stores.indexOf('sc_silo') !== -1; },
+        branch: function (t) {
+          if (farmMaintained(t)) {
+            return {
+              text: 'An overnight freeze threatens the farmland. Because the crop has actually been harvested, not just claimed, there is already a reserve in, and what is still in the ground is a smaller loss.',
+              lesson: 'A farm that is actively worked and harvested ahead of a freeze has slack to absorb one bad night. An unharvested field has none.',
+              apply: function () { t.bonus.food += 1; },
+              note: 'A late freeze threatened the farmland. Active harvesting absorbed it. Food +1 (lasting).'
+            };
+          }
+          return {
+            text: 'An overnight freeze hits the farmland hard. Nothing was ever harvested from it, and the exposed crop is lost outright.',
+            lesson: 'Unharvested crops left standing through a cold snap are a near-total loss -- the real yield of farmland is only realized once it is actually brought in, not when it is claimed.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'A late freeze destroyed an unharvested crop. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'boiler_strain', title: 'The Boiler Falters',
+        trigger: function (t) { return t.stores.indexOf('sc_boiler') !== -1 && ownSupply(t).power <= 0; },
+        branch: function (t) {
+          var engineerHelped = !!(t.npcRelationship && t.npcRelationship['the Engineer'] > 0);
+          if (engineerHelped) {
+            return {
+              text: "The boiler's igniter and circulation pump need electricity to run, even though the heat itself comes from burning fuel -- and with no power store, that line is thin. The Engineer, already trusted from an earlier fix, jury-rigs the same kind of workaround again.",
+              lesson: "Most boiler and furnace heating systems depend on electricity for ignition and circulation, not just fuel -- which is why they can stop working in a power outage even with fuel still available.",
+              apply: function () {},
+              note: 'The boiler lost power to its igniter and pump. The Engineer kept it running. No loss.'
+            };
+          }
+          return {
+            text: "The boiler's igniter and circulation pump need electricity to run, even though the heat itself comes from burning fuel -- and with no power store and no one who knows how to work around it, the boiler stalls out for the night.",
+            lesson: "Most boiler and furnace heating systems depend on electricity for ignition and circulation, not just fuel -- which is why they can stop working in a power outage even with fuel still available.",
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'The boiler stalled for lack of power. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'contamination_scare', title: 'A Contamination Scare',
+        trigger: function (t) { return t.stores.indexOf('sc_tower') !== -1; },
+        branch: function (t) {
+          var hasTreatment = !!(t.usedIdeas && (t.usedIdeas.s2 || t.usedIdeas.s3)) || t.stores.indexOf('sc_lab') !== -1;
+          if (hasTreatment) {
+            return {
+              text: 'Pressure in the water tower system drops overnight, the kind of drop that can let contaminants in at loose fittings and open taps. Because the team already has a way to treat what comes out of the line, not just restore pressure, the scare passes without anyone getting sick.',
+              lesson: 'A water system that loses pressure is a contamination risk, not just a supply risk -- real boil-water advisories exist for exactly this reason. Restoring pressure is not the same as making the water safe again; treating what comes out of the tap is.',
+              apply: function () {},
+              note: 'A water pressure drop risked contamination. Treatment on hand prevented illness. No loss.'
+            };
+          }
+          return {
+            text: 'Pressure in the water tower system drops overnight, the kind of drop that can let contaminants in at loose fittings and open taps. With no way on hand to treat what comes out of the line, a few people drink from it before anyone notices.',
+            lesson: 'A water system that loses pressure is a contamination risk, not just a supply risk -- real boil-water advisories exist for exactly this reason. Restoring pressure is not the same as making the water safe again; treating what comes out of the tap is.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'A water pressure drop went untreated. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'beyond_the_fence', title: 'Beyond the Fence',
+        trigger: function (t) { return t.stores.length > 0; },
+        branch: function (t) {
+          var secured = ownSupply(t).safety >= 2;
+          if (secured) {
+            return {
+              text: 'Supplies are running low enough that someone has to go past the school grounds to look for more. With a real watch and perimeter already in place, the run goes out and comes back without incident.',
+              lesson: 'Preparedness and security guidance consistently treats an isolated, unescorted supply run as one of the highest-risk activities a shelter undertakes -- an established watch and a buddy system measurably lower that risk, they do not just feel safer.',
+              apply: function () { t.points = Math.min(14, t.points + 1); },
+              note: 'A supply run beyond the fence went out secured and came back with a little extra. Points +1.'
+            };
+          }
+          return {
+            text: 'Supplies are running low enough that someone has to go past the school grounds to look for more, with no real watch or perimeter in place to cover the run. It comes back having cost more than it gained.',
+            lesson: 'Preparedness and security guidance consistently treats an isolated, unescorted supply run as one of the highest-risk activities a shelter undertakes -- an established watch and a buddy system measurably lower that risk, they do not just feel safer.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'An unescorted supply run beyond the fence went badly. Health -1.'
+          };
+        }
+      }
+    ];
+    function schoolChallengePhase() {
+      if (!/school/.test(S.locId) || S.day === 1 || S.day === DAYS || Math.random() > 0.4) { afterClaim(); return; }
+      var elig = alive().filter(function (t) { return SCHOOL_CHALLENGES.some(function (c) { return c.trigger(t); }); });
+      if (!elig.length) { afterClaim(); return; }
+      var target = elig[Math.floor(Math.random() * elig.length)];
+      var options = SCHOOL_CHALLENGES.filter(function (c) { return c.trigger(target); });
+      var challenge = options[Math.floor(Math.random() * options.length)];
+      cover(target, function () { runSchoolChallenge(target, challenge); }, 'Something at the school needs attention.');
+    }
+    function runSchoolChallenge(t, c) {
+      var branch = c.branch(t);
+      branch.apply();
+      t.eventLessons[branch.lesson] = true;
+      t.eventNote = branch.note;
+      if (t.automated) { afterClaim(); return; }
+      var html = h2(tname(t) + ': ' + c.title) + nt(branch.text) +
+        '<div class="mv-box"><div class="mv-sm">' + esc(branch.lesson) + '</div></div>' +
+        btn('Continue', afterClaim);
+      R(tname(t) + ': ' + c.title, html);
     }
 
     function afterClaim() { moral ? policyPhase() : resolveDay(); }
@@ -1532,6 +1654,13 @@
         var w = rank[0];
         html = h2(tname(w) + ' Survives and Wins') +
           nt(left.length === 1 ? 'The last team standing.' : 'Survivors ranked by health' + (moral ? ', council trust,' : '') + ' useful supplies, and how well they actually survived, not just what they stockpiled.');
+        // Stage 5's alternate finale: reachable only at the School, and
+        // only for the actual winner, by having genuinely kept the farm
+        // cluster harvested and held through to the end -- not a flag
+        // set by anything else.
+        if (/school/.test(S.locId) && farmMaintained(w)) {
+          html += '<div class="mv-box good"><div class="mv-tag">The Farm Held</div><div class="mv-sm">The farmland outside the school was actively tended and harvested all the way through, not just claimed once and left. ' + tname(w) + ' leaves with a renewable food source still intact -- the one part of this shelter built to outlast the eight days counted here.</div></div>';
+        }
         rank.forEach(function (t, i) {
           html += '<div class="mv-box' + (i === 0 ? ' good' : '') + '"><div class="mv-ct">' + (i + 1) + '. ' + tname(t) + ' - score ' + score(t) + '</div><div class="mv-sm">Health ' + t.health + (moral ? ', council trust ' + t.trust : '') + ', stores ' + t.stores.length + '. Adapted and converted: ' + useful(t) + ' supply points. Actually survived: ' + t.daysCovered + ' day(s) fully covered, ' + t.raidsRepelled + ' raid(s) repelled.</div></div>';
         });
