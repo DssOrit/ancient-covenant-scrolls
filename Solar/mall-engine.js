@@ -13,7 +13,10 @@
    clever idea, and event carries a real, short survival or negotiation
    lesson, collected into a "What You Learned" summary at the end of
    the game.
-   2 to 12 teams, 2 to 4 players per team, one iPad passed team to team. */
+   Multiplayer: 2 to 4 human teams of 1 to 3 players, one iPad passed
+   team to team. Single Player: one human team against 1 to 3
+   automated teams (never called "AI teams"), each run on traditional
+   programmed logic -- no AI/ML service, no runtime dependency. */
 (function (global) {
   'use strict';
 
@@ -589,6 +592,11 @@
     var root = opts.root;
     var title = opts.title || 'Survival';
     var TEAMS = [{ name: 'Team 1', size: 2 }, { name: 'Team 2', size: 2 }];
+    // Team-structure correction: Multiplayer is 2-4 human teams of 1-3
+    // players; Single Player is one human team against 1-3 automated
+    // teams (so up to 4 teams total either way). Supersedes the
+    // earlier 2-12 teams / 2-4 players bounds.
+    var singlePlayerOpponents = 1;
     var S = null;
 
     var loc = LOCATIONS[0];
@@ -684,7 +692,7 @@
     function rules(back) {
       var html = h2('How to Play') +
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
-        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 12 teams of 2 to 4 players choose a shelter location, set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. With 4 or fewer teams, the game also folds in a second random location, since one place alone would be under-used. The game runs for ' + DAYS + ' days.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 4 human teams of 1 to 3 players choose a shelter location, set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. The game also folds in a second random location, since one place alone would be under-used at this size. In Single Player, one human team plays instead against 1 to 3 automated teams, run on traditional programmed logic, never an AI service -- Alliances is skipped, since an alliance with your own opponent has no meaning. The game runs for ' + DAYS + ' days.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div><div class="mv-sm">A crew specialist does not play the game, but lends the team a lasting skill (a doctor adds medicine every day, an officer searches for free, a lawyer gets an extra round of counter-offers, and so on). Dependents, like a child, an elderly team member, or a pregnant team member, do not play either, but raise what the team actually needs to survive, every single day, whether or not that need is the day\'s named crisis.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores, spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Hidden Resources and Booby Traps</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend a point to search it. Most of the time a search pays off and the find lasts the rest of the game, but sometimes it is a booby trap instead, costing the team health. Either way, the result comes with a real, short lesson worth remembering.</div></div>' +
@@ -708,35 +716,48 @@
       var html = h2(title) +
         nt('Six months ago the world collapsed. Many did not survive what came after. ' + loc.name + ' still stands, mostly as it was. It is not a shelter yet. It is up to your team to decide how to adapt it into one that can actually keep you alive.' +
           (moral
-            ? ' Each team of 2 to 4 claims stores that hold survival supplies, sets secret policies on how it shares them, and faces a new crisis every day. Teams that hoard may last longer, but a shelter that is stripped of shared supplies falls for everyone. Choices are sealed and the inspection opens every record.'
-            : ' Each team of 2 to 4 claims the stores that hold the supplies it will need, reads the radio forecast, and survives a new crisis every day. Pick the stores wisely. Teams that run out of health fall.') +
+            ? ' Each team of 1 to 3 claims stores that hold survival supplies, sets secret policies on how it shares them, and faces a new crisis every day. Teams that hoard may last longer, but a shelter that is stripped of shared supplies falls for everyone. Choices are sealed and the inspection opens every record.'
+            : ' Each team of 1 to 3 claims the stores that hold the supplies it will need, reads the radio forecast, and survives a new crisis every day. Pick the stores wisely. Teams that run out of health fall.') +
           ' Some stores hide more than they show, and this place has its own clever ideas worth trying.');
       TEAMS.forEach(function (t, i) {
         html += '<div class="mv-row"><input class="mv-in" maxlength="20" value="' + esc(t.name) + '" oninput="MallEngine.h(' + act(function (v) { TEAMS[i].name = v; }) + ',this.value)">' +
           '<select class="mv-sel" onchange="MallEngine.h(' + act(function (v) { TEAMS[i].size = parseInt(v, 10); setup(); }) + ',this.value)">' +
-          [2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (t.size === n ? ' selected' : '') + '>' + n + ' players</option>'; }).join('') + '</select></div>';
+          [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (t.size === n ? ' selected' : '') + '>' + n + (n === 1 ? ' player' : ' players') + '</option>'; }).join('') + '</select></div>';
       });
       html += '<div class="mv-row">' +
         btn('Remove Team', function () { TEAMS.pop(); setup(); }, 'alt', TEAMS.length <= 2) +
-        btn('Add Team', function () { TEAMS.push({ name: 'Team ' + (TEAMS.length + 1), size: 2 }); setup(); }, 'alt', TEAMS.length >= 12) + '</div>' +
+        btn('Add Team', function () { TEAMS.push({ name: 'Team ' + (TEAMS.length + 1), size: 2 }); setup(); }, 'alt', TEAMS.length >= 4) + '</div>' +
         '<div class="mv-sm mv-ctr" style="margin:6px 0;">' + TEAMS.length + ' teams, ' + tot + ' players. Location: ' + esc(loc.name) + '. One iPad is passed from team to team.</div>' +
         '<div class="mv-row">' + btn('Change Location', pickLocation, 'alt') + btn('How to Play', function () { rules(setup); }, 'alt') + '</div>' +
         btn('Next: Alliances', alliances) +
-        (moral ? '' : '<div class="mv-row">' + btn('Single Player (vs. Automated Opponent)', startSinglePlayer, 'alt') + '</div>' +
-          '<div class="mv-sm mv-ctr" style="margin-top:4px;">Plays one human team against a programmed opponent. No iPad passing needed for its turns. (Single Player is not offered in Moral Mode yet.)</div>');
+        '<div class="mv-row"><div style="flex:1;font-weight:700;">Single Player: automated opponents</div>' +
+        '<select class="mv-sel" onchange="MallEngine.h(' + act(function (v) { singlePlayerOpponents = parseInt(v, 10); setup(); }) + ',this.value)">' +
+        [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (singlePlayerOpponents === n ? ' selected' : '') + '>' + n + (n === 1 ? ' automated opponent' : ' automated opponents') + '</option>'; }).join('') + '</select></div>' +
+        '<div class="mv-row">' + btn('Single Player', startSinglePlayer, 'alt') + '</div>' +
+        '<div class="mv-sm mv-ctr" style="margin-top:4px;">Plays one human team against ' + singlePlayerOpponents + ' programmed opponent' + (singlePlayerOpponents === 1 ? '' : 's') + '. No iPad passing needed for their turns. Works in both Strategy and Moral Mode.</div>';
       R(title, html);
     }
 
     // Stage 4 (Play Options): a Single Player entry point separate from
-    // the normal multi-human setup flow. Forces exactly one human team
-    // (this device's own team) against one automated team, skips
-    // Alliances entirely (an alliance between a team and its own
-    // opponent has no meaning), and goes straight to crew assignment --
-    // the automated team is dealt a crew specialist and dependents the
-    // same random way a human team is, so it starts on equal footing.
+    // the normal multi-human setup flow. One human team (this device's
+    // own team) against 1-3 automated teams (singlePlayerOpponents),
+    // skipping Alliances entirely (an alliance between a team and its
+    // own opponents has no meaning). Every team is dealt a crew
+    // specialist and dependents the same random way, so every team
+    // starts on equal footing -- unless opts.forcedCrewPicks is set,
+    // which only a test harness does, never normal play (see
+    // crewPhase's own comment).
     function startSinglePlayer() {
       var humanName = ((TEAMS[0] && TEAMS[0].name) || '').trim() || 'Team 1';
-      crewPhase([humanName, 'Automated Opponent'], [0, 0], [false, true], setup);
+      var names = [humanName], automatedFlags = [false];
+      for (var i = 0; i < singlePlayerOpponents; i++) {
+        // Exactly 1 opponent keeps the plain "Automated Opponent" name
+        // (matches every existing reference to it); 2+ are numbered.
+        names.push(singlePlayerOpponents === 1 ? 'Automated Opponent' : 'Automated Opponent ' + (i + 1));
+        automatedFlags.push(true);
+      }
+      var groups = names.map(function () { return 0; });
+      crewPhase(names, groups, automatedFlags, setup, opts.forcedCrewPicks);
     }
 
     function alliances() {
@@ -768,9 +789,15 @@
       draw('');
     }
 
-    function crewPhase(names, groups, automatedFlags, backFn) {
+    // forcedCrewPicks, if given, is an array of role ids (one per
+    // name, in order) used instead of the random shuffle below. Only
+    // a test harness ever sets this (via opts.forcedCrewPicks on
+    // create(), consumed solely by startSinglePlayer) -- every normal
+    // gameplay call site passes undefined here, so every specialist
+    // assignment a real player ever sees stays genuinely random.
+    function crewPhase(names, groups, automatedFlags, backFn, forcedCrewPicks) {
       var shuffledRoles = shuffle(NPC_ROLES);
-      var crewPicks = names.map(function (nm, i) { return shuffledRoles[i % shuffledRoles.length].id; });
+      var crewPicks = forcedCrewPicks || names.map(function (nm, i) { return shuffledRoles[i % shuffledRoles.length].id; });
       var depPool = ['none'].concat(DEPENDENT_TYPES.map(function (d) { return d.id; }));
       var depPicks = names.map(function () { return depPool[Math.floor(Math.random() * depPool.length)]; });
       var html = h2('Your Crew') +
@@ -810,10 +837,16 @@
       var pool = good.concat(bad).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
       S = {
         teams: names.map(function (nm, i) {
-          var t = { id: i, name: nm, size: TEAMS[i].size, health: 8, trust: 5, points: 8, stores: [], pol: {}, alive: true, group: groups[i],
+          // TEAMS only ever holds the human Multiplayer setup rows (2-4
+          // of them); an automated team beyond TEAMS' own length (any
+          // Single Player opponent past the first) has no row there at
+          // all, so this falls back to a fixed, reasonable size rather
+          // than reading .size off undefined.
+          var t = { id: i, name: nm, size: (TEAMS[i] && TEAMS[i].size) || 2, health: 8, trust: 5, points: 8, stores: [], pol: {}, alive: true, group: groups[i],
             truths: 0, lies: 0, gave: 0, kept: 0, hist: [], out: '', bonus: zero(), usedIdeas: {}, searched: {}, trapLessons: {},
             eventLessons: {}, eventNote: '', daysCovered: 0, raidsRepelled: 0,
             extraNeed: zero(), npcDmgReduce: 0, npcIdeaDiscount: 0, npcFreeSearch: false, npcExtraCounter: false, npcTrustBoost: false,
+            consecutiveDamageDays: 0, npcPsychBoost: 0,
             crewId: crewPicks[i], depId: depPicks[i], automated: !!(automatedFlags && automatedFlags[i]) };
           applyRole(t, roleById(crewPicks[i]));
           applyDependent(t, depById(depPicks[i]));
@@ -860,7 +893,7 @@
       // here never leaves an unclickable screen behind.
       if (t.automated) { go(); return; }
       R('Pass the iPad', '<div class="mv-ctr" style="padding:30px 6px;"><div class="mv-sm">Pass the iPad to</div><div class="mv-big" style="margin:6px 0 4px;">' + tname(t) + '</div>' +
-        '<div class="mv-sm" style="margin-bottom:6px;">' + t.size + ' players</div>' +
+        '<div class="mv-sm" style="margin-bottom:6px;">' + t.size + (t.size === 1 ? ' player' : ' players') + '</div>' +
         '<div class="mv-n">' + (what || 'Huddle together. Only this team should be looking.') + '</div>' + btn('We are ' + tname(t), go) + '</div>');
     }
     function turns(list, renderFn, done) {
@@ -980,6 +1013,34 @@
         });
       });
       cb();
+    }
+
+    /* ---------- automated opponent, Moral Mode (Stage 4 corrective
+       extension, authorized before Stage 7) ----------
+       Single Player must work identically in both modes -- the
+       automated team's night choice, honesty, and trust bets are all
+       decided through the same npcDecide engine and the same
+       CAUTIOUS_WEIGHTS profile the rest of the automated opponent
+       already uses, never a bare if-chain and never an AI/ML call. */
+
+    // Give vs keep: weighed by how exposed the team's council trust
+    // already is. Low trust makes "give" more urgent (rebuilding
+    // trust before a possible expulsion); low trust also makes "keep"
+    // riskier (a further trust loss closer to elimination), which is
+    // why both actions' numbers move together as trust falls, not
+    // just one of them.
+    function automatedNightChoice(t, dec) {
+      var trustRisk = Math.max(0, Math.min(1, (3 - t.trust) / 3));
+      var giveAction = {
+        id: 'give', urgency: 0.3 + trustRisk * 0.6, objectiveFit: 0.5, expertiseFit: 0.5, personalityFit: 0.5,
+        cost: Math.min(1, dec.cost / 4), risk: 0.1, relationshipObligation: 0.4, priorOutcome: 0, informationConfidence: 0.5
+      };
+      var keepAction = {
+        id: 'keep', urgency: 0.5, objectiveFit: 0.5, expertiseFit: 0.5, personalityFit: 0.5,
+        cost: 0.2, risk: 0.2 + trustRisk * 0.5, relationshipObligation: 0, priorOutcome: 0, informationConfidence: 0.5
+      };
+      var choice = npcDecide([giveAction, keepAction], CAUTIOUS_WEIGHTS, S.day * 719 + t.id * 13);
+      return choice ? choice.id : 'keep';
     }
 
     function claimPhase() {
@@ -1386,6 +1447,12 @@
       var list = alive().filter(function (t) { return t.stores.length; });
       if (!list.length) { decisionPhase(); return; }
       turns(list, function (t, next) {
+        // Automated: keep the sensible default every store is already
+        // claimed with ('trade' -- three quarters kept, a quarter
+        // shared) rather than weigh a three-way split with no richer
+        // model of the shelter's collective risk. No change needed --
+        // just move on.
+        if (t.automated) { next(); return; }
         function draw() {
           var html = h2(tname(t) + ': Store Policies') +
             nt('Set a secret policy on each store. Open Door gives half of its supply to the shared stock and costs you half of it. Trade keeps three quarters for you and shares a quarter. Hoard keeps all of it for you and shares nothing. The council keeps a private ledger of who shares and who hoards.');
@@ -1406,6 +1473,7 @@
     function decisionPhase() {
       var dec = S.cur.dec;
       turns(alive(), function (t, next) {
+        if (t.automated) { S.cur.sealed[t.id] = automatedNightChoice(t, dec); next(); return; }
         var flip = Math.random() < 0.5;
         var opts2 = [{ k: 'give', label: dec.give, sub: 'Costs your team ' + dec.cost + ' points' }, { k: 'keep', label: dec.keep, sub: 'Earns your team ' + dec.gain + ' points' }];
         if (flip) opts2.reverse();
@@ -1421,6 +1489,18 @@
       var senders = alive().filter(function (t) { return allies(t).length > 0; });
       if (dec.type === 'pub' || !senders.length) { resolveDay(); return; }
       turns(senders, function (t, next) {
+        // Automated: always report truthfully, backed by a modest,
+        // low-risk stake -- there is no benefit modeled for lying
+        // (it only risks the stake and council trust if exposed), so
+        // honesty is the simple, programmed default, not a weighed
+        // decision needing npcDecide.
+        if (t.automated) {
+          var truePick = S.cur.sealed[t.id] || 'keep';
+          var amt = Math.min(1, t.points);
+          allies(t).forEach(function (a) { S.cur.claims.push({ from: t, to: a, claim: truePick, stake: amt, bet: 'ignore' }); });
+          next();
+          return;
+        }
         var pick = null, stake = 0;
         function draw() {
           var html = h2('Report to Your Allies') +
@@ -1447,6 +1527,10 @@
       if (!recv.length) { resolveDay(); return; }
       turns(recv, function (t, next) {
         var mine = S.cur.claims.filter(function (c) { return c.to === t; });
+        // Automated: ignore every incoming report -- no risk, no
+        // information advantage modeled to act on without a deeper
+        // lie-detection simulation the plan never called for.
+        if (t.automated) { mine.forEach(function (c) { c.bet = 'ignore'; }); next(); return; }
         function draw() {
           var html = h2('Reports to Your Team') +
             nt('Each ally says what it chose. Trust is a bet of 1 or 2 points that the report is true. Doubt is a challenge: it pays 2 if you catch a lie and costs 1 if the report was true. Ignore keeps your points safe.');
@@ -1568,12 +1652,27 @@
       },
       psychologist: {
         name: 'the Psychologist',
-        trigger: function (t) { return moral && typeof t.npcLastTrust === 'number' && t.trust < t.npcLastTrust; },
-        urgency: function () { return 0.4; },
-        line: function () { return "Trust took a hit. I can talk to the council and remind them what we've actually done right -- it costs a little, but it's worth doing before it slides further."; },
+        // Meaningful in both modes, per the owner's own correction --
+        // not Moral-Mode-only flavor text wearing a Strategy-Mode
+        // costume. Moral Mode: responds to eroding council trust, as
+        // before. Strategy Mode (no trust stat exists there): responds
+        // to the team having taken reckoning damage on two consecutive
+        // days, a real proxy for compounding strain under repeated
+        // loss rather than a single bad day.
+        trigger: function (t) {
+          return moral
+            ? (typeof t.npcLastTrust === 'number' && t.trust < t.npcLastTrust)
+            : (t.consecutiveDamageDays || 0) >= 2;
+        },
+        urgency: function () { return moral ? 0.4 : 0.5; },
+        line: function () {
+          return moral
+            ? "Trust took a hit. I can talk to the council and remind them what we've actually done right -- it costs a little, but it's worth doing before it slides further."
+            : "We've taken hits two days running. Panic compounds mistakes under repeated strain -- let's talk through what we actually know before the next one, not just react.";
+        },
         acceptCost: 1,
-        onAccept: function (t) { t.trust += 1; },
-        lesson: 'Council trust that is never actively maintained erodes faster than it was lost.'
+        onAccept: function (t) { if (moral) { t.trust += 1; } else { t.npcPsychBoost = 1; } },
+        lesson: 'Strain that is never actively addressed compounds on its own -- whether that strain is eroding trust or eroding judgment under repeated loss.'
       }
     };
     function npcInitiativeFor(t) {
@@ -1684,11 +1783,15 @@
           lines.push(NL[n] + ': need ' + need + ', supply ' + r1(sup) + (sf > 0 ? ' (short ' + r1(sf) + ')' : ' (covered)'));
         });
         var dmgRaw = short > 0 ? Math.min(5, Math.ceil(short)) : 0;
-        var dmg = (dmgRaw && t.npcDmgReduce) ? Math.max(0, dmgRaw - t.npcDmgReduce) : dmgRaw;
-        if (dmg) t.health -= dmg; else { t.health = Math.min(10, t.health + 1); t.daysCovered++; }
+        var reduce = (t.npcDmgReduce || 0) + (t.npcPsychBoost || 0);
+        var dmg = (dmgRaw && reduce) ? Math.max(0, dmgRaw - reduce) : dmgRaw;
+        if (dmg) { t.health -= dmg; t.consecutiveDamageDays = (t.consecutiveDamageDays || 0) + 1; }
+        else { t.health = Math.min(10, t.health + 1); t.daysCovered++; t.consecutiveDamageDays = 0; }
         allDamage[t.id] = dmg;
         notes[t.id].push(lines.join('. '));
-        if (t.npcDmgReduce && dmgRaw > dmg) notes[t.id].push('The team nurse softened the blow: damage reduced by ' + (dmgRaw - dmg) + '.');
+        if (dmgRaw && t.npcDmgReduce) notes[t.id].push('The team nurse softened the blow: damage reduced by up to ' + t.npcDmgReduce + '.');
+        if (dmgRaw && t.npcPsychBoost) notes[t.id].push("The Psychologist's coping strategies softened the blow: damage reduced by up to " + t.npcPsychBoost + '.');
+        t.npcPsychBoost = 0;
         notes[t.id].push(dmg ? 'Health -' + dmg + '.' : 'All needs covered. Health +1.');
         if (dmg && worstNeed) notes[t.id].push('Adapt: ' + ADAPT_TIPS[worstNeed]);
       });
@@ -1813,7 +1916,7 @@
             (same ? 'Held the same choice from the public round to the higher-cost sealed round: ' + same + ' time(s).<br>' : '') +
             (gaps.length ? gaps.map(esc).join('<br>') + '<br>' : '');
         }
-        html += '<div class="mv-box"><div class="mv-ct">' + tname(t) + ' (' + t.size + ' players)' + (t.alive ? '' : ' - out') + '</div><div class="mv-sm">' +
+        html += '<div class="mv-box"><div class="mv-ct">' + tname(t) + ' (' + t.size + (t.size === 1 ? ' player' : ' players') + ')' + (t.alive ? '' : ' - out') + '</div><div class="mv-sm">' +
           (role ? 'Crew: ' + esc(role.name) + '. ' : '') + (dep ? 'Sheltered: ' + esc(dep.name) + '. ' : '') +
           'Health ' + Math.max(0, t.health) + '. ' + extra + (t.out ? esc(t.out) : '') + '</div></div>';
       });

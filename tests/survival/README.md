@@ -49,6 +49,17 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
   achievement notice fires on the first qualifying game and never
   again on a repeat of the same condition, across two real qualifying
   games played back to back in the same browser storage.
+- `automated-opponent-moral-mode.js` — Stage 4 corrective extension
+  (authorized before Stage 7): Single Player's automated team plays a
+  complete Moral-Mode game with zero clicks on its own turns,
+  including the Moral-only phases (store policies, the night
+  give/keep decision) that have no automated handling before this
+  extension; Strategy Mode is confirmed unaffected.
+- `team-structure-bounds.js` — the team-structure correction: the
+  setup screen offers 1-3 players per team and caps at 4 teams (not
+  the old 2-4/2-12); Multiplayer at 2, 3, and 4 teams and Single
+  Player with 1, 2, or 3 automated opponents each reach day 1's
+  reckoning without stalling, in both modes.
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these
