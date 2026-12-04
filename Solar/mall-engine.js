@@ -1293,11 +1293,11 @@
       // of an unrelated raid stealing a store mid-check. No real
       // gameplay call site ever sets this.
       var forced = opts.forcedEvent && opts.forcedEvent.day === S.day;
-      if (!forced && (opts.suppressRandomEvents || !elig.length || S.day === 1 || S.day === DAYS || Math.random() > 0.5)) { schoolChallengePhase(); return; }
+      if (!forced && (opts.suppressRandomEvents || !elig.length || S.day === 1 || S.day === DAYS || Math.random() > 0.5)) { locationChallengePhase(); return; }
       var target = forced
         ? (S.teams[opts.forcedEvent.teamId] || elig[0])
         : elig[Math.floor(Math.random() * elig.length)];
-      if (!target || !target.stores.length) { schoolChallengePhase(); return; }
+      if (!target || !target.stores.length) { locationChallengePhase(); return; }
       var isRaid = forced ? (opts.forcedEvent.type === 'raid') : (Math.random() < 0.5);
       cover(target, function () { isRaid ? raidEvent(target) : visitorEvent(target); }, isRaid ? 'Something is happening at your shelter.' : 'Someone is at your door.');
     }
@@ -1332,14 +1332,14 @@
       // would render -- an automated team has nothing left to decide,
       // so it moves straight on rather than wait on an unclickable
       // "Continue".
-      if (t.automated) { schoolChallengePhase(); return; }
+      if (t.automated) { locationChallengePhase(); return; }
       html += '<div class="mv-box' + (repelled ? ' good' : ' bad') + '"><div class="mv-sm" style="color:var(--tx);">' +
         (repelled ? 'Your team held the line. The raid was repelled.'
           : (lostStore ? ('The raid broke through. ' + esc(STORE[lostStore].name) + ' was lost back to the shelter pool, and your team lost 1 health.')
             : "The raid broke through, but your team's fallback plan kept every claimed store in hand. Your team still lost 1 health.")) +
         '</div></div>' +
         '<div class="mv-box"><div class="mv-sm">' + esc(RAID_LESSON) + '</div></div>';
-      html += btn('Continue', schoolChallengePhase);
+      html += btn('Continue', locationChallengePhase);
       R(tname(t) + ': Raid', html);
     }
 
@@ -1378,9 +1378,9 @@
       t.eventLessons[lesson] = true;
       // State is already fully applied above. An automated team has no
       // one to click "Continue", so move straight on.
-      if (t.automated) { schoolChallengePhase(); return; }
+      if (t.automated) { locationChallengePhase(); return; }
       html += '<div class="mv-box"><div class="mv-sm">' + esc(lesson) + '</div></div>';
-      html += btn('Continue', schoolChallengePhase);
+      html += btn('Continue', locationChallengePhase);
       R(tname(t) + ': Visitor', html);
     }
 
@@ -1485,18 +1485,58 @@
         }
       }
     ];
-    function schoolChallengePhase() {
-      if (!/school/.test(S.locId) || S.day === 1 || S.day === DAYS || Math.random() > 0.4) { afterClaim(); return; }
-      var elig = alive().filter(function (t) { return SCHOOL_CHALLENGES.some(function (c) { return c.trigger(t); }); });
-      if (!elig.length) { afterClaim(); return; }
-      var target = elig[Math.floor(Math.random() * elig.length)];
-      var options = SCHOOL_CHALLENGES.filter(function (c) { return c.trigger(target); });
-      var challenge = options[Math.floor(Math.random() * options.length)];
-      cover(target, function () { runSchoolChallenge(target, challenge); }, 'Something at the school needs attention.');
+    // S.locId is a single location's id ('school', 'mall', ...) for a
+    // >4-player game, or two of them joined with '+' (begin()'s own
+    // small-game merge, e.g. 'school+hospital') for 4-or-fewer -- the
+    // ORIGINAL School-only code below tested this with a plain
+    // /school/.test(S.locId) regex specifically so a merged game still
+    // counted. A later exact-key lookup here broke that for every
+    // merged game (the single most common case: a 2-team, 4-player
+    // default game merges every single time) until this was caught by
+    // school-finale-branch.js failing consistently and traced to it --
+    // splitting on '+' and unioning every matching location's pool
+    // restores that coverage, and extends it correctly: a merged game
+    // now gets every included location's pool live, not just School's.
+    function locationPoolsForLocId(locId) {
+      return locId.split('+').reduce(function (acc, id) { return LOCATION_CHALLENGES[id] ? acc.concat(LOCATION_CHALLENGES[id]) : acc; }, []);
     }
-    function runSchoolChallenge(t, c) {
+    // Stage C generalizes this from School-only to every location via
+    // LOCATION_CHALLENGES (defined below, with the School's pool
+    // unchanged) -- School's own gating (not day 1 or the last day, a
+    // 40% chance) and every other behavior here is reproduced exactly
+    // as it was, just no longer hardcoded to one location's pool.
+    // opts.forcedChallengeSequence (test-only, same convention as
+    // forcedCrisisSequence/forcedEvent above): an array indexed by
+    // S.day - 1 giving a challenge id to force on that day, or a falsy
+    // entry to fall through to the normal random gating. The forced
+    // challenge's own trigger must still actually be true for some
+    // team -- this never invents eligibility a real trigger didn't
+    // establish, it only removes the day-1/last-day/40%-chance gate
+    // and the random pick among options, so a test can reach a
+    // specific challenge's specific branch deterministically. No real
+    // gameplay call site ever sets this.
+    function locationChallengePhase() {
+      var pool = locationPoolsForLocId(S.locId);
+      if (!pool.length) { afterClaim(); return; }
+      var forcedId = opts.forcedChallengeSequence && opts.forcedChallengeSequence[S.day - 1];
+      if (!forcedId && (S.day === 1 || S.day === DAYS || Math.random() > 0.4)) { afterClaim(); return; }
+      var elig = alive().filter(function (t) { return pool.some(function (c) { return c.trigger(t); }); });
+      if (!elig.length) { afterClaim(); return; }
+      var target, challenge;
+      if (forcedId) {
+        challenge = pool.filter(function (c) { return c.id === forcedId; })[0];
+        target = challenge && elig.filter(function (t) { return challenge.trigger(t); })[0];
+        if (!challenge || !target) { afterClaim(); return; }
+      } else {
+        target = elig[Math.floor(Math.random() * elig.length)];
+        var options = pool.filter(function (c) { return c.trigger(target); });
+        challenge = options[Math.floor(Math.random() * options.length)];
+      }
+      cover(target, function () { runLocationChallenge(target, challenge); }, 'Something at the shelter needs attention.');
+    }
+    function runLocationChallenge(t, c) {
       var branch = c.branch(t);
-      branch.apply();
+      branch.apply(t);
       t.eventLessons[branch.lesson] = true;
       t.eventNote = branch.note;
       if (t.automated) { afterClaim(); return; }
@@ -1645,22 +1685,22 @@
       // Mall: a jury-rigged backup grid, not a renewable "harvest" --
       // the same cap-and-gate shape, pointed at the Mall's own
       // electronics/battery stores instead of farmland.
-      { ideaId: 'm2', ids: ['elec', 'batt'], cap: 3, need: 'power' },
+      { loc: 'mall', ideaId: 'm2', ids: ['elec', 'batt'], cap: 3, need: 'power' },
       // Airport: the farmland idea (a3) already existed as flavor text
       // with no store behind it -- the Cargo Hangar's own "Farm
       // Shipment" stock is the real access point this gates.
-      { ideaId: 'a3', ids: ['ap_cargo'], cap: 2, need: 'food' },
+      { loc: 'airport', ideaId: 'a3', ids: ['ap_cargo'], cap: 2, need: 'food' },
       // Hospital: the pathology lab and supply closet, kept running as
       // an ongoing compounding operation rather than a one-time raid.
-      { ideaId: 'h3', ids: ['hp_lab', 'hp_supply'], cap: 2, need: 'medicine' },
+      { loc: 'hospital', ideaId: 'h3', ids: ['hp_lab', 'hp_supply'], cap: 2, need: 'medicine' },
       // Hotel: the Loading Dock is the real access point behind the
       // existing "fish the river" idea (ht3) -- what the boats
       // actually bring back is stored and moved through the dock.
-      { ideaId: 'ht3', ids: ['ht_dock'], cap: 2, need: 'food' },
+      { loc: 'hotel', ideaId: 'ht3', ids: ['ht_dock'], cap: 2, need: 'food' },
       // Military Base: siphoned vehicle fuel/parts from the motor pool,
       // kept up as an ongoing scavenging operation (mb1), not a
       // one-time strip-down.
-      { ideaId: 'mb1', ids: ['mb_motorpool'], cap: 2, need: 'power' }
+      { loc: 'military', ideaId: 'mb1', ids: ['mb_motorpool'], cap: 2, need: 'power' }
     ];
     var RENEWABLE_CLUSTER_IDS = RENEWABLE_CLUSTERS.reduce(function (acc, c) { return acc.concat(c.ids); }, []);
     function renewableClusterSupply(t, o) {
@@ -1707,6 +1747,532 @@
         o[dep.need] -= (STORE[dep.storeId].sup[dep.need] || 0) * 0.5;
       });
     }
+    /* ---------- location challenge pools (Stage C, full-development
+       expansion) ----------
+       The School's own challenge pool (Stage 5, above) generalized to
+       the other five locations -- each pool genuinely distinct, not a
+       recolored copy: its own renewable-cluster integrity check (Stage
+       B), its own resource-dependency rescue tied to a specialist whose
+       expertise actually fits that location (not an arbitrary pick),
+       its own security scenario (a different condition per location,
+       not the same safety>=2 check renamed), and its own location-
+       authentic hazard. Competing priorities and delayed consequences:
+       a cluster left to fail (t.locClusterFailed) makes that same
+       location's own dependency challenge strictly worse later in the
+       same game -- unresolved strain compounds, it does not reset. */
+    function clusterMaintained(t, locId) {
+      var c = RENEWABLE_CLUSTERS.filter(function (x) { return x.loc === locId; })[0];
+      if (!c) return false;
+      return !!(t.usedIdeas && t.usedIdeas[c.ideaId]) && c.ids.some(function (id) { return t.stores.indexOf(id) !== -1; });
+    }
+    function escalatedHealthLoss(t, base) { return Math.max(0, t.health - (t.locClusterFailed ? base + 1 : base)); }
+    // Reuses Stage B's own SUPPLY_DEPENDENCIES entry and its exact ok()
+    // check -- not a separately reinvented resource threshold -- so a
+    // dependency challenge's trigger can never disagree with the real
+    // dependency it is about. (An earlier draft checked a flat
+    // ownSupply(t).<need> <= 0 instead; for a dependent store that
+    // supplies some of its own need, like the Charging Station Bank
+    // supplying power itself, that reads as never failing, since the
+    // store's own halved contribution alone keeps net supply above
+    // zero -- a real bug this fixes by checking the actual dependency
+    // instead of a proxy for it.)
+    function dependencyFailing(t, storeId) {
+      var dep = SUPPLY_DEPENDENCIES.filter(function (d) { return d.storeId === storeId; })[0];
+      return !!dep && t.stores.indexOf(storeId) !== -1 && !dep.ok(t, storeId);
+    }
+
+    var MALL_CHALLENGES = [
+      {
+        id: 'mall_grid_sputters', title: 'The Grid Sputters',
+        trigger: function (t) { return t.stores.indexOf('elec') !== -1 || t.stores.indexOf('batt') !== -1; },
+        branch: function (t) {
+          if (clusterMaintained(t, 'mall')) {
+            return {
+              text: "The loading-dock generator misfires overnight. Because it has actually been kept fed and maintained, not just started once, the team catches it before it stalls out completely.",
+              lesson: 'A generator kept on a maintenance routine -- fuel, oil, filters checked on a schedule -- fails in small, catchable ways. One left running unattended fails all at once, usually at the worst time.',
+              apply: function () { t.bonus.power += 1; },
+              note: 'The generator misfired but a maintained grid caught it early. Power +1 (lasting).'
+            };
+          }
+          return {
+            text: "The loading-dock generator was started once and never kept up afterward. It stalls out overnight with nobody noticing until the cold sets in.",
+            lesson: 'A generator is a system to maintain continuously, not a one-time fix -- fuel, oil, and filters all need attention on a schedule, or it fails without warning.',
+            apply: function () { t.locClusterFailed = true; t.health = Math.max(0, t.health - 1); },
+            note: 'An unmaintained generator stalled out overnight. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'mall_kitchen_looted', title: 'Looters at the Kitchen',
+        trigger: function (t) { return dependencyFailing(t, 'kitchen'); },
+        branch: function (t) {
+          var builderHelped = !!(t.npcRelationship && t.npcRelationship['the Builder'] > 0);
+          if (builderHelped) {
+            return {
+              text: 'Word gets around that the Food Court Kitchen is unguarded. With the Builder already trusted from an earlier reinforcement job, a barricade goes up fast enough to turn the looters away.',
+              lesson: 'An unsecured food source in a shared space is a predictable target the moment it becomes known, not a surprise -- physical barriers deter opportunistic looting even without an armed presence.',
+              apply: function () {},
+              note: 'Looters tried the Food Court Kitchen. A prior reinforcement held. No loss.'
+            };
+          }
+          return {
+            text: 'Word gets around that the Food Court Kitchen is unguarded, and with no security presence and no one who already knows how to brace it fast, looters clear out what they can carry.',
+            lesson: 'An unsecured food source in a shared space is a predictable target the moment it becomes known, not a surprise -- physical barriers deter opportunistic looting even without an armed presence.',
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            note: t.locClusterFailed ? 'Looters cleared the unguarded kitchen, on top of an already-failing grid. Health -2.' : 'Looters cleared the unguarded kitchen. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'mall_crowd_at_doors', title: 'Crowd at the Doors',
+        trigger: function (t) { return t.stores.length > 0; },
+        branch: function (t) {
+          var secured = (ownSupply(t).safety || 0) >= 2 || !!(t.crewId === 'officer' && t.npcRelationship && t.npcRelationship['the Officer'] > 0);
+          if (secured) {
+            return {
+              text: 'A crowd gathers at the mall entrance, drawn by the same rumor everyone else heard. A real security presence, or someone already trained in reading a crowd before it turns, keeps the doors orderly.',
+              lesson: 'Retail loss-prevention and crowd-management training exists specifically because an untrained presence cannot reliably tell a desperate crowd from a dangerous one until it is too late to act calmly.',
+              apply: function () { t.points = Math.min(14, t.points + 1); },
+              note: 'A crowd at the doors was managed calmly. Points +1.'
+            };
+          }
+          return {
+            text: 'A crowd gathers at the mall entrance, drawn by the same rumor everyone else heard, and with no trained presence to manage it, the doors are forced before anyone can organize a response.',
+            lesson: 'Retail loss-prevention and crowd-management training exists specifically because an untrained presence cannot reliably tell a desperate crowd from a dangerous one until it is too late to act calmly.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'A crowd forced the doors. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'mall_escalator_jam', title: 'The Escalators Give Out',
+        trigger: function (t) { return Object.keys(t.searched || {}).length >= 2; },
+        branch: function (t) {
+          var hasTools = t.stores.indexOf('hard') !== -1 || t.crewId === 'builder';
+          if (hasTools) {
+            return {
+              text: 'A stalled escalator traps someone climbing it on foot -- the tread gaps that are harmless while it is running become a real pinch hazard once the motor stops. A hardware-store toolkit, or someone who already knows how to free a jammed mechanism, gets them out without injury.',
+              lesson: "Escalators depend on their motor and brake to move safely; a stalled escalator climbed by hand is a genuine entrapment and fall hazard, not just an inconvenience, because the tread gaps and steps were never designed to be climbed manually.",
+              apply: function () {},
+              note: 'A stalled escalator trapped someone briefly. Tools on hand freed them safely. No loss.'
+            };
+          }
+          return {
+            text: 'A stalled escalator traps someone climbing it on foot -- the tread gaps that are harmless while it is running become a real pinch hazard once the motor stops, and with no tools and no one who knows the mechanism, freeing them costs an injury.',
+            lesson: "Escalators depend on their motor and brake to move safely; a stalled escalator climbed by hand is a genuine entrapment and fall hazard, not just an inconvenience, because the tread gaps and steps were never designed to be climbed manually.",
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'A stalled escalator caused an injury freeing someone trapped in it. Health -1.'
+          };
+        }
+      }
+    ];
+
+    var AIRPORT_CHALLENGES = [
+      {
+        id: 'airport_farm_run_dries_up', title: 'The Farm Run Runs Dry',
+        trigger: function (t) { return t.stores.indexOf('ap_cargo') !== -1; },
+        branch: function (t) {
+          if (clusterMaintained(t, 'airport')) {
+            return {
+              text: 'A rutted stretch of the access road past the runway threatens to cut off the farmland supply run. Because the route has actually been driven and kept clear day after day, not claimed once and forgotten, the team already knows the detour.',
+              lesson: 'A supply route, like a renewable food source, only stays useful if someone keeps actually running it -- the knowledge of how to keep it open is itself part of what maintaining it produces.',
+              apply: function () { t.bonus.food += 1; },
+              note: 'A blocked access road was already known and worked around. Food +1 (lasting).'
+            };
+          }
+          return {
+            text: 'A rutted stretch of the access road past the runway cuts off the farmland supply run. The route was only ever driven once, so nobody on the team actually knows a way around it.',
+            lesson: 'A renewable food source only stays reachable if the route to it is kept up continuously -- a route driven once and left is no more reliable than the field would be if nobody ever harvested it again.',
+            apply: function () { t.locClusterFailed = true; t.health = Math.max(0, t.health - 1); },
+            note: 'A blocked access road cut off the farm run. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'airport_charging_bank_drains', title: 'The Charging Bank Drains',
+        trigger: function (t) { return dependencyFailing(t, 'ap_charge'); },
+        branch: function (t) {
+          var pilotHelped = !!(t.npcRelationship && t.npcRelationship['the Pilot'] > 0);
+          if (pilotHelped) {
+            return {
+              text: 'The Charging Station Bank drains overnight with no power store feeding it. The Pilot, already trusted from an earlier backup-power call, runs the same kind of contingency check that grounds a pre-flight inspection and rigs a line before it goes fully dead.',
+              lesson: 'A charging or power-distribution system that is only ever fed when it happens to have slack runs down exactly when it is needed most -- contingency planning done ahead of a stress point holds up; improvising after it fails usually does not.',
+              apply: function () {},
+              note: 'The Charging Station Bank nearly drained. A prior contingency fix held. No loss.'
+            };
+          }
+          return {
+            text: 'The Charging Station Bank drains overnight with no power store feeding it and no one who already knows how to work around it, leaving the team without it for the day.',
+            lesson: 'A charging or power-distribution system that is only ever fed when it happens to have slack runs down exactly when it is needed most -- contingency planning done ahead of a stress point holds up; improvising after it fails usually does not.',
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            note: t.locClusterFailed ? 'The Charging Station Bank drained, on top of an already-failing farm run. Health -2.' : 'The Charging Station Bank drained overnight. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'airport_beyond_fence_line', title: 'Beyond the Fence Line',
+        trigger: function (t) { return t.stores.length > 0; },
+        branch: function (t) {
+          var secured = (ownSupply(t).safety || 0) >= 2 || pactSupply(t).safety > 0;
+          if (secured) {
+            return {
+              text: 'Someone is spotted working along the perimeter fence line. A real checkpoint presence, coordinated with allied teams rather than kept alone, intercepts them before they get through.',
+              lesson: 'Airport perimeter security relies on checkpoints and coordinated coverage, not a single guard -- a controlled-access facility is only as secure as its weakest unwatched stretch of fence, which is why coordination across more than one post matters.',
+              apply: function () { t.points = Math.min(14, t.points + 1); },
+              note: 'A perimeter breach was intercepted at the fence line. Points +1.'
+            };
+          }
+          return {
+            text: 'Someone is spotted working along the perimeter fence line, and with no coordinated checkpoint coverage, they get through before anyone can respond.',
+              lesson: 'Airport perimeter security relies on checkpoints and coordinated coverage, not a single guard -- a controlled-access facility is only as secure as its weakest unwatched stretch of fence, which is why coordination across more than one post matters.',
+              apply: function () { t.health = Math.max(0, t.health - 1); },
+              note: 'A perimeter breach at the fence line went unchecked. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'airport_fumes_on_tarmac', title: 'Fumes on the Tarmac',
+        trigger: function (t) { return t.stores.indexOf('ap_fuel') !== -1; },
+        branch: function (t) {
+          var ventilated = t.stores.indexOf('ap_security') !== -1 || t.stores.indexOf('ap_maint') !== -1;
+          if (ventilated) {
+            return {
+              text: 'Fuel vapor builds up near the Tarmac Fuel Depot overnight. Because the team already has a safety or maintenance presence keeping the area ventilated and clear of ignition sources, nothing comes of it.',
+              lesson: 'Aviation and vehicle fuel vapors are flammable and, in enclosed or still air, heavier than the surrounding air -- real safety protocol around fuel storage is ventilation and ignition control, not just keeping the fuel itself contained.',
+              apply: function () {},
+              note: 'Fuel vapor built up near the depot. Ventilation on hand kept it safe. No loss.'
+            };
+          }
+          return {
+            text: 'Fuel vapor builds up near the Tarmac Fuel Depot overnight, and with no one keeping the area ventilated or clear of ignition sources, someone is overcome by the fumes before it is noticed.',
+            lesson: 'Aviation and vehicle fuel vapors are flammable and, in enclosed or still air, heavier than the surrounding air -- real safety protocol around fuel storage is ventilation and ignition control, not just keeping the fuel itself contained.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'Unventilated fuel vapor near the depot caused an injury. Health -1.'
+          };
+        }
+      }
+    ];
+
+    var HOSPITAL_CHALLENGES = [
+      {
+        id: 'hospital_compounding_falters', title: 'The Compounding Line Falters',
+        trigger: function (t) { return t.stores.indexOf('hp_lab') !== -1 || t.stores.indexOf('hp_supply') !== -1; },
+        branch: function (t) {
+          if (clusterMaintained(t, 'hospital')) {
+            return {
+              text: "The compounding lab's raw-ingredient stock runs low overnight. Because the Supply Closet has actually been kept restocked as an ongoing operation, not left to run on whatever was first on the shelf, the line keeps producing.",
+              lesson: 'A compounding operation is only as reliable as its raw-supply chain -- the equipment itself is the easy part; keeping the ingredients flowing day after day is what actually determines whether it keeps producing.',
+              apply: function () { t.bonus.medicine += 1; },
+              note: 'The compounding line nearly ran short. A kept-up supply chain caught it. Medicine +1 (lasting).'
+            };
+          }
+          return {
+            text: "The compounding lab's raw-ingredient stock runs out overnight. The Supply Closet was only ever stocked once, so there is nothing left to keep the line running.",
+            lesson: 'A compounding operation is only as reliable as its raw-supply chain -- the equipment itself is the easy part; keeping the ingredients flowing day after day is what actually determines whether it keeps producing.',
+            apply: function () { t.locClusterFailed = true; t.health = Math.max(0, t.health - 1); },
+            note: 'An unrestocked compounding line ran dry overnight. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'hospital_cold_chain_breaks', title: 'The Cold Chain Breaks',
+        trigger: function (t) { return dependencyFailing(t, 'hp_blood'); },
+        branch: function (t) {
+          var doctorHelped = !!(t.npcRelationship && t.npcRelationship['the Doctor'] > 0);
+          if (doctorHelped) {
+            return {
+              text: 'The Blood Bank Fridge loses power overnight, putting its cold chain at risk. The Doctor, already trusted from an earlier call, triages what can still be safely used and relocates what cannot before it spoils.',
+              lesson: 'Blood products and many medicines must be kept within a narrow refrigerated range to stay safe -- a broken cold chain is a loss of the supply itself, not just an inconvenience, which is why triage has to happen before anyone assumes it is still usable.',
+              apply: function () {},
+              note: "The Blood Bank Fridge's cold chain broke. A prior relationship with the Doctor saved the stock. No loss."
+            };
+          }
+          return {
+            text: 'The Blood Bank Fridge loses power overnight, and with no one trained to triage the cold chain break in time, the stock spoils before anyone notices.',
+            lesson: 'Blood products and many medicines must be kept within a narrow refrigerated range to stay safe -- a broken cold chain is a loss of the supply itself, not just an inconvenience, which is why triage has to happen before anyone assumes it is still usable.',
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            note: t.locClusterFailed ? "The Blood Bank Fridge's cold chain broke, on top of an already-failing compounding line. Health -2." : "The Blood Bank Fridge's cold chain broke overnight. Health -1."
+          };
+        }
+      },
+      {
+        id: 'hospital_ward_short_staffed', title: 'A Ward Short-Staffed',
+        trigger: function (t) { return t.stores.length > 0; },
+        branch: function (t) {
+          var covered = t.crewId === 'doctor' || t.crewId === 'nurse' || t.crewId === 'vet';
+          if (covered) {
+            return {
+              text: 'A ward is left short-staffed overnight as everyone else is pulled toward the day’s crisis. With clinically trained hands already on the team, the ward is covered without anyone going untreated.',
+              lesson: 'Clinical coverage is a staffing problem, not a supply problem -- the best-stocked ward still fails a patient if nobody trained is actually there to use what is on the shelf.',
+              apply: function () { t.points = Math.min(14, t.points + 1); },
+              note: 'A short-staffed ward was covered by trained hands. Points +1.'
+            };
+          }
+          return {
+            text: 'A ward is left short-staffed overnight as everyone else is pulled toward the day’s crisis, and with nobody clinically trained free to cover it, a patient goes untreated.',
+            lesson: 'Clinical coverage is a staffing problem, not a supply problem -- the best-stocked ward still fails a patient if nobody trained is actually there to use what is on the shelf.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'A short-staffed ward left a patient untreated. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'hospital_medication_mixup', title: 'A Medication Mix-Up',
+        trigger: function (t) { return t.stores.indexOf('hp_pharm') !== -1 || t.stores.indexOf('hp_icu') !== -1; },
+        branch: function (t) {
+          var trained = t.crewId === 'doctor' || t.crewId === 'nurse' || t.crewId === 'vet';
+          if (trained) {
+            return {
+              text: 'Two look-alike medications nearly get swapped during a rushed handout. Clinically trained hands on the team catch the labeling before it reaches anyone.',
+              lesson: 'Medication mix-ups from look-alike packaging or names are a well-documented, leading cause of preventable harm in understaffed or rushed care settings -- the fix is trained double-checking of labels, not caution alone.',
+              apply: function () {},
+              note: 'A medication mix-up was caught before it reached anyone. No loss.'
+            };
+          }
+          return {
+            text: 'Two look-alike medications get swapped during a rushed handout, with no one clinically trained free to double-check the labels first.',
+            lesson: 'Medication mix-ups from look-alike packaging or names are a well-documented, leading cause of preventable harm in understaffed or rushed care settings -- the fix is trained double-checking of labels, not caution alone.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'A medication mix-up went uncaught. Health -1.'
+          };
+        }
+      }
+    ];
+
+    var HOTEL_CHALLENGES = [
+      {
+        id: 'hotel_river_run_thins', title: 'The River Run Thins Out',
+        trigger: function (t) { return t.stores.indexOf('ht_dock') !== -1; },
+        branch: function (t) {
+          if (clusterMaintained(t, 'hotel')) {
+            return {
+              text: 'A run of poor weather thins out the river catch for a few days. Because the fishing operation through the Loading Dock has actually been kept up continuously, the team already has technique and timing that a one-off catch never would.',
+              lesson: 'A renewable resource like river fishing has natural seasonal and weather swings -- an ongoing operation builds the technique and local knowledge to weather a thin stretch; a single catch has neither.',
+              apply: function () { t.bonus.food += 1; },
+              note: 'A thin stretch of river fishing was weathered by an ongoing operation. Food +1 (lasting).'
+            };
+          }
+          return {
+            text: 'A run of poor weather thins out the river catch for a few days. The fishing was only ever done once, so there is no built-up technique to fall back on and nothing comes in.',
+            lesson: 'A renewable resource like river fishing has natural seasonal and weather swings -- an ongoing operation builds the technique and local knowledge to weather a thin stretch; a single catch has neither.',
+            apply: function () { t.locClusterFailed = true; t.health = Math.max(0, t.health - 1); },
+            note: 'A thin stretch of river fishing produced nothing. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'hotel_banquet_kitchen_dry', title: 'The Banquet Kitchen Runs Dry',
+        trigger: function (t) { return dependencyFailing(t, 'ht_kitchen'); },
+        branch: function (t) {
+          var chefHelped = !!(t.npcRelationship && t.npcRelationship['the Chef'] > 0);
+          if (chefHelped) {
+            return {
+              text: 'The Banquet Kitchen runs short of its own water for food prep. The Chef, already trusted from an earlier stretch of the pantry, reworks the prep to use less water per portion without losing the meal.',
+              lesson: 'Food preparation at any real scale depends on a water source of its own, not just what a kitchen happens to carry -- a cook who already knows how to stretch water-heavy prep steps covers more real need than rationing water blindly after the fact.',
+              apply: function () {},
+              note: 'The Banquet Kitchen ran short of water. A prior fix from the Chef covered it. No loss.'
+            };
+          }
+          return {
+            text: 'The Banquet Kitchen runs short of its own water for food prep, and with no one who already knows how to rework it, the night’s meal comes up short.',
+            lesson: 'Food preparation at any real scale depends on a water source of its own, not just what a kitchen happens to carry -- a cook who already knows how to stretch water-heavy prep steps covers more real need than rationing water blindly after the fact.',
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            note: t.locClusterFailed ? 'The Banquet Kitchen ran dry, on top of an already-thin river run. Health -2.' : 'The Banquet Kitchen ran short of water. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'hotel_trouble_at_riverbank', title: 'Trouble at the Riverbank',
+        trigger: function (t) { return t.stores.length > 0; },
+        branch: function (t) {
+          var secured = (ownSupply(t).safety || 0) >= 2 || !!(t.crewId === 'builder' && t.npcRelationship && t.npcRelationship['the Builder'] > 0);
+          if (secured) {
+            return {
+              text: 'A stranger is spotted wandering down near the riverbank access point after dark. A barricaded, actually-controlled access point, built by someone who already knows how, turns them away before they reach anything.',
+              lesson: 'A hotel is an open-access site by design, built for guests to come and go freely -- which means its access points have to be deliberately controlled after the fact, not assumed secure the way a built-for-security site would be.',
+              apply: function () { t.points = Math.min(14, t.points + 1); },
+              note: 'A stranger at the riverbank access point was turned away. Points +1.'
+            };
+          }
+          return {
+            text: 'A stranger is spotted wandering down near the riverbank access point after dark, and with the access point never actually barricaded, they get through before anyone can stop them.',
+            lesson: 'A hotel is an open-access site by design, built for guests to come and go freely -- which means its access points have to be deliberately controlled after the fact, not assumed secure the way a built-for-security site would be.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'A stranger got through the unbarricaded riverbank access point. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'hotel_pool_turns_green', title: 'The Pool Turns Green',
+        trigger: function (t) { return t.stores.indexOf('ht_pool') !== -1; },
+        branch: function (t) {
+          var treated = !!(t.usedIdeas && t.usedIdeas.ht1) || t.stores.indexOf('ht_spa') !== -1;
+          if (treated) {
+            return {
+              text: 'The pool water turns cloudy and green without the usual chemical treatment running. Because the team already has a real way to treat standing water, not just filter it, nobody drinks from it before it is caught.',
+              lesson: 'Standing pool water without ongoing chemical treatment becomes a breeding ground for algae and bacteria within days -- a pool’s own filtration only removes particles, it does not disinfect, so untreated standing water is a real illness risk even when it looks clear.',
+              apply: function () {},
+              note: 'The pool turned green untreated, but nobody drank from it. No loss.'
+            };
+          }
+          return {
+            text: 'The pool water turns cloudy and green without the usual chemical treatment running, and with no real way on hand to treat standing water, a few people drink from it before anyone notices it has gone bad.',
+            lesson: 'Standing pool water without ongoing chemical treatment becomes a breeding ground for algae and bacteria within days -- a pool’s own filtration only removes particles, it does not disinfect, so untreated standing water is a real illness risk even when it looks clear.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'Untreated pool water made someone sick. Health -1.'
+          };
+        }
+      }
+    ];
+
+    var MILITARY_CHALLENGES = [
+      {
+        id: 'military_motor_pool_short', title: 'The Motor Pool Runs Short on Parts',
+        trigger: function (t) { return t.stores.indexOf('mb_motorpool') !== -1; },
+        branch: function (t) {
+          if (clusterMaintained(t, 'military')) {
+            return {
+              text: "The vehicle being worked next turns out to be missing the part the team needs most. Because the scavenging operation has actually been worked through the whole motor pool systematically, not just one vehicle, there is already a second vehicle with it.",
+              lesson: 'A motor pool is a renewable source of parts only as long as someone actually works through more than one vehicle -- a single vehicle stripped once runs out exactly when the next part needed happens not to be in it.',
+              apply: function () { t.bonus.power += 1; },
+              note: 'A missing part was found in a second vehicle from an ongoing scavenging operation. Power +1 (lasting).'
+            };
+          }
+          return {
+            text: "The vehicle being worked next turns out to be missing the part the team needs most. The scavenging only ever covered one vehicle, so there is nowhere else to look.",
+            lesson: 'A motor pool is a renewable source of parts only as long as someone actually works through more than one vehicle -- a single vehicle stripped once runs out exactly when the next part needed happens not to be in it.',
+            apply: function () { t.locClusterFailed = true; t.health = Math.max(0, t.health - 1); },
+            note: 'A single stripped vehicle ran out of usable parts. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'military_fuel_depot_pilfered', title: 'The Fuel Depot Is Pilfered',
+        trigger: function (t) { return dependencyFailing(t, 'mb_fuel'); },
+        branch: function (t) {
+          var soldierHelped = !!(t.npcRelationship && t.npcRelationship['the Soldier'] > 0);
+          if (soldierHelped) {
+            return {
+              text: 'Someone is caught siphoning fuel from the Fuel Depot overnight, with no Armory presence nearby to deter it. The Soldier, already trusted from an earlier drill, runs the same practiced routine and catches it before much is lost.',
+              lesson: "A fuel reserve held without a real security presence is a predictable pilferage target on any installation, military or otherwise -- a practiced, drilled routine catches an attempt in progress that an improvised response usually does not.",
+              apply: function () {},
+              note: 'Fuel pilferage at the depot was caught by a drilled routine. No loss.'
+            };
+          }
+          return {
+            text: 'Someone siphons fuel from the Fuel Depot overnight. With no Armory presence nearby and no one already drilled on catching it, a real amount goes missing before anyone notices.',
+            lesson: "A fuel reserve held without a real security presence is a predictable pilferage target on any installation, military or otherwise -- a practiced, drilled routine catches an attempt in progress that an improvised response usually does not.",
+            apply: function (t2) { t2.health = escalatedHealthLoss(t2, 1); },
+            note: t.locClusterFailed ? 'The Fuel Depot was pilfered, on top of an already-short motor pool. Health -2.' : 'The Fuel Depot was pilfered overnight. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'military_beyond_the_wire', title: 'Beyond the Wire',
+        trigger: function (t) { return t.stores.length > 0; },
+        branch: function (t) {
+          var secured = (ownSupply(t).safety || 0) >= 2 || !!(t.crewId === 'soldier' && t.npcRelationship && t.npcRelationship['the Soldier'] > 0);
+          if (secured) {
+            return {
+              text: 'Movement is spotted beyond the perimeter wire after dark. A real patrol presence, or someone already drilled on reading a perimeter breach, intercepts it before it reaches the base.',
+              lesson: 'A military installation’s perimeter is only as secure as its actively maintained patrol coverage -- the wire itself is a deterrent, not a barrier, and a breach beyond it is a patrol failure to catch, not a fence failure to prevent.',
+              apply: function () { t.points = Math.min(14, t.points + 1); },
+              note: 'A breach beyond the wire was intercepted by a real patrol. Points +1.'
+            };
+          }
+          return {
+            text: 'Movement is spotted beyond the perimeter wire after dark, and with no real patrol coverage to respond, it reaches the base before anyone can stop it.',
+            lesson: 'A military installation’s perimeter is only as secure as its actively maintained patrol coverage -- the wire itself is a deterrent, not a barrier, and a breach beyond it is a patrol failure to catch, not a fence failure to prevent.',
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'A breach beyond the wire went unintercepted. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'military_old_ordnance', title: 'Old Ordnance in Storage',
+        trigger: function (t) { return t.stores.indexOf('mb_armory') !== -1 || t.stores.indexOf('mb_bunker') !== -1; },
+        branch: function (t) {
+          var trained = t.crewId === 'officer' || t.crewId === 'soldier';
+          if (trained) {
+            return {
+              text: 'An unlabeled crate in storage turns out to hold old ordnance, not supplies. Trained hands on the team recognize it immediately and leave it exactly where it sits, untouched.',
+              lesson: "Standard safety guidance for any abandoned military site is the same everywhere: never handle, move, or attempt to disarm unidentified ordnance. Report its location and leave it alone -- the risk of an unstable old munition is not worth any supply it might contain.",
+              apply: function () {},
+              note: 'Old ordnance was recognized and left untouched. No loss.'
+            };
+          }
+          return {
+            text: 'An unlabeled crate in storage turns out to hold old ordnance, not supplies, and with no one trained to recognize it in time, it is handled before anyone realizes what it actually is.',
+            lesson: "Standard safety guidance for any abandoned military site is the same everywhere: never handle, move, or attempt to disarm unidentified ordnance. Report its location and leave it alone -- the risk of an unstable old munition is not worth any supply it might contain.",
+            apply: function () { t.health = Math.max(0, t.health - 1); },
+            note: 'Unrecognized old ordnance was mishandled. Health -1.'
+          };
+        }
+      }
+    ];
+
+    // Every location's challenge pool, School's own Stage 5 pool
+    // included unchanged -- the lookup below is the only new thing
+    // School's own behavior passes through, byte-for-byte the same
+    // gating and odds it already had.
+    var LOCATION_CHALLENGES = {
+      school: SCHOOL_CHALLENGES,
+      mall: MALL_CHALLENGES,
+      airport: AIRPORT_CHALLENGES,
+      hospital: HOSPITAL_CHALLENGES,
+      hotel: HOTEL_CHALLENGES,
+      military: MILITARY_CHALLENGES
+    };
+    // Stage C's alternate finales: the same shape as Stage 5's "Farm
+    // Held" (School kept unchanged below, referenced here rather than
+    // duplicated), one per remaining location, each tied to that
+    // location's own Stage B renewable cluster actually having been
+    // kept running, not just claimed once.
+    var FINALE_CONFIG = {
+      school: {
+        achievementId: 'farm_held', tag: 'The Farm Held',
+        maintained: farmMaintained,
+        text: 'The farmland outside the school was actively tended and harvested all the way through, not just claimed once and left. ' +
+          '{team} leaves with a renewable food source still intact -- the one part of this shelter built to outlast the eight days counted here.',
+        achievementText: 'Harvest Keeper -- completed the Boarding School with the farm cluster actively tended and held through to the end.'
+      },
+      mall: {
+        achievementId: 'grid_held', tag: 'The Grid Held',
+        maintained: function (t) { return clusterMaintained(t, 'mall'); },
+        text: "The loading-dock generator was kept fed and maintained all the way through, not started once and left to run unattended. " +
+          '{team} leaves with a working backup grid still intact.',
+        achievementText: 'Grid Keeper -- completed the Mall with the backup generator actively maintained and held through to the end.'
+      },
+      airport: {
+        achievementId: 'farm_run_held', tag: 'The Farm Run Held',
+        maintained: function (t) { return clusterMaintained(t, 'airport'); },
+        text: 'The farmland supply run past the runway was kept driven all the way through, not claimed once and left. ' +
+          '{team} leaves with a renewable food route still intact.',
+        achievementText: 'Route Keeper -- completed the Airport with the farmland supply run actively kept open through to the end.'
+      },
+      hospital: {
+        achievementId: 'lab_held', tag: 'The Lab Held',
+        maintained: function (t) { return clusterMaintained(t, 'hospital'); },
+        text: 'The compounding lab was kept supplied and running all the way through, not started on a single batch and left. ' +
+          '{team} leaves with a renewable medicine source still intact.',
+        achievementText: 'Compounding Keeper -- completed the Hospital with the compounding lab actively supplied and held through to the end.'
+      },
+      hotel: {
+        achievementId: 'dock_held', tag: 'The Dock Held',
+        maintained: function (t) { return clusterMaintained(t, 'hotel'); },
+        text: 'The river fishing operation through the Loading Dock was kept up all the way through, not a single catch and left. ' +
+          '{team} leaves with a renewable food source still intact.',
+        achievementText: 'River Keeper -- completed the Hotel with the river fishing operation actively kept running through to the end.'
+      },
+      military: {
+        achievementId: 'motor_pool_held', tag: 'The Motor Pool Held',
+        maintained: function (t) { return clusterMaintained(t, 'military'); },
+        text: 'The motor pool was worked through systematically all the way to the end, not stripped from a single vehicle and left. ' +
+          '{team} leaves with a renewable source of parts still intact.',
+        achievementText: 'Motor Pool Keeper -- completed the Military Base with the motor pool actively worked and held through to the end.'
+      }
+    };
+
     // Officer's NPC initiative (Stage A) sharpens search odds for the
     // rest of that one day only (t.npcOfficerTrapReduceDay stamped to
     // S.day on accept) -- every other team keeps the original 0.3 trap
@@ -2151,21 +2717,33 @@
         var w = rank[0];
         html = h2(tname(w) + ' Survives and Wins') +
           nt(left.length === 1 ? 'The last team standing.' : 'Survivors ranked by health' + (moral ? ', council trust,' : '') + ' useful supplies, and how well they actually survived, not just what they stockpiled.');
-        // Stage 5's alternate finale: reachable only at the School, and
-        // only for the actual winner, by having genuinely kept the farm
-        // cluster harvested and held through to the end -- not a flag
-        // set by anything else.
-        if (/school/.test(S.locId) && farmMaintained(w)) {
-          html += '<div class="mv-box good"><div class="mv-tag">The Farm Held</div><div class="mv-sm">The farmland outside the school was actively tended and harvested all the way through, not just claimed once and left. ' + tname(w) + ' leaves with a renewable food source still intact -- the one part of this shelter built to outlast the eight days counted here.</div></div>';
-          // Stage 6's one achievement, tied to this genuine
+        // Stage 5's alternate finale, generalized in Stage C to every
+        // location via FINALE_CONFIG -- School's own entry reproduces
+        // the exact same text and achievement id as before, byte for
+        // byte, so its existing behavior (and school-finale-branch.js /
+        // achievement-no-duplicate.js) is unchanged. Still reachable
+        // only for the actual winner, by having genuinely kept that
+        // location's own renewable cluster running through to the end
+        // -- not a flag set by anything else. S.locId may be a '+'-
+        // joined merged pair (begin()'s own small-game merge, the most
+        // common case: a default 2-team game always merges) -- the
+        // ORIGINAL School-only code tested this with a plain /school/
+        // regex, which still matched a merged id; checking every '+'-
+        // split part here restores that, and extends it so any
+        // included location's finale can show, not only School's.
+        S.locId.split('+').forEach(function (locPart) {
+          var fin = FINALE_CONFIG[locPart];
+          if (!fin || !fin.maintained(w)) return;
+          html += '<div class="mv-box good"><div class="mv-tag">' + fin.tag + '</div><div class="mv-sm">' + fin.text.replace('{team}', tname(w)) + '</div></div>';
+          // Stage 6's achievement pattern, tied to this genuine
           // accomplishment. awardAchievement() returns true only the
           // very first time this id is ever awarded on this device --
-          // every later qualifying game still shows the Farm Held box
+          // every later qualifying game still shows the finale box
           // above, but never this notice again.
-          if (awardAchievement('farm_held')) {
-            html += '<div class="mv-box good"><div class="mv-tag">Achievement Unlocked</div><div class="mv-sm">Harvest Keeper -- completed the Boarding School with the farm cluster actively tended and held through to the end.</div></div>';
+          if (awardAchievement(fin.achievementId)) {
+            html += '<div class="mv-box good"><div class="mv-tag">Achievement Unlocked</div><div class="mv-sm">' + fin.achievementText + '</div></div>';
           }
-        }
+        });
         rank.forEach(function (t, i) {
           html += '<div class="mv-box' + (i === 0 ? ' good' : '') + '"><div class="mv-ct">' + (i + 1) + '. ' + tname(t) + ' - score ' + score(t) + '</div><div class="mv-sm">Health ' + t.health + (moral ? ', council trust ' + t.trust : '') + ', stores ' + t.stores.length + '. Adapted and converted: ' + useful(t) + ' supply points. Actually survived: ' + t.daysCovered + ' day(s) fully covered, ' + t.raidsRepelled + ' raid(s) repelled.</div></div>';
         });
