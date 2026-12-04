@@ -39,6 +39,16 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
   challenge's eligibility check is tested for the false case (a team
   that owns nothing at all never sees one fire), not only the true
   case, matching DEF-001's own discipline.
+- `save-resume-integrity.js` — Stage 6 (Rewards and Persistence): a
+  real page reload mid-game resumes at the same day with the same
+  resources, not a restart; a corrupted or version-mismatched save
+  falls back to a new game rather than crashing; a team that already
+  claimed today never gets a second, free claim turn after a mid-day
+  resume.
+- `achievement-no-duplicate.js` — Stage 6: the "Harvest Keeper"
+  achievement notice fires on the first qualifying game and never
+  again on a repeat of the same condition, across two real qualifying
+  games played back to back in the same browser storage.
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these

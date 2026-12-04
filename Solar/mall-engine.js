@@ -350,6 +350,47 @@
     { id: 'hotel', name: 'The Hotel', desc: 'A hotel beside a river, turned shelter.', stores: STORES_HOTEL, hidden: HIDDEN_HOTEL, ideas: IDEAS_HOTEL },
     { id: 'military', name: 'The Military Base', desc: 'An abandoned military base, turned shelter.', stores: STORES_MILITARY, hidden: HIDDEN_MILITARY, ideas: IDEAS_MILITARY }
   ];
+  // Rebuilds a location (including the 4-or-fewer-teams merged pair
+  // begin() constructs, id joined with '+') from the fixed LOCATIONS
+  // list, for save/resume (Stage 6) -- a saved game stores only the
+  // location id string, not the constructed object itself.
+  function locById(id) {
+    if (id.indexOf('+') === -1) {
+      var f = null; LOCATIONS.forEach(function (l) { if (l.id === id) f = l; }); return f;
+    }
+    var parts = id.split('+'), a = null, b = null;
+    LOCATIONS.forEach(function (l) { if (l.id === parts[0]) a = l; if (l.id === parts[1]) b = l; });
+    if (!a || !b) return null;
+    return { id: id, name: a.name + ' and ' + b.name, desc: 'A small group, so this shelter spans two places: ' + a.desc + ' ' + b.desc,
+      stores: a.stores.concat(b.stores), hidden: a.hidden.concat(b.hidden), ideas: a.ideas.concat(b.ideas) };
+  }
+
+  /* ---------- save/resume and achievements (Stage 6) ----------
+     Plain localStorage, versioned so a corrupted or stale blob falls
+     back to a fresh game rather than crashing on load (the risk the
+     plan names explicitly) -- never silently drops a save the player
+     could still read, but never trusts one that doesn't parse or
+     doesn't match the current version either. Achievements persist
+     across games in their own key, independent of the per-game save,
+     so they survive a completed or abandoned game. */
+  var SAVE_KEY = 'survival_save_v1';
+  var SAVE_VERSION = 1;
+  var ACHIEVEMENTS_KEY = 'survival_achievements_v1';
+  function loadAchievements() {
+    try { var raw = localStorage.getItem(ACHIEVEMENTS_KEY); var parsed = raw ? JSON.parse(raw) : {}; return (parsed && typeof parsed === 'object') ? parsed : {}; }
+    catch (e) { return {}; }
+  }
+  // Returns true the first time an id is awarded, false every time
+  // after -- the one-time "Achievement Unlocked" notice reads this;
+  // it never fires twice for the same id, ever, across any number of
+  // qualifying games.
+  function awardAchievement(id) {
+    var store = loadAchievements();
+    if (store[id]) return false;
+    store[id] = true;
+    try { localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(store)); } catch (e) {}
+    return true;
+  }
 
   var CRISES = [
     { name: 'Contaminated water', hint: 'dirty water in the pipes', need: { water: 4, medicine: 2 } },
@@ -561,6 +602,33 @@
     function ideaById(id) { var f = null; (loc.ideas || []).forEach(function (i) { if (i.id === id) f = i; }); return f; }
     function hiddenFor(storeId) { return (loc.hidden || []).filter(function (hh) { return hh.store === storeId; }); }
 
+    // Save/resume (Stage 6). Written on every render while a game is
+    // in progress, so it is never more than one screen stale. Granularity
+    // is the current day, not the exact in-progress screen: resuming
+    // always lands back on that day's own intro screen (renderDayScreen),
+    // never mid-click inside a team's own claim selection -- the one
+    // genuinely exploitable case (re-claiming stores for free) is
+    // guarded separately (t.claimedDay, in claimPhase). Re-offering an
+    // already-resolved same-day trade or random event on a mid-day
+    // resume is an accepted, documented minor redundancy, not a scoring
+    // exploit: neither can hand out a guaranteed, repeatable reward.
+    function saveGame() {
+      if (!S) return;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VERSION, locId: loc.id, moral: moral, S: S })); } catch (e) {}
+    }
+    function loadSavedGame() {
+      try {
+        var raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || parsed.v !== SAVE_VERSION || !parsed.S || !parsed.locId || parsed.moral !== moral) return null;
+        var resolvedLoc = locById(parsed.locId);
+        if (!resolvedLoc) return null;
+        return { S: parsed.S, loc: resolvedLoc };
+      } catch (e) { return null; }
+    }
+    function clearSavedGame() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
     if (!document.getElementById('mv-css')) {
       var st = document.createElement('style'); st.id = 'mv-css'; st.textContent = CSS; document.head.appendChild(st);
     }
@@ -570,6 +638,7 @@
       L(label);
       root.innerHTML = '<div class="mv">' + html + '</div>';
       try { root.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
+      saveGame();
     }
     function act(fn) { H.push({ f: fn, g: GEN + 1 }); return H.length - 1; }
     function btn(label, fn, cls, dis) {
@@ -588,6 +657,17 @@
       return alive().filter(function (q) { return q !== t && q.group === t.group; });
     }
     function tname(t) { return esc(t.name); }
+
+    /* ---------- entry point: resume or fresh start (Stage 6) ---------- */
+    function openOrResume() {
+      var saved = loadSavedGame();
+      if (!saved) { pickLocation(); return; }
+      var html = h2('Resume Where You Left Off') +
+        nt('A game in progress was found: ' + esc(saved.S.locName) + ', Day ' + saved.S.day + ' of ' + DAYS + '.') +
+        btn('Resume Game', function () { S = saved.S; setLoc(saved.loc); renderDayScreen(); }) +
+        btn('Start New Game', function () { clearSavedGame(); pickLocation(); }, 'alt');
+      R('Resume', html);
+    }
 
     /* ---------- location pick and rules ---------- */
     function pickLocation() {
@@ -804,9 +884,17 @@
         ? 'Radio: the last report. ' + c.name + '. Every need is in play.'
         : 'Radio: reports of ' + c.hint + '. Rumors of ' + decoy.hint + '. Only one of them is true.';
       S.cur.forecast = fc;
+      renderDayScreen();
+    }
+    // Pure render half of startDay(), re-callable any number of times
+    // without advancing the day or re-rolling the crisis -- used by
+    // startDay() itself and by a mid-day resume (Stage 6), which must
+    // land back on the current day's own intro screen, never trigger
+    // a second S.day++.
+    function renderDayScreen() {
       R('Day ' + S.day, h2('Day ' + S.day + ' of ' + DAYS + ' - ' + loc.name) + strip() +
         (S.day === 1 ? crewBoard() : '') +
-        '<div class="mv-box"><div class="mv-tag">Radio forecast</div>' + esc(fc) + '</div>' +
+        '<div class="mv-box"><div class="mv-tag">Radio forecast</div>' + esc(S.cur.forecast) + '</div>' +
         ownedBoard() +
         (moral ? '<div class="mv-box"><div class="mv-tag">Shelter strain: ' + S.strain + ' of 3</div><div class="mv-sm">If the shared stock stays too thin, strain rises. At 3 the shelter falls and every team loses.</div></div>' : '') +
         nt('Each team gets 5 new points a day (up to 14). Claim up to 3 stores a day. Needs: ' + NEEDS.map(function (n) { return NL[n]; }).join(', ') + '. Every team also gets a ration of 1 in each need.') +
@@ -866,6 +954,7 @@
         if (kind === 'store') { t.stores.push(cid); S.owner[cid] = t.id; t.pol[cid] = 'trade'; newlyOwned.push(cid); }
         else { var idea = ideaById(cid); if (idea) { t.usedIdeas[idea.id] = true; NEEDS.forEach(function (n) { t.bonus[n] += (idea.gain[n] || 0); }); } }
       }
+      t.claimedDay = S.day;
       automatedSearchPhase(t, newlyOwned, next);
     }
     // Mirrors searchPhase's own resolution math exactly (same 0.3 trap
@@ -897,6 +986,12 @@
       var order = alive().slice();
       order = S.day === 1 ? shuffle(order) : order.sort(function (a, b) { return a.health - b.health; });
       turns(order, function (t, next) {
+        // A mid-day resume (Stage 6) re-enters claimPhase from scratch
+        // for every team; a team that already finished its claim turn
+        // today before the save must never get a second, free crack at
+        // claiming -- this is the one genuinely exploitable case a
+        // mid-day resume creates.
+        if (t.claimedDay === S.day) { next(); return; }
         var sel = {};
         function ideaCost(idea) { return Math.max(1, idea.cost - (t.npcIdeaDiscount || 0)); }
         if (t.automated) { automatedClaimTurn(t, next); return; }
@@ -975,6 +1070,7 @@
                 }
               });
               t.points -= tt.c;
+              t.claimedDay = S.day;
               searchPhase(newlyOwned, next);
             }, '', tt.c > t.points || tt.n > 3);
           R(t.name + ': Claim', html);
@@ -1644,6 +1740,9 @@
     function score(t) { return t.health * 3 + (moral ? t.trust * 2 : 0) + useful(t) + survived(t); }
 
     function outcome() {
+      // The game has genuinely ended -- nothing left to resume into,
+      // so the save is cleared here rather than lingering stale.
+      clearSavedGame();
       var html, left = alive();
       if (moral && S.strain >= 3) {
         html = h2('The Shelter Falls') + nt('Too few supplies were shared. The shelter collapsed and every team lost, including the teams that hoarded and kept the most for themselves.');
@@ -1660,6 +1759,14 @@
         // set by anything else.
         if (/school/.test(S.locId) && farmMaintained(w)) {
           html += '<div class="mv-box good"><div class="mv-tag">The Farm Held</div><div class="mv-sm">The farmland outside the school was actively tended and harvested all the way through, not just claimed once and left. ' + tname(w) + ' leaves with a renewable food source still intact -- the one part of this shelter built to outlast the eight days counted here.</div></div>';
+          // Stage 6's one achievement, tied to this genuine
+          // accomplishment. awardAchievement() returns true only the
+          // very first time this id is ever awarded on this device --
+          // every later qualifying game still shows the Farm Held box
+          // above, but never this notice again.
+          if (awardAchievement('farm_held')) {
+            html += '<div class="mv-box good"><div class="mv-tag">Achievement Unlocked</div><div class="mv-sm">Harvest Keeper -- completed the Boarding School with the farm cluster actively tended and held through to the end.</div></div>';
+          }
         }
         rank.forEach(function (t, i) {
           html += '<div class="mv-box' + (i === 0 ? ' good' : '') + '"><div class="mv-ct">' + (i + 1) + '. ' + tname(t) + ' - score ' + score(t) + '</div><div class="mv-sm">Health ' + t.health + (moral ? ', council trust ' + t.trust : '') + ', stores ' + t.stores.length + '. Adapted and converted: ' + useful(t) + ' supply points. Actually survived: ' + t.daysCovered + ' day(s) fully covered, ' + t.raidsRepelled + ' raid(s) repelled.</div></div>';
@@ -1714,7 +1821,7 @@
       R('Record', html);
     }
 
-    return { open: pickLocation };
+    return { open: openOrResume };
   }
 
   global.MallEngine = {
