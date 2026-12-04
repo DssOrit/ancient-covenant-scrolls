@@ -61,7 +61,7 @@ async function playDay(page, onTeamClaimScreen) {
     body = await page.locator('.mv').innerText();
     if (/^Reckoning: Day \d+/m.test(body)) return body;
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(30); continue; }
-    if (/the Engineer|the Farmer|the Doctor|the Psychologist/.test(body) && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
+    if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       if (onTeamClaimScreen) await onTeamClaimScreen(body);
       continue;
     }
@@ -99,6 +99,7 @@ async function run() {
       let claimedDining = false;
       await playDay(page, async (body) => {
         if (/the Engineer/.test(body)) { await clickFirst(page, 'button.mv-btn', /Listen to|Not now/); return; }
+        if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); return; }
         const isEngineerTeamTurn = body.indexOf(engineerTeam + ':') === 0;
         if (isEngineerTeamTurn && !claimedDining) {
           const diningCard = page.locator('.mv-card:not(.taken)', { hasText: 'Dining Hall' }).first();
@@ -118,6 +119,7 @@ async function run() {
           resolved = true;
           return;
         }
+        if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); return; }
         await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/);
       });
       expect(sawInitiative, 'Engineer initiative appeared on day 2 for the team that claimed the Dining Hall with no power');
@@ -142,6 +144,7 @@ async function run() {
       let claimedFarm = false;
       await playDay(page, async (body) => {
         if (/the Farmer/.test(body)) { await clickFirst(page, 'button.mv-btn', /Listen to|Not now/); return; }
+        if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); return; }
         const isFarmerTeamTurn = body.indexOf(farmerTeam + ':') === 0;
         if (isFarmerTeamTurn && !claimedFarm) {
           for (const name of ['Farm Stand', 'Grain Silo']) {
@@ -164,6 +167,7 @@ async function run() {
           resolved = true;
           return;
         }
+        if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); return; }
         await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/);
       });
       expect(sawInitiative, 'Farmer initiative appeared on day 2 for the team that claimed a farm-cluster store');

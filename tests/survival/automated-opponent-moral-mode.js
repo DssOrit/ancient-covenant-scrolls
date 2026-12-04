@@ -15,7 +15,7 @@ async function playUntil(page, isDone) {
     if (isDone(body)) return { body: body, stalled: false, unrecognized: false };
     if (await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()) { await clickFirst(page, 'button.mv-btn', 'Open the Claim Round'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
-    if (/the Engineer|the Farmer|the Doctor|the Psychologist/.test(body) && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
+    if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }

@@ -23,6 +23,13 @@ async function run() {
   await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
   await page.waitForSelector('text=Pass the iPad to', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'We are');
+  // Team 1's own specialist may have an unprompted NPC initiative
+  // eligible before Claim Stores even renders -- decline it generically,
+  // since this smoke test is unrelated to NPC behavior and must not
+  // depend on which of the 13 specialists random crew assignment dealt.
+  for (let g = 0; g < 10 && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count(); g++) {
+    await clickFirst(page, 'button.mv-btn', 'Not now');
+  }
   expect(await page.locator('text=Claim Stores').count() > 0, 'team 1 claim screen reached');
 
   const storeCard = page.locator('.mv-card:not(.taken)').filter({ hasNotText: 'Costs' }).first();
@@ -34,6 +41,7 @@ async function run() {
   let guard = 0, sawReckoning = false;
   while (guard++ < 150) {
     if (await page.locator('h2', { hasText: /^Reckoning: Day/ }).count()) { sawReckoning = true; break; }
+    if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) { await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); continue; }
