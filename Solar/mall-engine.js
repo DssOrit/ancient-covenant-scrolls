@@ -170,8 +170,8 @@
       lesson: 'Maintenance and utility rooms are usually the richest, most overlooked source of power and tools in any large building.' }
   ];
   var IDEAS_AIRPORT = [
-    { id: 'a1', name: 'Siphon jet fuel from a parked plane', text: 'Draw fuel from the tank to run a generator.', cost: 2, gain: { power: 3 },
-      lesson: "Fuel can be redirected between systems it wasn't designed for, but doing so safely takes real caution around fumes and sparks." },
+    { id: 'a1', name: 'Siphon fuel from a ground service truck', text: 'Airport ground vehicles run on ordinary gasoline or diesel, not the jet fuel in the planes themselves.', cost: 2, gain: { power: 3 },
+      lesson: "Jet fuel will not run an ordinary generator. A generator needs the gasoline or diesel a ground vehicle carries, not what's in an aircraft's own tanks -- fuel has to match the engine, not just be flammable." },
     { id: 'a2', name: 'Raid the de-icing truck', text: "Rig the truck's heating system for warmth.", cost: 1, gain: { warmth: 2 },
       lesson: 'De-icing trucks run on industrial fluids and wiring built for trained ground crews, not a quick warmth hack. Treat specialized vehicles and industrial equipment as a job for someone who actually knows them.' },
     { id: 'a3', name: 'Drive out to the farmland past the runway', text: 'The fields just beyond the airport fence still have crops nobody has gathered.', cost: 1, gain: { food: 2 },
@@ -1008,10 +1008,40 @@
     /* ---------- supply math ---------- */
     function polFactor(pol) { return !moral ? 1 : (pol === 'open' ? 0.5 : (pol === 'hoard' ? 1 : 0.75)); }
     function poolFactor(pol) { return !moral ? 0 : (pol === 'open' ? 0.5 : (pol === 'trade' ? 0.25 : 0)); }
+    /* Boarding School resource/world-state engine (Stage 1). Scoped to
+       specific store ids only -- every other location's stores take the
+       same path they always have. */
+    var FARM_CLUSTER_IDS = ['sc_farmstand', 'sc_silo'];
+    var FARM_DAILY_CAP = 3;
+    function farmClusterFood(t) {
+      // Real prerequisite: the farm cluster produces nothing until the
+      // team has actually harvested the farmland (idea s5) -- claiming
+      // the stores alone is no longer enough. Capped so owning both
+      // stores isn't simply their flat totals added together: this is a
+      // genuine renewable-production limit, not a recolored consumable
+      // (see Section 17/19 of the design doc for why this wasn't true
+      // before this stage).
+      if (!t.usedIdeas || !t.usedIdeas.s5) return 0;
+      var raw = 0;
+      FARM_CLUSTER_IDS.forEach(function (id) { if (t.stores.indexOf(id) !== -1) raw += (STORE[id].sup.food || 0); });
+      return Math.min(raw, FARM_DAILY_CAP);
+    }
     function ownSupply(t) {
       var o = zero();
-      t.stores.forEach(function (id) { var f = polFactor(t.pol[id] || 'trade'); NEEDS.forEach(function (n) { o[n] += (STORE[id].sup[n] || 0) * f; }); });
+      t.stores.forEach(function (id) {
+        if (FARM_CLUSTER_IDS.indexOf(id) !== -1) return; // handled below: gated and capped
+        var f = polFactor(t.pol[id] || 'trade');
+        NEEDS.forEach(function (n) { o[n] += (STORE[id].sup[n] || 0) * f; });
+      });
+      o.food += farmClusterFood(t);
       NEEDS.forEach(function (n) { o[n] += t.bonus[n] || 0; });
+      // Resource interdependency, scoped to this one store: without any
+      // power, the Dining Hall's food is at real spoilage risk (no
+      // refrigeration). Not an engine-wide rule -- every other location's
+      // food is unaffected by power.
+      if (t.stores.indexOf('sc_dining') !== -1 && o.power <= 0) {
+        o.food -= (STORE.sc_dining.sup.food || 0) * 0.5;
+      }
       return o;
     }
     function pactSupply(t) {
