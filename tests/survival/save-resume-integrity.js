@@ -10,7 +10,7 @@
 //
 // Also covers the plan's own named safeguard: a corrupted or stale
 // save must fall back to a new game, never crash.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 async function reopenEngine(page, opts) {
   await page.evaluate((o) => {
@@ -39,6 +39,7 @@ async function playIntoDay2(page) {
     }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }
@@ -143,6 +144,13 @@ async function run() {
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+    // Independent Team Location Selection: resolve Team 2's own pick
+    // before the claim round can open.
+    for (let g = 0; g < 5 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
+      if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+      if (await handleLocationSelect(page)) continue;
+      break;
+    }
     await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
     await clickFirst(page, 'button.mv-btn', 'We are');
     // The acting team's own specialist may have an unprompted NPC
@@ -195,6 +203,7 @@ async function run() {
       const m = body.match(/^([^\n]+?): Claim Stores/m);
       if (m && m[1] === firstTeamName) sawFirstTeamClaimScreenAgain = true;
       if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+      if (await handleLocationSelect(page)) continue;
       if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
       if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) { await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/); continue; }
       if (await page.locator('button.mv-btn', { hasText: 'Done Searching' }).count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }

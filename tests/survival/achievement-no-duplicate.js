@@ -5,7 +5,7 @@
 // "Play Again" flow, exactly as a real player would hit it) and reads
 // the actual outcome screen each time -- not a reimplementation of the
 // award logic, the real engine's own screens.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 async function clickCardContaining(page, text) {
   const card = page.locator('.mv-card:not(.taken)', { hasText: text }).first();
@@ -84,6 +84,7 @@ async function playQualifyingGameFromPickLocation(page) {
     if (await page.locator('button.mv-btn', { hasText: 'See the Outcome' }).count()) { await clickFirst(page, 'button.mv-btn', 'See the Outcome'); continue; }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }

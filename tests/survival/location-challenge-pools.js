@@ -19,17 +19,23 @@
 // challenge's specific branch on a specific day.
 //
 // Deliberately scoped to exactly 2 named stores per location (the
-// cluster store and the dependency store), not more: a 4-team game's
-// day-1 pool only samples 9 non-trap stores (M - traps = 12 - 3, see
-// begin()) out of as many as ~37 once this location's own ~20 are
-// merged with a random second location's (every 2-4 team game merges
-// a second location -- see school-finale-branch.js's own fix for the
-// same fact). Two specific stores landing in the same 9-slot sample is
-// already a real test of patience (roughly 1 in 20 by this script's
-// own retry log); a third or fourth specific store compounds that
-// sharply, which is why the safety and hazard challenges (whose
-// triggers need no particular store, only stores.length > 0 or search
-// history) are covered by eligibility-only, in
+// cluster store and the dependency store), not more, and deliberately
+// kept at 2 teams (not more) for the same reason: since Independent
+// Team Location Selection (2026-12-05), every team independently picks
+// its own distinct location rather than the engine always merging in
+// exactly one extra -- a 4-team game would split the day-1 pool's 9
+// non-trap slots (M - traps = 12 - 3, see begin()) across 4 distinct
+// locations instead of 2, shrinking this location's own fair share
+// from roughly half to roughly a quarter and making the forced-store
+// retry below need far more attempts for no benefit to what this test
+// actually checks. Two teams keeps exactly the dynamic this test's own
+// retry budget was tuned against: this location plus one other,
+// splitting those 9 slots roughly evenly. Two specific stores landing
+// in that same sample is already a real test of patience (roughly 1 in
+// 20 by this script's own retry log); a third or fourth specific store
+// compounds that sharply, which is why the safety and hazard challenges
+// (whose triggers need no particular store, only stores.length > 0 or
+// search history) are covered by eligibility-only, in
 // location-challenge-eligibility.js, rather than forced here.
 //
 // Each location's run also demonstrates the escalation/delayed-
@@ -49,7 +55,7 @@
 // Hotel's dependency check here asserts its baseline (-1) note
 // instead, and the escalation path is still proven by the other four
 // locations.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 const DAYS = 8;
 function forcedCrisisZero() {
@@ -75,7 +81,14 @@ async function playToReckoning(page, claim) {
   while (guard++ < 200) {
     body = await page.locator('.mv').innerText();
     if (/^Reckoning: Day \d+/m.test(body)) return { body, poolMiss: false };
+    // Independent Team Location Selection: the very first call can land
+    // on Team 2's own location pick before "Open the Claim Round" even
+    // exists -- the check above this loop only catches the button when
+    // it's already there, so it must be checked again inside the loop
+    // once the pick finishes and the Day 1 screen actually renders.
+    if (await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()) { await clickFirst(page, 'button.mv-btn', 'Open the Claim Round'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(10); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {
@@ -199,7 +212,7 @@ async function run() {
       const forcedChallengeSequence = steps.map((s) => s.forceId);
       const opts = {
         mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisZero(),
-        forcedDepPicks: ['none', 'none', 'none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer', 'lawyer', 'lawyer'],
+        forcedDepPicks: ['none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer'],
         suppressRandomEvents: true, forcedChallengeSequence: forcedChallengeSequence
       };
       const { page, errors } = await newEnginePage(browser, opts);
@@ -207,8 +220,6 @@ async function run() {
         await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
         await clickFirst(page, '.mv-card', loc.card);
         await page.waitForSelector('text=Add Team', { timeout: 8000 });
-        await clickFirst(page, 'button.mv-btn', 'Add Team').catch(() => {});
-        await clickFirst(page, 'button.mv-btn', 'Add Team').catch(() => {});
         await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
         await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');

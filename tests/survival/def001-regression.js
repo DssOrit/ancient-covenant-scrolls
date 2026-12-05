@@ -4,7 +4,7 @@
 // Fixed by tagging every act()-registered handler with the render
 // generation it was built for, and rejecting a dispatch whose generation
 // no longer matches the live screen (see mall-engine.js, R()/act()/h()).
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 async function run() {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', headless: true });
@@ -18,6 +18,12 @@ async function run() {
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
   await page.waitForSelector('text=Your Crew', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  // Independent Team Location Selection: resolve Team 2's own pick
+  // before the claim round can open.
+  for (let g = 0; g < 5 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
+    if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+    if (await handleLocationSelect(page)) continue;
+  }
   await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
   await page.waitForSelector('text=Pass the iPad to', { timeout: 8000 });
   // Day-1 turn order is shuffled, so the team acting first is not
@@ -64,6 +70,7 @@ async function run() {
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {
       await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/); continue;
     }

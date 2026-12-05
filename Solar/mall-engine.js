@@ -430,11 +430,21 @@
     if (id.indexOf('+') === -1) {
       var f = null; LOCATIONS.forEach(function (l) { if (l.id === id) f = l; }); return f;
     }
-    var parts = id.split('+'), a = null, b = null;
-    LOCATIONS.forEach(function (l) { if (l.id === parts[0]) a = l; if (l.id === parts[1]) b = l; });
-    if (!a || !b) return null;
-    return { id: id, name: a.name + ' and ' + b.name, desc: 'A small group, so this shelter spans two places: ' + a.desc + ' ' + b.desc,
-      stores: a.stores.concat(b.stores), hidden: a.hidden.concat(b.hidden), ideas: a.ideas.concat(b.ideas) };
+    // Independent Team Location Selection: every team that independently
+    // picked a distinct location joins this '+'-joined id, so this must
+    // handle any number of parts (previously always exactly 2, from the
+    // old single random merge-partner behavior).
+    var parts = id.split('+');
+    var found = parts.map(function (p) { var f = null; LOCATIONS.forEach(function (l) { if (l.id === p) f = l; }); return f; });
+    if (found.indexOf(null) !== -1) return null;
+    return {
+      id: id,
+      name: found.map(function (l) { return l.name; }).join(' and '),
+      desc: 'Every team picked its own location for this shelter: ' + found.map(function (l) { return l.desc; }).join(' '),
+      stores: found.reduce(function (a, l) { return a.concat(l.stores); }, []),
+      hidden: found.reduce(function (a, l) { return a.concat(l.hidden); }, []),
+      ideas: found.reduce(function (a, l) { return a.concat(l.ideas); }, [])
+    };
   }
 
   /* ---------- save/resume and achievements (Stage 6) ----------
@@ -830,7 +840,7 @@
     function rules(back) {
       var html = h2('How to Play') +
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
-        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 4 human teams of 1 to 3 players choose a shelter location, set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. The game also folds in a second random location, since one place alone would be under-used at this size. In Single Player, one human team plays instead against 1 to 3 automated teams, run on traditional programmed logic, never an AI service -- Alliances is skipped, since an alliance with your own opponent has no meaning. The game runs for ' + DAYS + ' days.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 4 human teams of 1 to 3 players set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. After that, every team -- in a freshly randomized order -- independently picks its own location from whichever ones are still unclaimed, so no team is stuck with someone else\'s random pick. In Single Player, one human team plays instead against 1 to 3 automated teams, run on traditional programmed logic, never an AI service -- Alliances is skipped, since an alliance with your own opponent has no meaning, but the same independent location pick still applies. The game runs for ' + DAYS + ' days.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div><div class="mv-sm">A crew specialist does not play the game, but lends the team a lasting skill (a doctor adds medicine every day, an officer searches for free, a lawyer gets an extra round of counter-offers, and so on). Dependents, like a child, an elderly team member, or a pregnant team member, do not play either, but raise what the team actually needs to survive, every single day, whether or not that need is the day\'s named crisis.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores, spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Hidden Resources and Booby Traps</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend a point to search it. Most of the time a search pays off and the find lasts the rest of the game, but sometimes it is a booby trap instead, costing the team health. Either way, the result comes with a real, short lesson worth remembering.</div></div>' +
@@ -954,50 +964,118 @@
           '<div class="mv-sm" style="color:var(--tx);">' + (dep ? 'Sheltering: ' + esc(dep.name) + ' - ' + esc(dep.desc) : 'No additional dependents.') + '</div>' +
           '</div>';
       });
-      html += btn('Start the Shelter', function () { begin(names, groups, crewPicks, depPicks, automatedFlags); }) + btn('Back', backFn || alliances, 'alt');
+      html += btn('Start the Shelter', function () { locationSelectPhase(names, groups, crewPicks, depPicks, automatedFlags); }) + btn('Back', backFn || alliances, 'alt');
       R('Your Crew', html);
     }
 
-    function begin(names, groups, crewPicks, depPicks, automatedFlags) {
+    // Lightweight stand-in for cover() (Stage 4) at a point in the flow
+    // before S.teams exists -- cover() needs a real team object
+    // (t.automated, t.size, tname(t)); here we only have the plain
+    // names/automatedFlags arrays crewPhase already carries. Same visual
+    // idiom (so it reads identically to every other "Pass the iPad"
+    // screen in the game) and the same automated-skips-straight-through
+    // rule.
+    function coverPlain(name, size, automated, go, what) {
+      if (automated) { go(); return; }
+      R('Pass the iPad', '<div class="mv-ctr" style="padding:30px 6px;"><div class="mv-sm">Pass the iPad to</div><div class="mv-big" style="margin:6px 0 4px;">' + esc(name) + '</div>' +
+        '<div class="mv-sm" style="margin-bottom:6px;">' + size + (size === 1 ? ' player' : ' players') + '</div>' +
+        '<div class="mv-n">' + (what || 'Huddle together. Only this team should be looking.') + '</div>' + btn('We are ' + esc(name), go) + '</div>');
+    }
+
+    // Independent Team Location Selection (bug correction + requested
+    // enhancement): replaces the old behavior where only the first
+    // team/player who reached pickLocation() made a real choice, and
+    // every other team's location was a silent random assignment deep
+    // inside begin(). Team 0 already chose via pickLocation() (that
+    // screen is unchanged); every other team -- human or automated, in a
+    // freshly randomized order -- now gets its own real, visible pick
+    // among the locations no one has claimed yet. Automated teams pick
+    // instantly (same "no one to pass the iPad to" rule cover() already
+    // uses), so a Single Player game against automated opponents only
+    // shows this to the one human team, exactly as before.
+    function locationSelectPhase(names, groups, crewPicks, depPicks, automatedFlags) {
+      var pickedByIdx = {}; pickedByIdx[0] = loc.id;
+      var claimed = {}; claimed[loc.id] = true;
+      var order = [];
+      for (var oi = 1; oi < names.length; oi++) order.push(oi);
+      order = shuffle(order);
+      function next() {
+        if (!order.length) { finish(); return; }
+        var i = order.shift();
+        var isAuto = !!(automatedFlags && automatedFlags[i]);
+        var size = isAuto ? 1 : ((TEAMS[i] && TEAMS[i].size) || 1);
+        coverPlain(names[i], size, isAuto, function () {
+          var available = LOCATIONS.filter(function (l) { return !claimed[l.id]; });
+          if (!available.length) { pickedByIdx[i] = loc.id; next(); return; } // safety only: team count never exceeds the 6 locations
+          if (isAuto) {
+            var pick = shuffle(available)[0];
+            pickedByIdx[i] = pick.id; claimed[pick.id] = true;
+            next();
+            return;
+          }
+          var html = h2(esc(names[i]) + ': Choose Your Location') +
+            nt('Pick the location your team will call home for this shelter. Every team gets its own independent pick -- already-claimed locations are shown but cannot be picked again.');
+          LOCATIONS.forEach(function (l) {
+            if (claimed[l.id]) {
+              var ownerIdx = null;
+              Object.keys(pickedByIdx).forEach(function (k) { if (pickedByIdx[k] === l.id) ownerIdx = k; });
+              html += '<div class="mv-card taken"><div class="mv-ct">' + esc(l.name) + '</div><div class="mv-cs">Claimed by ' + esc(names[ownerIdx]) + '</div></div>';
+            } else {
+              html += card(esc(l.name), esc(l.desc), function () {
+                pickedByIdx[i] = l.id; claimed[l.id] = true;
+                next();
+              });
+            }
+          });
+          R(names[i] + ': Location', html);
+        }, 'Choose which location your team will start in.');
+      }
+      function finish() {
+        var pickedIds = [];
+        names.forEach(function (nm, i) { if (pickedIds.indexOf(pickedByIdx[i]) === -1) pickedIds.push(pickedByIdx[i]); });
+        begin(names, groups, crewPicks, depPicks, automatedFlags, pickedIds, pickedByIdx);
+      }
+      next();
+    }
+
+    function begin(names, groups, crewPicks, depPicks, automatedFlags, pickedIds, pickedByIdx) {
       crewPicks = crewPicks || names.map(function () { return null; });
       depPicks = depPicks || names.map(function () { return 'none'; });
       var n = names.length;
-      var primaryIds = null;
-      if (n <= 4) {
-        var extra = shuffle(LOCATIONS.filter(function (l) { return l.id !== loc.id; }))[0];
-        if (extra) {
-          // Bug correction (human playtesting, 2026-12-05): players picking
-          // a location kept feeling like they were "playing in the Mall"
-          // regardless of their choice. Root cause, confirmed by counting
-          // the real catalogs: the Mall has 27 real stores against 20-24
-          // for every other location, so a plain uniform draw from the
-          // combined pool below let the Mall (or any larger catalog)
-          // structurally dominate what a small table actually saw. Fixed
-          // by remembering which store ids belong to the team's own
-          // chosen (primary) location, so the draw below can guarantee it
-          // a fair share instead of leaving it to raw catalog size.
-          primaryIds = {}; loc.stores.forEach(function (s) { primaryIds[s.id] = true; });
-          setLoc({
-            id: loc.id + '+' + extra.id,
-            name: loc.name + ' and ' + extra.name,
-            desc: 'A small group, so this shelter spans two places: ' + loc.desc + ' ' + extra.desc,
-            stores: loc.stores.concat(extra.stores),
-            hidden: loc.hidden.concat(extra.hidden),
-            ideas: loc.ideas.concat(extra.ideas)
+      var pickGroups = null; // one store-id set per distinct picked location, for the fair N-way draw below
+      if (pickedIds && pickedIds.length > 1) {
+        var merged = locById(pickedIds.join('+'));
+        if (merged) {
+          pickGroups = pickedIds.map(function (id) {
+            var l = null; LOCATIONS.forEach(function (x) { if (x.id === id) l = x; });
+            var set = {}; (l ? l.stores : []).forEach(function (s) { set[s.id] = true; });
+            return set;
           });
+          setLoc(merged);
         }
       }
       var M = Math.max(12, n * 2 + 2);
       var traps = M >= 16 ? 4 : 3;
       var goodSlots = Math.max(0, M - traps);
       var good;
-      if (primaryIds) {
-        var primaryGood = shuffle(STORES.filter(function (s) { return !s.trap && primaryIds[s.id]; }));
-        var extraGood = shuffle(STORES.filter(function (s) { return !s.trap && !primaryIds[s.id]; }));
-        var primarySlots = Math.min(primaryGood.length, Math.ceil(goodSlots / 2));
-        good = primaryGood.slice(0, primarySlots).concat(extraGood.slice(0, goodSlots - primarySlots));
+      if (pickGroups) {
+        // Fair N-way split (generalizes the earlier 2-way balance fix):
+        // every independently-picked location gets a roughly equal floor
+        // share of the offered real stores, remainder round-robined, so
+        // no single location -- regardless of catalog size or how many
+        // teams there are -- can dominate what the table actually sees.
+        var perGroup = Math.floor(goodSlots / pickGroups.length);
+        var remainder = goodSlots - perGroup * pickGroups.length;
+        var shuffledGroups = pickGroups.map(function (set) {
+          return shuffle(STORES.filter(function (s) { return !s.trap && set[s.id]; }));
+        });
+        var takeCounts = shuffledGroups.map(function (arr, gi) { return perGroup + (gi < remainder ? 1 : 0); });
+        good = [];
+        shuffledGroups.forEach(function (arr, gi) { good = good.concat(arr.slice(0, takeCounts[gi])); });
         if (good.length < goodSlots) {
-          good = good.concat(primaryGood.slice(primarySlots)).concat(extraGood.slice(goodSlots - primarySlots)).slice(0, goodSlots);
+          var leftovers = [];
+          shuffledGroups.forEach(function (arr, gi) { leftovers = leftovers.concat(arr.slice(takeCounts[gi])); });
+          good = good.concat(shuffle(leftovers)).slice(0, goodSlots);
         }
       } else {
         good = shuffle(STORES.filter(function (s) { return !s.trap; })).slice(0, goodSlots);
@@ -1017,7 +1095,8 @@
             extraNeed: zero(), npcDmgReduce: 0, npcIdeaDiscount: 0, npcFreeSearch: false, npcExtraCounter: false, npcTrustBoost: false,
             consecutiveDamageDays: 0, npcPsychBoost: 0,
             npcCrisisBoost: 0, npcCrisisBoostNeed: null, npcBuilderBoost: 0, npcVetBoost: 0, npcNurseDepRelief: false,
-            crewId: crewPicks[i], depId: depPicks[i], automated: !!(automatedFlags && automatedFlags[i]) };
+            crewId: crewPicks[i], depId: depPicks[i], automated: !!(automatedFlags && automatedFlags[i]),
+            homeLocId: (pickedByIdx && pickedByIdx[i]) || loc.id };
           applyRole(t, roleById(crewPicks[i]));
           applyDependent(t, depById(depPicks[i]));
           return t;
@@ -1040,7 +1119,8 @@
       var h = '<div class="mv-chips">';
       S.teams.forEach(function (t) {
         var role = roleById(t.crewId);
-        h += '<div class="mv-chip' + (t.alive ? '' : ' out') + '">' + tname(t) + (t.alive ? ' - health ' + t.health + ', ' + t.points + ' pts' + (t.group ? ', A' + t.group : '') + (role ? ', ' + esc(role.name) : '') : ' - out') + '</div>';
+        var home = t.homeLocId ? locById(t.homeLocId) : null;
+        h += '<div class="mv-chip' + (t.alive ? '' : ' out') + '">' + tname(t) + (t.alive ? ' - ' + (home ? esc(home.name) + ', ' : '') + 'health ' + t.health + ', ' + t.points + ' pts' + (t.group ? ', A' + t.group : '') + (role ? ', ' + esc(role.name) : '') : ' - out') + '</div>';
       });
       return h + '</div>';
     }

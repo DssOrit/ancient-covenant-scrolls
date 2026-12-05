@@ -25,4 +25,23 @@ async function clickFirst(page, selector, text) {
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
-module.exports = { chromium, newEnginePage, clickFirst, sleep };
+// Independent Team Location Selection (2026-12-05): every test that walks
+// through "Start the Shelter" on the Crew screen can now land on a
+// "<Team>: Choose Your Location" card screen for each team after the
+// first (human teams only -- automated teams resolve silently, so a
+// Single Player game against automated opponents never shows this). The
+// "Pass the iPad to <Team>" transition in front of it already matches
+// every existing test's own generic "Pass the iPad to" + "We are"
+// handler unchanged -- only the card screen itself is new. Call this
+// inside any test's existing per-screen loop, right alongside its other
+// generic handlers, to resolve it. Returns true if it handled the
+// screen (so a caller's loop can `continue`), false otherwise.
+async function handleLocationSelect(page) {
+  if (await page.locator('text=Choose Your Location').count()) {
+    const card = page.locator('.mv-card:not(.taken)').first();
+    if (await card.count()) { await card.click(); await sleep(20); return true; }
+  }
+  return false;
+}
+
+module.exports = { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect };

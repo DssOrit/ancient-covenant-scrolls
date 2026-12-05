@@ -8,7 +8,7 @@
 // true -- if a school-challenge title ever appears anyway, that is
 // exactly the false-positive-eligibility bug this safeguard exists to
 // catch.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 const SCHOOL_CHALLENGE_TITLES = ['A Late Freeze', 'The Boiler Falters', 'A Contamination Scare', 'Beyond the Fence'];
 
@@ -45,6 +45,7 @@ async function run() {
     if (await page.locator('button.mv-btn', { hasText: 'See the Outcome' }).count()) { await clickFirst(page, 'button.mv-btn', 'See the Outcome'); continue; }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }

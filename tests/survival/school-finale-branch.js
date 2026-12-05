@@ -7,7 +7,7 @@
 // path also claiming a farm store plus the harvest idea on day 1) and
 // Team B deliberately claims nothing every day, so Team A reliably
 // ends up the winner -- then the outcome screen is read directly.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 // Returns the clicked card's own full text (so a caller can dedupe
 // against it), or null if no matching unclaimed card was present.
@@ -113,6 +113,7 @@ async function playFinaleGame(page, maintained) {
     if (await page.locator('button.mv-btn', { hasText: 'See the Outcome' }).count()) { await clickFirst(page, 'button.mv-btn', 'See the Outcome'); continue; }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }
