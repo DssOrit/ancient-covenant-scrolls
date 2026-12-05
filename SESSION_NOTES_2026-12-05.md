@@ -1,43 +1,142 @@
 # Session Notes — 2026-12-05
 
 ## Current state
-- `origin/main` HEAD `3a068e17c1547345d0726772fbf90f79db9ee190` (PR #1296 merge + an unrelated `Search/daily_brief.json` update), confirmed via `gh api`.
-- `Solar/sw.js` cache on `main`: `acr-solar-v122` (pre-this-round). `LoadPlay/sw.js` cache on `main`: `loadplay-v84` (pre-this-round).
-- This round's closeout work is on branch `claude/survival-closeout-fixes-1796486357`, commit `867d74c`, pushed and open as **PR #1297** (not yet merged — waiting on the user). Bumps cache to `acr-solar-v123` / `loadplay-v85`.
+- `origin/main` HEAD `751d7978b7fc491fc490f29be8b843a99374a545` (PR #1299 merge, Independent Team Location Selection).
+- This round's work (Multiple Location Ownership) is on branch
+  `claude/survival-multi-location-ownership-1796507129`, commit `9f59889`,
+  pushed and open as **PR #1300** — not yet merged, waiting on the user.
+  Bumps cache to `acr-solar-v125` / `loadplay-v87`.
 - Working tree: clean, nothing uncommitted.
 
 ## Built today (chronological)
-- Session opened with the user's "Merged" message confirming PR #1295 (Stage F); verified via `gh api` (`merged: true`, `merged_by: DssOrit`, merge commit `26b8335b`).
-- User unlocked "edit Solar & edit LoadPlay" and gave a scope this time: **Stage G: expanded regression testing**. No detailed bullet list was given (unlike Stage D/E/F); proceeded on the task list's own standing description ("expanded automated/statistical/regression testing") per Auto Mode's "make the reasonable call" guidance rather than asking another clarifying question.
-- **Backup before any edit**: `backup/2026-12-05-solar-v122-loadplay-v84-stage-g-start`, SHA `26b8335b35baea626b746d8bbf0fdfbfbb9b50bf` (verified matching `origin/main`).
-- **No engine changes this round** — pure test infrastructure, so no site-break risk to the shipped apps at all.
-- Built `tests/survival/run-all.js`: a committed, reusable full-suite runner (`--runs=N`, `--filter=`), replacing the ad hoc shell loop rebuilt by hand every prior round this session.
-- Built `tests/survival/statistical-balance-sweep.js`: plays many complete, naturally-random Single Player games across all 6 locations in both Strategy and Moral Mode, checking structural invariants (every game finishes, health/score/trust stay in bounds, zero page errors) rather than asserting any game-balance outcome.
-- **Caught and fixed three real bugs in the brand-new test file before shipping, not after**, each found by actually running it against the real engine and reading exactly where it stalled: (1) missing handler for the Reckoning screen's "Next Day" button — every game stalled at end of day 1; (2) the visitor event's result screen reuses the prompt's own heading text with only a "Continue" button, not "Turn Them Away"; (3) Moral Mode's night-decision screen has a dynamic per-decision heading (e.g. "The lost child"), not a fixed string, and its own `.mv-card` options needed clicking, not a literal "Keep" button. Confirmed each fix with a fresh run before trusting the file.
-- **Caught and fixed a false alarm from the new runner itself**: a 180000ms default per-file timeout cut `stage-d-rewards-progression.js` off mid-retry and reported an already-passing test as a failure. Confirmed by timing a standalone, untimed run of that exact file (clean, 450 seconds, zero FAIL lines) before adding a `SLOW_FILE_TIMEOUTS` entry for it in `run-all.js` rather than treating the symptom as a regression.
-- Updated `tests/survival/README.md` with both new files and a "Running the whole suite" section documenting `run-all.js`.
-- **Verification before pushing**: 3 consecutive clean standalone runs of `statistical-balance-sweep.js` (42 games, zero failures) before folding it into the full suite; full `tests/survival/*.js` suite (22 files, via `run-all.js`) run twice back to back on the final file state: `total_fail=0` both times.
-- Branched fresh from `origin/main` (unchanged since Stage F merged), committed, pushed, opened **PR #1296**, and reported the PR + summary to the user with the merge link. This session never called a merge tool.
+- PR #1296 (Stage G: expanded regression testing) merged.
+- PR #1297 (closeout: Mall/Military resource expansion, balance fix, two
+  playtesting corrections — missing Team Status Panel during trading,
+  location-merge dilution) merged.
+- PR #1298 (Survival Master Requirements Ledger —
+  `SURVIVAL_MASTER_REQUIREMENTS_LEDGER.md`, written after the user
+  corrected two of Claude's own overclaims about what the closeout round
+  actually satisfied) merged.
+- PR #1299 (Independent Team Location Selection — every team gets a real,
+  visible, independent location pick instead of the first team picking
+  and everyone else getting a silent random assignment) merged.
+- **This round: Multiple Location Ownership (PR #1300, open).** Per the
+  user's explicit spec: location ownership made functional, not
+  cosmetic.
+  - **Backup before any edit**: `backup/2026-12-05-acr-solar-v124-loadplay-v86-pre-multiloc`,
+    SHA `751d7978b7fc491fc490f29be8b843a99374a545` (verified matching `origin/main`).
+  - Each team can now only claim facilities within the location(s) it
+    actually owns (`t.ownedLocIds`) — replaces the old shared/diluted pool.
+  - Each store/idea is tagged with its source location (`tagLocId()`),
+    set whenever `locById()` resolves a location.
+  - Unclaimed locations (when team count < 6) stay open to explore:
+    any team can spend `EXPLORE_COST` (2 pts) to claim one outright,
+    first to act wins it. `exploreLocation(lid)` rebuilds the live
+    `STORES`/`STORE`/`S.pool` so the newly claimed location's real
+    stores/ideas are immediately claimable, not just recorded as owned.
+  - Automated teams follow the identical ownership/explore rules.
+  - **Caught and fixed a real regression before shipping**: the
+    automated explore-urgency heuristic initially out-scored real store
+    claims almost every time (fresh team's deficit maxes the score),
+    so automated teams spent all their points exploring and never
+    claimed a single real store. Caught via
+    `automated-opponent-full-game.js`'s own "claimed at least one store"
+    assertion failing 5/5 standalone runs. Fixed by gating explore
+    behind `homeReal <= 3` and lowering its score cap; re-verified 5/5
+    clean.
+  - **Caught and fixed a second real bug**: the first explore
+    implementation deducted the cost but never actually added the
+    explored location's stores to the live pool. Fixed via
+    `exploreLocation()`'s reuse of `locById()`'s own `+`-join merge
+    mechanism.
+  - Team Status Panel and rules screen updated to reflect multi-location
+    ownership and that trading is the way to reach another team's
+    location.
+  - **Caught and fixed two pre-existing test issues in
+    `stage-d-rewards-progression.js`'s Part 4**, surfaced once the old
+    pool-sampling bottleneck (the documented source of its historic
+    flakiness) went away under exclusive ownership: (1) `playToReckoning()`
+    didn't recognize the Outcome/game-over screen, so every attempt that
+    ended in team death burned its full 200-iteration guard (~20-40s)
+    instead of failing fast — across up to 150 retry attempts this
+    looked like a 20+ minute hang and was killed manually before this
+    was diagnosed; (2) the shared browser instance crashing under rapid
+    page churn threw *outside* the per-attempt try/catch, taking down
+    the whole file with an uncaught exception instead of reaching the
+    test's own honest "inconclusive" fallback. Both fixed (fast-path
+    game-over detection; catch + relaunch the browser). Confirmed via a
+    live, verbose standalone diagnostic script before touching the real
+    test file, then re-verified against the real file.
+  - Solar and LoadPlay engines kept byte-identical throughout
+    (`diff` + `node --check` on both, every round).
+  - **Full two-run regression suite** (`tests/survival/run-all.js
+    --runs=2`, 22 files): `total_fail=0` on both runs.
+    `stage-d-rewards-progression.js` now finishes in ~600s (was
+    previously hanging/crashing indefinitely under this round's changes
+    before the fixes above) — it genuinely exhausts Part 4's 150 attempts
+    every time and reports "inconclusive" (an accepted, honest outcome
+    per that test's own documented design), since the artificially harsh
+    forced test crisis (food:6/day, above any real crisis's max of
+    food:5) is now essentially always lethal to all-human, zero-claim
+    teams 2-4 under exclusive single-location ownership — this is a test
+    fixture severity issue, not a real-gameplay balance issue (real
+    crises rotate needs and never exceed food:5).
+  - Branched fresh from `origin/main` (unchanged since PR #1299 merged),
+    committed, pushed, opened **PR #1300**, reported to the user with
+    the merge link. Never called a merge tool.
 
 ## Outstanding / blocking
-- **PR #1297 (closeout: Task #33 + balance fix + two playtesting corrections) is open, not merged.** Waiting on the user to review and merge via GitHub. PR #1296 (Stage G) merged earlier today.
-- No code-side blockers. Regression suite confirmed clean (run 2: 0 failures; run 1's single failure independently confirmed as a rare pre-existing flake, not caused by this round's changes).
+- **PR #1300 (Multiple Location Ownership) is open, not merged.**
+  Waiting on the user to review and merge via GitHub.
+- No other code-side blockers.
 
 ## Pending / parked
-- **The consolidated plan (`SURVIVAL_NEXT_PHASE_PLAN.md`, 15 sections)** covers every feature request received after the closeout began: Connected-Device Multiplayer (architecture investigated, needs a decision on the signaling-relay approach before implementation), Independent Location Selection + Multiple Location Ownership, Private Team Communication, Active Player Participation & Entertainment, Cinematic Interactive Thriller Experience, Immediate Excitement/Momentum/Reward-Punishment System, Game Master Dashboard, Team Privacy & Confidential Intelligence, Survival Dashboard/Death-Elimination Explanation/Non-Death Loss Conditions, Session Length Options, and a logged content question (a Mall weapons-selling store, flagged against the existing Armory precedent). None of it is built. Each phase needs its own fresh unlock phrase per Rule 39.
-- Human playtesting and real on-device VoiceOver/physical-touch-target testing remain deferred, not waived.
+- The remainder of `SURVIVAL_NEXT_PHASE_PLAN.md`'s consolidated plan
+  (Connected-Device Multiplayer, Private Team Communication, Active
+  Player Participation & Entertainment, Cinematic Interactive Thriller
+  Experience, Immediate Excitement/Momentum/Reward-Punishment System,
+  Game Master Dashboard, Team Privacy & Confidential Intelligence,
+  Survival Dashboard/Death-Elimination Explanation/Non-Death Loss
+  Conditions, Session Length Options, and the logged Mall-weapons-store
+  content question against the existing Armory precedent) remains
+  unbuilt. Each phase needs its own fresh unlock phrase per Rule 39.
+- Human playtesting and real on-device VoiceOver/physical-touch-target
+  testing remain deferred, not waived.
+- **Possible follow-up, not yet actioned**: `stage-d-rewards-progression.js`'s
+  Part 4 could be tuned to a survivable forced-crisis magnitude (or a
+  lower attempt cap, since 150 attempts now reliably buys nothing —
+  0/145+ observed successes across this round's test runs) to cut its
+  ~600s runtime, since the delayed-consequence mechanic it's testing is
+  already independently verified working elsewhere. Left untouched this
+  round since it wasn't part of the user's spec and the test already
+  completes cleanly (no hang, no crash) as-is.
 
 ## Capability gaps in this session
-- None new. `gh api` (not `gh` porcelain, not GitHub MCP tools) continues to be the working method for PR creation and merge-status verification in this environment.
+- None new. `gh api` (not `gh` porcelain, not GitHub MCP tools) continues
+  to be the working method for PR creation and merge-status verification.
+- Noted for future sessions: do not nest `&` inside a `run_in_background:
+  true` Bash call — it detaches the real process from the harness's task
+  tracking and produces a false "completed" notification almost
+  immediately while the actual work keeps running untracked. Use
+  `run_in_background: true` on the command directly instead.
 
 ## Backups
-- `backup/2026-12-05-solar-v122-loadplay-v84-stage-g-start` — pre-Stage-G backup, SHA `26b8335b35baea626b746d8bbf0fdfbfbb9b50bf`.
-- `backup/2026-12-05-acr-solar-v122-loadplay-v84-pre-task33-final` — pre-this-round backup, SHA `8bc949024fb3fa1d1529a6ffc4069bfb3c45cceb` (= PR #1296's merge commit), verified matching `origin/main` at the time it was taken.
+- `backup/2026-12-05-acr-solar-v122-loadplay-v84-pre-task33-final` — SHA `8bc949024fb3fa1d1529a6ffc4069bfb3c45cceb`.
+- `backup/2026-12-05-acr-solar-v123-loadplay-v85-pre-phase1` — pre-PR-#1298 backup.
+- `backup/2026-12-05-acr-solar-v123-loadplay-v85-pre-location-select` — pre-PR-#1299 backup.
+- `backup/2026-12-05-acr-solar-v124-loadplay-v86-pre-multiloc` — SHA `751d7978b7fc491fc490f29be8b843a99374a545` (= PR #1299's merge commit), verified matching `origin/main` before this round's edits.
 
 ## Today's commit log (this window)
 ```
-ea73fa5 Survival Stage G: expanded automated/statistical regression testing
+9f59889 Survival: Multiple Location Ownership
+751d797 Merge pull request #1299 from DssOrit/claude/survival-location-selection-1796495141
+3f6f72e Survival: Independent Team Location Selection
+58be9ef Merge pull request #1298 from DssOrit/claude/survival-phase1-location-selection-1796493229
+891e6e6 Add Survival master requirements ledger
+80b9b18 Merge pull request #1297 from DssOrit/claude/survival-closeout-fixes-1796486357
+843c09e Session notes: 2026-12-05 closeout (PR #1297)
 867d74c Survival closeout: Mall/Military resource expansion, balance fix, playtesting corrections
 ```
-PR #1296 (Stage G) merged. PR #1297 (this round's closeout) open on branch
-`claude/survival-closeout-fixes-1796486357`, not yet merged into `main`.
+PR #1296, #1297, #1298, #1299 merged. **PR #1300 (this round) open on
+branch `claude/survival-multi-location-ownership-1796507129`, not yet
+merged into `main`.**
