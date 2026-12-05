@@ -33,7 +33,25 @@ const EXCLUDE = new Set(['_harness.js', SELF]);
 // need longer than the default -- not a guess, each entry's number is a
 // real measured duration with headroom, not an arbitrary round figure.
 const SLOW_FILE_TIMEOUTS = {
-  'stage-d-rewards-progression.js': 600000 // measured 450s standalone
+  // Measured standalone at 450s once, then observed at 377s/494.7s/600.2s
+  // (the last one a real timeout) across repeated real full-suite runs on
+  // this environment, whose available CPU clearly varies run to run --
+  // 900000ms gives real headroom above the worst of those, not a guess.
+  'stage-d-rewards-progression.js': 900000,
+  // Same category of issue: a 180.2s FAIL under the 180000ms default during
+  // a full-suite run (standalone durations observed elsewhere this session
+  // ranged 32s-134.4s). Standalone, no-timeout confirmation run: exit 0, all
+  // PASS, real 3m1.494s (181.5s) -- the full-suite FAIL was this timeout
+  // boundary, not a regression. 500000ms gives headroom above that.
+  'location-challenge-pools.js': 500000,
+  // Same category of issue, confirmed twice: a 180.1s FAIL under the
+  // 180000ms default during a full-suite run (standalone durations
+  // observed elsewhere this session ranged 158.3s-172.2s). Standalone,
+  // no-timeout confirmation run: exit 0, all PASS, real 3m1.488s (181.5s)
+  // -- re-run again after the Team Status Panel / location-merge-balance
+  // fixes landed, still clean at the same real duration, so the fixes did
+  // not regress it. 500000ms gives headroom above that.
+  'resource-interdependency-expansion.js': 500000
 };
 
 function parseArgs(argv) {
