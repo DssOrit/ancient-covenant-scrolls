@@ -4,7 +4,7 @@
 // teams (was fixed at exactly 1). Verifies the actual UI bounds and
 // that every supported team count reaches its day-1 reckoning without
 // stalling, for both play options and both modes.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 async function playDay1(page) {
   let guard = 0;
@@ -13,6 +13,7 @@ async function playDay1(page) {
     if (/^Reckoning: Day 1/m.test(body)) return { body: body, stalled: false };
     if (await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()) { await clickFirst(page, 'button.mv-btn', 'Open the Claim Round'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(10); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) { await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/); continue; }
@@ -75,6 +76,13 @@ async function run() {
       await page.waitForSelector('text=Your Crew', { timeout: 8000 });
       await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
       await page.waitForSelector('button.mv-btn', { timeout: 8000 });
+      // Independent Team Location Selection: every team past the first
+      // now gets its own real pick before "Open the Claim Round" exists.
+      for (let g = 0; g < 6 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
+        if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+        if (await handleLocationSelect(page)) continue;
+        break;
+      }
       await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
       // The 1-player team's own "Pass the iPad" screen (whichever team
       // the day-1 shuffle puts first) should read "1 player", not "1

@@ -8,7 +8,7 @@
 // to be one of that day's needed resources (or the team has a
 // food-raising dependent), so this walks forward across several days
 // rather than assuming any single day will show it.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 function foodFor(body, teamName) {
   const safe = teamName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -28,6 +28,15 @@ async function advanceOneDay(page) {
 // Plays from wherever the day currently stands (Day screen or already at
 // the claim-round cover screen) through to that day's reckoning.
 async function playClaimPhaseToReckoning(page, onClaimScreen, onCoverScreen) {
+  // Independent Team Location Selection: on the very first call (right
+  // after Crew's "Start the Shelter"), Team 2 may still need to pick its
+  // own location before "Open the Claim Round" even exists -- resolve
+  // any of those screens first.
+  for (let g = 0; g < 5 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
+    if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+    if (await handleLocationSelect(page)) continue;
+    break;
+  }
   if (await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()) {
     await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
   }
@@ -53,6 +62,7 @@ async function playClaimPhaseToReckoning(page, onClaimScreen, onCoverScreen) {
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) { await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/); continue; }
     if (await page.locator('text=Propose a Trade').count()) { await clickFirst(page, 'button.mv-btn', 'Skip Trading'); continue; }
     await sleep(20);

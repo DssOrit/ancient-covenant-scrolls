@@ -12,7 +12,7 @@
 // script and always passes with nothing selected, so there is no
 // automated-opponent randomness or store contention in the way --
 // the same determinism approach npc-specialist-behavior.js uses.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 const DAYS = 8;
 function forcedCrisisForNeed(needKey, amount) {
@@ -51,7 +51,14 @@ async function playToReckoning(page, onClaimScreen) {
   while (guard++ < 200) {
     body = await page.locator('.mv').innerText();
     if (/^Reckoning: Day \d+/m.test(body)) return { body, poolMiss: false };
+    // Independent Team Location Selection: the very first call can land
+    // on Team 2's own location pick before "Open the Claim Round" even
+    // exists -- the check above this loop only catches the button when
+    // it's already there, so it must be checked again inside the loop
+    // once the pick finishes and the Day 1 screen actually renders.
+    if (await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()) { await clickFirst(page, 'button.mv-btn', 'Open the Claim Round'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(10); continue; }
+    if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {
@@ -131,24 +138,22 @@ async function run() {
     // once it is. ---
     let clusterResult = null;
     for (let attempt = 0; attempt < 50 && !clusterResult; attempt++) {
-      const opts = { mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisForNeed(loc.needKey, 6), forcedDepPicks: ['none', 'none', 'none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer', 'lawyer', 'lawyer'], suppressRandomEvents: true };  // neutral crew + no random raid/visitor stealing a store mid-check
+      const opts = { mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisForNeed(loc.needKey, 6), forcedDepPicks: ['none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer'], suppressRandomEvents: true };  // neutral crew + no random raid/visitor stealing a store mid-check
       const { page, errors } = await newEnginePage(browser, opts);
       try {
         await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
         await clickFirst(page, '.mv-card', loc.card);
         await page.waitForSelector('text=Add Team', { timeout: 8000 });
-        // Maximize the day-1 store pool size (M = max(12, players*2+2))
-        // so two specific named stores are far more likely to both be
-        // sampled into it -- 4 teams at the default 2 players each (8
-        // players, an 18-store pool) rather than the default 2-team,
-        // 4-player, 12-store floor. Team 1 stays the one this script
-        // actually drives; deliberately NOT touching any per-team
-        // player-count select here -- each one's onchange triggers a
-        // full page re-render, and looping selectOption calls across
-        // several of those re-renders in a row is exactly the kind of
-        // race this suite avoids everywhere else.
-        await clickFirst(page, 'button.mv-btn', 'Add Team').catch(() => {});
-        await clickFirst(page, 'button.mv-btn', 'Add Team').catch(() => {});
+        // Kept at the default 2 teams, not more: since Independent Team
+        // Location Selection (2026-12-05), every team independently picks
+        // its own distinct location, so a 4-team game would split the
+        // day-1 pool across 4 locations instead of 2, shrinking this
+        // location's own fair share and making the specific-store retry
+        // below need far more attempts for no benefit -- this used to
+        // add more teams specifically to grow the sampled pool, which the
+        // per-location fair-share draw now works against rather than
+        // with. Two teams keeps exactly this location plus one other,
+        // the dynamic this test's own retry budget was tuned against.
         await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
         await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
@@ -211,24 +216,22 @@ async function run() {
     // team also holds that other source. ---
     let depResult = null;
     for (let attempt = 0; attempt < 50 && !depResult; attempt++) {
-      const opts = { mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisForNeed(loc.depNeedKey, 6), forcedDepPicks: ['none', 'none', 'none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer', 'lawyer', 'lawyer'], suppressRandomEvents: true };  // neutral crew + no random raid/visitor stealing a store mid-check
+      const opts = { mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisForNeed(loc.depNeedKey, 6), forcedDepPicks: ['none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer'], suppressRandomEvents: true };  // neutral crew + no random raid/visitor stealing a store mid-check
       const { page, errors } = await newEnginePage(browser, opts);
       try {
         await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
         await clickFirst(page, '.mv-card', loc.card);
         await page.waitForSelector('text=Add Team', { timeout: 8000 });
-        // Maximize the day-1 store pool size (M = max(12, players*2+2))
-        // so two specific named stores are far more likely to both be
-        // sampled into it -- 4 teams at the default 2 players each (8
-        // players, an 18-store pool) rather than the default 2-team,
-        // 4-player, 12-store floor. Team 1 stays the one this script
-        // actually drives; deliberately NOT touching any per-team
-        // player-count select here -- each one's onchange triggers a
-        // full page re-render, and looping selectOption calls across
-        // several of those re-renders in a row is exactly the kind of
-        // race this suite avoids everywhere else.
-        await clickFirst(page, 'button.mv-btn', 'Add Team').catch(() => {});
-        await clickFirst(page, 'button.mv-btn', 'Add Team').catch(() => {});
+        // Kept at the default 2 teams, not more: since Independent Team
+        // Location Selection (2026-12-05), every team independently picks
+        // its own distinct location, so a 4-team game would split the
+        // day-1 pool across 4 locations instead of 2, shrinking this
+        // location's own fair share and making the specific-store retry
+        // below need far more attempts for no benefit -- this used to
+        // add more teams specifically to grow the sampled pool, which the
+        // per-location fair-share draw now works against rather than
+        // with. Two teams keeps exactly this location plus one other,
+        // the dynamic this test's own retry budget was tuned against.
         await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
         await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');

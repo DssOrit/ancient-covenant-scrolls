@@ -29,7 +29,7 @@
 // same evidentiary bar every other specialist gets here; it does not
 // additionally prove the Moral-Mode trust path or a specific raid
 // outcome. Recorded as a standing NPC-development gap in the report.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
 const DAYS = 8;
 const FILLER_NEED = { water: 1 };
@@ -144,6 +144,7 @@ async function playScenario(page, specId, cfg) {
     if (await page.locator('button.mv-btn', { hasText: 'See the Outcome' }).count()) { await clickFirst(page, 'button.mv-btn', 'See the Outcome'); continue; }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(10); continue; }
+    if (await handleLocationSelect(page)) continue;
 
     if (occurrences < 2 && await page.locator('button.mv-btn', { hasText: wantBtn }).count()) {
       occurrences++;
