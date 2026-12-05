@@ -62,6 +62,16 @@ async function playToReckoning(page, claim) {
   while (guard++ < 200) {
     body = await page.locator('.mv').innerText();
     if (/^Reckoning: Day \d+/m.test(body)) return { body, poolMiss: false };
+    // Multiple Location Ownership: exclusive per-location claiming means
+    // a team can no longer draw food/water/etc. from a location it does
+    // not own, so an artificially harsh forced crisis (this file's own
+    // food:6/day, well above any real crisis's max of food:5) can now
+    // end the game in "No Survivors" by day 2 well before day 3 -- an
+    // outcome the old shared-pool model made very unlikely. Detect the
+    // Outcome/game-over screen ("See the Full Record" is its only
+    // button) and bail out immediately rather than burning the full
+    // 200-iteration guard on every one of up to 150 retry attempts.
+    if (await page.locator('button.mv-btn', { hasText: 'See the Full Record' }).count()) return { body, poolMiss: false, stalled: true, gameOver: true };
     // Independent Team Location Selection: the very first call can land
     // on another team's own location pick (a 3+ team game needs more
     // than one) before "Open the Claim Round" even exists -- the check
@@ -354,7 +364,7 @@ async function run() {
   // "inconclusive" rather than a false pass when it misses, per this
   // project's own verification standard.
   {
-    const browser4 = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', headless: true });
+    let browser4 = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', headless: true });
     let result = null;
     for (let attempt = 0; attempt < 150 && !result; attempt++) {
       const opts = {
@@ -362,7 +372,22 @@ async function run() {
         forcedDepPicks: ['none', 'none', 'none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer', 'lawyer', 'lawyer'],
         suppressRandomEvents: true, forcedChallengeSequence: ['__none__', 'mall_kitchen_looted'].concat(noLocationChallenges().slice(2))
       };
-      const { page, errors } = await newEnginePage(browser4, opts);
+      // newEnginePage() itself used to sit outside this try block -- when
+      // rapid page churn across many attempts crashed the shared browser4
+      // instance (observed in this sandbox once the gameOver fast-path
+      // above stopped each failing attempt from burning 20-40s on its own
+      // 200-iteration guard), that uncaught throw took down the whole file
+      // instead of just this one attempt. Relaunch browser4 and continue
+      // rather than let it escape.
+      let page, errors;
+      try {
+        ({ page, errors } = await newEnginePage(browser4, opts));
+      } catch (e) {
+        console.log('Part 4 attempt ' + attempt + ': browser4 unusable (' + e.message.split('\n')[0] + ') -- relaunching.');
+        try { await browser4.close(); } catch (_) {}
+        browser4 = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', headless: true });
+        continue;
+      }
       try {
         await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
         await clickFirst(page, '.mv-card', 'The Mall');
@@ -396,7 +421,7 @@ async function run() {
       }
       await page.close().catch(() => {});
     }
-    await browser4.close();
+    await browser4.close().catch(() => {});
     if (!result) {
       console.log('Part 4: inconclusive this run -- never got a day-1 pool containing the Food Court Kitchen within 150 attempts. The underlying mechanic (permanentResourceLoss) has been independently verified working via a standalone run of this same scenario -- see the PR notes.');
     } else {

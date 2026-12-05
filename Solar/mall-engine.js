@@ -34,6 +34,7 @@
   var NEEDS = ['water', 'food', 'medicine', 'warmth', 'power', 'safety'];
   var NL = { water: 'Water', food: 'Food', medicine: 'Medicine', warmth: 'Warmth', power: 'Power', safety: 'Safety' };
   var DAYS = 8;
+  var EXPLORE_COST = 2; // Multiple Location Ownership: cost to claim an unclaimed location outright
 
   var ADAPT_TIPS = {
     water: 'Running low on water is often the fastest way to lose a crisis. Claim at least one water source before anything else looks urgent.',
@@ -426,9 +427,22 @@
   // begin() constructs, id joined with '+') from the fixed LOCATIONS
   // list, for save/resume (Stage 6) -- a saved game stores only the
   // location id string, not the constructed object itself.
+  // Multiple Location Ownership: tag every store and idea on a base
+  // location with the plain location id it actually belongs to
+  // (mutated in place -- idempotent, always the same correct value, so
+  // re-tagging on a later locById() call or a save/resume reconstruction
+  // is harmless). This is what lets claimPhase() and
+  // automatedClaimTurn() restrict what a team can see/claim to the
+  // location(s) it actually owns, instead of the old
+  // shared-pool-for-everyone model.
+  function tagLocId(l) {
+    l.stores.forEach(function (s) { s.locId = l.id; });
+    (l.ideas || []).forEach(function (i) { i.locId = l.id; });
+    return l;
+  }
   function locById(id) {
     if (id.indexOf('+') === -1) {
-      var f = null; LOCATIONS.forEach(function (l) { if (l.id === id) f = l; }); return f;
+      var f = null; LOCATIONS.forEach(function (l) { if (l.id === id) f = l; }); return f && tagLocId(f);
     }
     // Independent Team Location Selection: every team that independently
     // picked a distinct location joins this '+'-joined id, so this must
@@ -437,6 +451,7 @@
     var parts = id.split('+');
     var found = parts.map(function (p) { var f = null; LOCATIONS.forEach(function (l) { if (l.id === p) f = l; }); return f; });
     if (found.indexOf(null) !== -1) return null;
+    found.forEach(tagLocId);
     return {
       id: id,
       name: found.map(function (l) { return l.name; }).join(' and '),
@@ -709,6 +724,23 @@
       STORES.forEach(function (s) { STORE[s.id] = s; });
     }
     setLoc(loc);
+    // Multiple Location Ownership: exploring a new location has to
+    // actually add that location's real stores/hidden resources/ideas
+    // to the live game, not just record that some team now "owns" its
+    // id -- reuses locById()'s own '+'-join reconstruction (the exact
+    // mechanism that already builds the combined location at game
+    // start) so every lookup (STORE, ideaById, hiddenFor) picks the
+    // addition up immediately, and updates loc.id itself so a save
+    // taken after this point reconstructs the same expanded set on
+    // resume (saveGame() always saves the live loc.id).
+    function exploreLocation(lid) {
+      var expanded = locById(loc.id + '+' + lid);
+      if (!expanded) return false;
+      setLoc(expanded);
+      S.pool = STORES.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+      S.locId = loc.id; S.locName = loc.name;
+      return true;
+    }
     function ideaById(id) { var f = null; (loc.ideas || []).forEach(function (i) { if (i.id === id) f = i; }); return f; }
     function hiddenFor(storeId) { return (loc.hidden || []).filter(function (hh) { return hh.store === storeId; }); }
 
@@ -842,7 +874,7 @@
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
         '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 4 human teams of 1 to 3 players set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. After that, every team -- in a freshly randomized order -- independently picks its own location from whichever ones are still unclaimed, so no team is stuck with someone else\'s random pick. In Single Player, one human team plays instead against 1 to 3 automated teams, run on traditional programmed logic, never an AI service -- Alliances is skipped, since an alliance with your own opponent has no meaning, but the same independent location pick still applies. The game runs for ' + DAYS + ' days.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div><div class="mv-sm">A crew specialist does not play the game, but lends the team a lasting skill (a doctor adds medicine every day, an officer searches for free, a lawyer gets an extra round of counter-offers, and so on). Dependents, like a child, an elderly team member, or a pregnant team member, do not play either, but raise what the team actually needs to survive, every single day, whether or not that need is the day\'s named crisis.</div></div>' +
-        '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores, spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores from its own location(s), spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending. If fewer locations than teams were in play, any team may also explore and claim one of the locations no one picked, for ' + EXPLORE_COST + ' points -- first team to do so gets it. Trading with another team (below) is how you reach a store at a location you do not own.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Hidden Resources and Booby Traps</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend a point to search it. Most of the time a search pays off and the find lasts the rest of the game, but sometimes it is a booby trap instead, costing the team health. Either way, the result comes with a real, short lesson worth remembering.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Clever Ideas</div><div class="mv-sm">Each location has one-time ideas any team can try once, for a point cost and a lasting gain. Once a team uses an idea, that team cannot use it again. Each idea also explains the real reason it actually works.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Bargaining</div><div class="mv-sm">After claiming, each team may offer another team one of its stores in exchange for points or one of their stores. The other team may accept, decline, or send back a counter-offer before deciding. Trading is optional every day.</div></div>' +
@@ -1042,46 +1074,24 @@
       crewPicks = crewPicks || names.map(function () { return null; });
       depPicks = depPicks || names.map(function () { return 'none'; });
       var n = names.length;
-      var pickGroups = null; // one store-id set per distinct picked location, for the fair N-way draw below
+      var unclaimedLocIds = [];
       if (pickedIds && pickedIds.length > 1) {
         var merged = locById(pickedIds.join('+'));
         if (merged) {
-          pickGroups = pickedIds.map(function (id) {
-            var l = null; LOCATIONS.forEach(function (x) { if (x.id === id) l = x; });
-            var set = {}; (l ? l.stores : []).forEach(function (s) { set[s.id] = true; });
-            return set;
-          });
           setLoc(merged);
+          unclaimedLocIds = LOCATIONS.filter(function (l) { return pickedIds.indexOf(l.id) === -1; }).map(function (l) { return l.id; });
         }
       }
-      var M = Math.max(12, n * 2 + 2);
-      var traps = M >= 16 ? 4 : 3;
-      var goodSlots = Math.max(0, M - traps);
-      var good;
-      if (pickGroups) {
-        // Fair N-way split (generalizes the earlier 2-way balance fix):
-        // every independently-picked location gets a roughly equal floor
-        // share of the offered real stores, remainder round-robined, so
-        // no single location -- regardless of catalog size or how many
-        // teams there are -- can dominate what the table actually sees.
-        var perGroup = Math.floor(goodSlots / pickGroups.length);
-        var remainder = goodSlots - perGroup * pickGroups.length;
-        var shuffledGroups = pickGroups.map(function (set) {
-          return shuffle(STORES.filter(function (s) { return !s.trap && set[s.id]; }));
-        });
-        var takeCounts = shuffledGroups.map(function (arr, gi) { return perGroup + (gi < remainder ? 1 : 0); });
-        good = [];
-        shuffledGroups.forEach(function (arr, gi) { good = good.concat(arr.slice(0, takeCounts[gi])); });
-        if (good.length < goodSlots) {
-          var leftovers = [];
-          shuffledGroups.forEach(function (arr, gi) { leftovers = leftovers.concat(arr.slice(takeCounts[gi])); });
-          good = good.concat(shuffle(leftovers)).slice(0, goodSlots);
-        }
-      } else {
-        good = shuffle(STORES.filter(function (s) { return !s.trap; })).slice(0, goodSlots);
-      }
-      var bad = shuffle(STORES.filter(function (s) { return s.trap; })).slice(0, traps);
-      var pool = good.concat(bad).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+      // Multiple Location Ownership: a team can only see/claim from the
+      // location(s) it actually owns (claimPhase() and
+      // automatedClaimTurn() filter by t.ownedLocIds below), so the pool
+      // itself is simply every real store and every trap from every
+      // independently-picked location -- no more random M-sized sampling
+      // or fair N-way split. Exclusivity does that fairness job now:
+      // each team sees its own full catalog, and the daily point budget
+      // plus the existing 3-store claim cap are what actually keep any
+      // one day's choices scarce, the same as every location always has.
+      var pool = STORES.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; });
       S = {
         teams: names.map(function (nm, i) {
           // TEAMS only ever holds the human Multiplayer setup rows (2-4
@@ -1096,12 +1106,13 @@
             consecutiveDamageDays: 0, npcPsychBoost: 0,
             npcCrisisBoost: 0, npcCrisisBoostNeed: null, npcBuilderBoost: 0, npcVetBoost: 0, npcNurseDepRelief: false,
             crewId: crewPicks[i], depId: depPicks[i], automated: !!(automatedFlags && automatedFlags[i]),
-            homeLocId: (pickedByIdx && pickedByIdx[i]) || loc.id };
+            homeLocId: (pickedByIdx && pickedByIdx[i]) || loc.id,
+            ownedLocIds: [(pickedByIdx && pickedByIdx[i]) || loc.id] };
           applyRole(t, roleById(crewPicks[i]));
           applyDependent(t, depById(depPicks[i]));
           return t;
         }),
-        pool: pool, owner: {}, day: 0, strain: 0, pot: 0, locId: loc.id, locName: loc.name,
+        pool: pool, owner: {}, day: 0, strain: 0, pot: 0, locId: loc.id, locName: loc.name, unclaimedLocIds: unclaimedLocIds,
         // opts.forcedCrisisSequence (test-only, same convention as
         // forcedCrewPicks/forcedDepPicks above): a full DAYS-length
         // array of crisis objects (each { name, hint, need }) used
@@ -1119,8 +1130,11 @@
       var h = '<div class="mv-chips">';
       S.teams.forEach(function (t) {
         var role = roleById(t.crewId);
-        var home = t.homeLocId ? locById(t.homeLocId) : null;
-        h += '<div class="mv-chip' + (t.alive ? '' : ' out') + '">' + tname(t) + (t.alive ? ' - ' + (home ? esc(home.name) + ', ' : '') + 'health ' + t.health + ', ' + t.points + ' pts' + (t.group ? ', A' + t.group : '') + (role ? ', ' + esc(role.name) : '') : ' - out') + '</div>';
+        // Multiple Location Ownership: show every location this team
+        // owns, not just its original pick -- t.ownedLocIds grows as a
+        // team explores unclaimed locations through the game.
+        var ownNames = (t.ownedLocIds || []).map(function (id) { var l = locById(id); return l ? l.name : null; }).filter(Boolean);
+        h += '<div class="mv-chip' + (t.alive ? '' : ' out') + '">' + tname(t) + (t.alive ? ' - ' + (ownNames.length ? esc(ownNames.join(' + ')) + ', ' : '') + 'health ' + t.health + ', ' + t.points + ' pts' + (t.group ? ', A' + t.group : '') + (role ? ', ' + esc(role.name) : '') : ' - out') + '</div>';
       });
       return h + '</div>';
     }
@@ -1233,16 +1247,40 @@
         NEEDS.forEach(function (n) { u += Math.max(0, 2 - (own[n] || 0)) * (sup[n] || 0); });
         return Math.min(1, u / 8);
       }
+      // Multiple Location Ownership: an automated team follows the exact
+      // same ownership restriction a human does -- only its own
+      // locations' stores and ideas are candidates -- and gets the same
+      // explore option, so it never has a secret advantage or a secret
+      // gap a human player wouldn't also face.
       function available() {
         var out = [];
         S.pool.forEach(function (s) {
           if (S.owner[s.id] !== undefined) return;
+          if (t.ownedLocIds.indexOf(s.locId) === -1) return;
           out.push({ kind: 'store', id: s.id, cost: s.cost, sup: s.sup });
         });
         (loc.ideas || []).forEach(function (idea) {
           if (t.usedIdeas[idea.id]) return;
+          if (t.ownedLocIds.indexOf(idea.locId) === -1) return;
           out.push({ kind: 'idea', id: idea.id, cost: ideaCost(idea), sup: idea.gain });
         });
+        // Exploring is only worth considering once this team's own
+        // location(s) are actually running low on real, still-unclaimed
+        // stores -- otherwise it would out-score ordinary claims on day
+        // 1 (every need starts short, so a naive urgency score maxes
+        // out) and an automated team would explore instead of ever
+        // claiming at home, confirmed by a real regression this round:
+        // automated-opponent-full-game.js's "claimed at least one
+        // store" check failed 5/5 runs before this guard was added.
+        if (S.unclaimedLocIds && S.unclaimedLocIds.length) {
+          var homeReal = 0;
+          S.pool.forEach(function (s) { if (!s.trap && t.ownedLocIds.indexOf(s.locId) !== -1 && S.owner[s.id] === undefined) homeReal++; });
+          if (homeReal <= 3) {
+            var own = ownSupply(t), deficit = 0;
+            NEEDS.forEach(function (n) { if ((own[n] || 0) < 2) deficit++; });
+            out.push({ kind: 'explore', id: S.unclaimedLocIds[0], cost: EXPLORE_COST, sup: null, exploreUrgency: Math.min(0.6, deficit / 10) });
+          }
+        }
         return out;
       }
       var newlyOwned = [];
@@ -1250,7 +1288,7 @@
         var cands = available().filter(function (c) { return c.cost <= t.points; });
         if (!cands.length) break;
         var actions = cands.map(function (c) {
-          var u = urgencyFor(c.sup);
+          var u = c.kind === 'explore' ? c.exploreUrgency : urgencyFor(c.sup);
           return {
             id: c.kind + ':' + c.id, urgency: u, objectiveFit: u, expertiseFit: 0.5, personalityFit: 0.5,
             cost: Math.min(1, c.cost / 5), risk: 0.1, relationshipObligation: 0, priorOutcome: 0, informationConfidence: 0.5
@@ -1262,6 +1300,14 @@
         var picked = null;
         cands.forEach(function (c) { if (c.kind === kind && c.id === cid) picked = c; });
         if (!picked) break;
+        if (kind === 'explore') {
+          var eIdx = S.unclaimedLocIds.indexOf(cid);
+          if (eIdx === -1) continue; // another team already claimed it this instant
+          S.unclaimedLocIds.splice(eIdx, 1);
+          if (exploreLocation(cid)) t.ownedLocIds.push(cid);
+          t.points -= picked.cost;
+          continue;
+        }
         t.points -= picked.cost;
         if (kind === 'store') { t.stores.push(cid); S.owner[cid] = t.id; t.pol[cid] = 'trade'; newlyOwned.push(cid); }
         else { var idea = ideaById(cid); if (idea) { t.usedIdeas[idea.id] = true; NEEDS.forEach(function (n) { t.bonus[n] += (idea.gain[n] || 0); }); } }
@@ -1379,16 +1425,23 @@
           var tt = total();
           var html = h2(tname(t) + ': Claim Stores') +
             nt('Points: ' + t.points + '. Health: ' + t.health + '. Radio: ' + esc(S.cur.forecast) + ' Pick up to 3 stores.');
+          // Multiple Location Ownership: a team only sees stores and
+          // ideas from the location(s) it actually owns -- everything
+          // else is left off this screen entirely, kept simple rather
+          // than shown locked/grayed. Trading is the one authorized way
+          // to get a store from somewhere else (bargainPhase, unchanged).
           S.pool.forEach(function (s) {
+            if (t.ownedLocIds.indexOf(s.locId) === -1) return;
             if (S.owner[s.id] !== undefined) {
               html += '<div class="mv-card taken"><div class="mv-ct">' + esc(s.name) + '</div><div class="mv-cs">Claimed by ' + esc(S.teams[S.owner[s.id]].name) + '</div></div>';
             } else {
               html += card(esc(s.name), supText(s) + '. Cost ' + s.cost, function () { sel[s.id] = !sel[s.id]; draw(); }, !!sel[s.id]);
             }
           });
-          if (loc.ideas && loc.ideas.length) {
+          var ownIdeas = (loc.ideas || []).filter(function (idea) { return t.ownedLocIds.indexOf(idea.locId) !== -1; });
+          if (ownIdeas.length) {
             html += '<div class="mv-tag" style="margin-top:10px;">Clever Ideas (one time, lasts the whole game)</div>';
-            loc.ideas.forEach(function (idea) {
+            ownIdeas.forEach(function (idea) {
               if (t.usedIdeas[idea.id]) {
                 html += '<div class="mv-card taken"><div class="mv-ct">' + esc(idea.name) + '</div><div class="mv-cs">Already used by your team.</div></div>';
               } else {
@@ -1398,6 +1451,27 @@
                 // left out entirely rather than showing an empty value.
                 html += card(esc(idea.name), esc(idea.text) + ' Costs ' + ideaCost(idea) + ' pts' + (needText(idea.gain) ? ', gains ' + needText(idea.gain) : '') + '. ' + esc(idea.lesson || ''), function () { var k = 'idea:' + idea.id; sel[k] = !sel[k]; draw(); }, !!sel['idea:' + idea.id]);
               }
+            });
+          }
+          // Multiple Location Ownership: when fewer teams than locations
+          // means some locations were never picked, any team may later
+          // explore and claim one outright -- first team to do so gets
+          // it, same race-for-it dynamic as claiming any other store,
+          // preserving competition rather than quietly handing it out.
+          if (S.unclaimedLocIds && S.unclaimedLocIds.length) {
+            html += '<div class="mv-tag" style="margin-top:10px;">Explore an Unclaimed Location (' + EXPLORE_COST + ' pts)</div>';
+            S.unclaimedLocIds.forEach(function (lid) {
+              var l = locById(lid);
+              if (!l) return;
+              html += card(esc(l.name), esc(l.desc), function () {
+                if (t.points < EXPLORE_COST) return;
+                var idx = S.unclaimedLocIds.indexOf(lid);
+                if (idx === -1) return; // another team already claimed it this instant
+                S.unclaimedLocIds.splice(idx, 1);
+                if (exploreLocation(lid)) t.ownedLocIds.push(lid);
+                t.points -= EXPLORE_COST;
+                draw();
+              }, false, t.points < EXPLORE_COST ? 'alt' : '');
             });
           }
           var bad = tt.c > t.points ? 'Too expensive. Remove something.' : (tt.n > 3 ? 'Three stores at most.' : '');
