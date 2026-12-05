@@ -117,7 +117,9 @@ async function playFinaleGame(page, maintained) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {
-      const m = body.match(/^([^\n]+?): Claim Stores/);
+      // /m: the Stage F accessibility toolbar renders ahead of the
+      // screen's own heading inside the same .mv container.
+      const m = body.match(/^([^\n]+?): Claim Stores/m);
       const name = m ? m[1] : null;
       if (!teamA) teamA = name;
       else if (!teamB && name && name !== teamA) teamB = name;

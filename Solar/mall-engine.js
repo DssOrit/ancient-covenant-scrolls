@@ -472,29 +472,34 @@
       give: 'Give the dose to the stranger.', keep: 'Keep the dose for your own team.', cost: 4, gain: 3, t: 2 }
   ];
 
-  var CSS = '.mv{--bg:#0d1128;--card:#151d3a;--card2:#1b2548;--line:rgba(120,160,255,.22);--tx:#e8ecfa;--mu:#9aa6c6;--gold:#f5c842;--grn:#2fd37f;--red:#ef4444;--pr:linear-gradient(135deg,#4f8cff,#9b6bff);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.5}' +
-    '.mv h2{font-size:20px;font-weight:800;margin:0 0 6px;color:var(--tx)}' +
-    '.mv .mv-n{font-size:13px;color:var(--mu);line-height:1.6;margin-bottom:12px}' +
-    '.mv .mv-btn{display:block;width:100%;padding:13px;margin-top:8px;border-radius:12px;border:0;background:var(--pr);color:#fff;font-size:16px;font-weight:700;cursor:pointer}' +
+  var CSS = '.mv{--scale:1;--bg:#0d1128;--card:#151d3a;--card2:#1b2548;--line:rgba(120,160,255,.22);--tx:#e8ecfa;--mu:#9aa6c6;--gold:#f5c842;--grn:#2fd37f;--red:#ef4444;--focus:#f5c842;--pr:linear-gradient(135deg,#2563eb,#7c3aed);box-sizing:border-box;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:calc(15px * var(--scale));line-height:1.5}' +
+    '.mv *{box-sizing:border-box}' +
+    '.mv h2{font-size:calc(20px * var(--scale));font-weight:800;margin:0 0 6px;color:var(--tx)}' +
+    '.mv .mv-n{font-size:calc(13px * var(--scale));color:var(--mu);line-height:1.6;margin-bottom:12px}' +
+    '.mv .mv-btn{display:block;width:100%;min-height:44px;padding:13px;margin-top:8px;border-radius:12px;border:0;background:var(--pr);color:#fff;font-size:calc(16px * var(--scale));font-weight:700;cursor:pointer}' +
     '.mv .mv-btn.alt{background:var(--card2);border:1px solid var(--line);color:var(--tx)}' +
     '.mv .mv-btn:disabled{opacity:.4}' +
-    '.mv .mv-card{padding:12px;margin-top:8px;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer}' +
+    '.mv :focus-visible{outline:3px solid var(--focus);outline-offset:2px}' +
+    '.mv .mv-card{padding:12px;margin-top:8px;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer}' +
     '.mv .mv-card.on{border-color:var(--gold);background:var(--card2)}' +
     '.mv .mv-card.taken{opacity:.35;cursor:default}' +
-    '.mv .mv-ct{font-weight:700}.mv .mv-cs{font-size:12px;color:var(--mu);margin-top:2px}' +
+    '.mv .mv-ct{font-weight:700}.mv .mv-cs{font-size:calc(12px * var(--scale));color:var(--mu);margin-top:2px}' +
     '.mv .mv-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}' +
-    '.mv .mv-in,.mv .mv-sel{padding:11px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--tx);font-size:15px}' +
+    '.mv .mv-in,.mv .mv-sel{padding:13px;min-height:44px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--tx);font-size:calc(15px * var(--scale))}' +
     '.mv .mv-in{flex:1;min-width:0}' +
     '.mv .mv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}' +
-    '.mv .mv-chip{padding:6px 10px;border-radius:12px;font-size:12px;border:1px solid var(--line);background:var(--card)}' +
+    '.mv .mv-chip{padding:6px 10px;border-radius:12px;font-size:calc(12px * var(--scale));border:1px solid var(--line);background:var(--card)}' +
     '.mv .mv-chip.out{opacity:.35;text-decoration:line-through}' +
     '.mv .mv-box{padding:12px;margin-bottom:10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}' +
     '.mv .mv-box.bad{border-color:var(--red)}.mv .mv-box.good{border-color:var(--grn)}' +
-    '.mv .mv-tag{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}' +
-    '.mv .mv-ctr{text-align:center}.mv .mv-big{font-size:28px;font-weight:800}' +
-    '.mv .mv-sm{font-size:12px;color:var(--mu);margin-top:3px}' +
-    '.mv .mv-seg{display:flex;gap:6px;margin-top:6px}.mv .mv-seg button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer}' +
-    '.mv .mv-seg button.on{border-color:var(--gold);background:#2a2f55}';
+    '.mv .mv-tag{font-size:calc(11px * var(--scale));font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}' +
+    '.mv .mv-ctr{text-align:center}.mv .mv-big{font-size:calc(28px * var(--scale));font-weight:800}' +
+    '.mv .mv-sm{font-size:calc(12px * var(--scale));color:var(--mu);margin-top:3px}' +
+    '.mv .mv-seg{display:flex;gap:6px;margin-top:6px}.mv .mv-seg button{flex:1;min-height:44px;padding:13px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:calc(13px * var(--scale));font-weight:600;cursor:pointer}' +
+    '.mv .mv-seg button.on{border-color:var(--gold);background:#2a2f55}' +
+    '.mv .mv-a11y-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}' +
+    '.mv .mv-a11y-btn{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:calc(12px * var(--scale));font-weight:600;cursor:pointer}' +
+    '.mv .mv-a11y-btn[aria-pressed="true"]{border-color:var(--gold);background:#2a2f55}';
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -679,10 +684,55 @@
       var st = document.createElement('style'); st.id = 'mv-css'; st.textContent = CSS; document.head.appendChild(st);
     }
     function L(t) { if (opts.setLabel) opts.setLabel(t); }
+
+    /* ---------- Stage F: accessibility toolbar (text size, read-aloud) ----------
+       A small, consistent bar on every screen -- not scattered per-screen
+       controls -- so it is always in the same place (WCAG 2.2 3.2.3,
+       Consistent Navigation) without adding a new navigation path to learn.
+       Both are optional and off by default; neither touches game state or
+       the save file. Read-aloud uses the device's own built-in offline
+       speech engine (the Web Speech API's SpeechSynthesis, already present
+       in iPad Safari) -- never a network call or an AI/ML service. */
+    var TEXTSIZE_KEY = 'survival_textsize_v1';
+    function getTextScale() { try { return localStorage.getItem(TEXTSIZE_KEY) === 'large' ? 1.25 : 1; } catch (e) { return 1; } }
+    function applyTextScale() {
+      var el = root.querySelector('.mv');
+      if (el) el.style.setProperty('--scale', String(getTextScale()));
+    }
+    function toggleTextSize() {
+      var wasLarge = getTextScale() > 1;
+      try { localStorage.setItem(TEXTSIZE_KEY, wasLarge ? 'normal' : 'large'); } catch (e) {}
+      applyTextScale();
+      var btnEl = root.querySelector('.mv-a11y-size');
+      if (btnEl) { btnEl.setAttribute('aria-pressed', wasLarge ? 'false' : 'true'); btnEl.textContent = wasLarge ? 'Large Text' : 'Normal Text'; }
+    }
+    function canReadAloud() { try { return 'speechSynthesis' in window; } catch (e) { return false; } }
+    function readScreenAloud() {
+      if (!canReadAloud()) return;
+      try {
+        window.speechSynthesis.cancel();
+        var content = root.querySelector('.mv');
+        var text = content ? content.innerText : '';
+        if (!text) return;
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      } catch (e) {}
+    }
+    function a11yToolbar() {
+      var large = getTextScale() > 1;
+      var html = '<div class="mv-a11y-bar">' +
+        '<button type="button" class="mv-a11y-btn mv-a11y-size" aria-pressed="' + (large ? 'true' : 'false') +
+        '" onclick="MallEngine.h(' + act(toggleTextSize) + ')">' + (large ? 'Normal Text' : 'Large Text') + '</button>';
+      if (canReadAloud()) {
+        html += '<button type="button" class="mv-a11y-btn" onclick="MallEngine.h(' + act(readScreenAloud) + ')">Read This Screen Aloud</button>';
+      }
+      return html + '</div>';
+    }
     function R(label, html) {
+      var toolbarHtml = a11yToolbar(); // built before GEN++, same timing as every caller's own html
       GEN++;
       L(label);
-      root.innerHTML = '<div class="mv">' + html + '</div>';
+      root.innerHTML = '<div class="mv">' + toolbarHtml + html + '</div>';
+      applyTextScale();
       try { root.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
       saveGame();
     }
@@ -759,8 +809,8 @@
             : ' Each team of 1 to 3 claims the stores that hold the supplies it will need, reads the radio forecast, and survives a new crisis every day. Pick the stores wisely. Teams that run out of health fall.') +
           ' Some stores hide more than they show, and this place has its own clever ideas worth trying.');
       TEAMS.forEach(function (t, i) {
-        html += '<div class="mv-row"><input class="mv-in" maxlength="20" value="' + esc(t.name) + '" oninput="MallEngine.h(' + act(function (v) { TEAMS[i].name = v; }) + ',this.value)">' +
-          '<select class="mv-sel" onchange="MallEngine.h(' + act(function (v) { TEAMS[i].size = parseInt(v, 10); setup(); }) + ',this.value)">' +
+        html += '<div class="mv-row"><input class="mv-in" aria-label="Team ' + (i + 1) + ' name" maxlength="20" value="' + esc(t.name) + '" oninput="MallEngine.h(' + act(function (v) { TEAMS[i].name = v; }) + ',this.value)">' +
+          '<select class="mv-sel" aria-label="Team ' + (i + 1) + ' player count" onchange="MallEngine.h(' + act(function (v) { TEAMS[i].size = parseInt(v, 10); setup(); }) + ',this.value)">' +
           [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (t.size === n ? ' selected' : '') + '>' + n + (n === 1 ? ' player' : ' players') + '</option>'; }).join('') + '</select></div>';
       });
       html += '<div class="mv-row">' +
@@ -770,7 +820,7 @@
         '<div class="mv-row">' + btn('Change Location', pickLocation, 'alt') + btn('How to Play', function () { rules(setup); }, 'alt') + '</div>' +
         btn('Next: Alliances', alliances) +
         '<div class="mv-row"><div style="flex:1;font-weight:700;">Single Player: automated opponents</div>' +
-        '<select class="mv-sel" onchange="MallEngine.h(' + act(function (v) { singlePlayerOpponents = parseInt(v, 10); setup(); }) + ',this.value)">' +
+        '<select class="mv-sel" aria-label="Number of automated opponents" onchange="MallEngine.h(' + act(function (v) { singlePlayerOpponents = parseInt(v, 10); setup(); }) + ',this.value)">' +
         [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (singlePlayerOpponents === n ? ' selected' : '') + '>' + n + (n === 1 ? ' automated opponent' : ' automated opponents') + '</option>'; }).join('') + '</select></div>' +
         '<div class="mv-row">' + btn('Single Player', startSinglePlayer, 'alt') + '</div>' +
         '<div class="mv-sm mv-ctr" style="margin-top:4px;">Plays one human team against ' + singlePlayerOpponents + ' programmed opponent' + (singlePlayerOpponents === 1 ? '' : 's') + '. No iPad passing needed for their turns. Works in both Strategy and Moral Mode.</div>';
@@ -808,7 +858,7 @@
         var html = h2('Form Alliances') +
           nt('Talk it over out loud. Allied teams count part of each other\'s supplies when a crisis hits' + (moral ? ', but a team that hoards a store does not share it' : '') + '. At this table size an alliance can hold up to ' + cap + ' teams. A team with no alliance stands alone.');
         names.forEach(function (nm, i) {
-          html += '<div class="mv-row"><div style="flex:1;font-weight:700;">' + esc(nm) + '</div><select class="mv-sel" onchange="MallEngine.h(' + act((function (idx) { return function (v) { groups[idx] = parseInt(v, 10); }; })(i)) + ',this.value)"><option value="0"' + (groups[i] === 0 ? ' selected' : '') + '>No alliance</option>';
+          html += '<div class="mv-row"><div style="flex:1;font-weight:700;">' + esc(nm) + '</div><select class="mv-sel" aria-label="' + esc(nm) + ' alliance" onchange="MallEngine.h(' + act((function (idx) { return function (v) { groups[idx] = parseInt(v, 10); }; })(i)) + ',this.value)"><option value="0"' + (groups[i] === 0 ? ' selected' : '') + '>No alliance</option>';
           for (var g = 1; g <= maxG; g++) html += '<option value="' + g + '"' + (groups[i] === g ? ' selected' : '') + '>Alliance ' + g + '</option>';
           html += '</select></div>';
         });

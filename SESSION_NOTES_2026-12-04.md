@@ -1,10 +1,10 @@
 # Session Notes — 2026-12-04
 
 ## Current state
-- `origin/main` HEAD `c15ddcd83a6433b0b4b5776e41876c9347f0dfff` (PR #1293 merge commit), confirmed via `gh api repos/DssOrit/ancient-covenant-scrolls/pulls/1293` (`merged: true`, `merged_by: DssOrit`).
-- `Solar/sw.js` cache on `main`: `acr-solar-v120`. `LoadPlay/sw.js` cache on `main`: `loadplay-v82`.
-- This session's Stage E work is on branch `claude/survival-stagee-audit-1796417568`, commit `680cba9`, pushed and open as **PR #1294** (not yet merged — waiting on the user). That branch bumps the caches further to `acr-solar-v121` / `loadplay-v83`, not yet on `main`.
-- Working tree on the audit branch: clean, nothing uncommitted.
+- `origin/main` HEAD `f0bfed7feb5e4548ba0108577a818ad29a048ae4` (PR #1294 merge commit), confirmed via `gh api repos/DssOrit/ancient-covenant-scrolls/pulls/1294` (`merged: true`, `merged_by: DssOrit`).
+- `Solar/sw.js` cache on `main`: `acr-solar-v121`. `LoadPlay/sw.js` cache on `main`: `loadplay-v83`.
+- This session's Stage F work is on branch `claude/survival-stagef-accessibility-1796425421`, commit `117f0d2`, pushed and open as **PR #1295** (not yet merged — waiting on the user). That branch bumps the caches further to `acr-solar-v122` / `loadplay-v84`, not yet on `main`.
+- Working tree on the Stage F branch: clean, nothing uncommitted.
 
 ## Built today (chronological)
 - Prior window's **Stage D (rewards, achievements, progression)** PR (#1293) was reported to the user with the merge link; this window opened with the user's "Merged" message confirming it, then unlocking "edit Solar & edit LoadPlay" for a new round.
@@ -16,24 +16,39 @@
 - New file `SURVIVAL_EDUCATIONAL_LEDGER.md` (repo root) records every statement, its wording before/after correction, verification status, source, and safety notes, per the mandatory-ledger requirement.
 - Cache bumped forward: `acr-solar-v121`, `loadplay-v83`.
 - **Verification before pushing**: `node --check` clean on all 4 edited files; brace/paren/bracket counts balanced; both service workers' CORE/SHELL file lists confirmed to still resolve to real files; `diff -q` confirmed `Solar/mall-engine.js` and `LoadPlay/mall-engine.js` byte-identical after the edit. Full `tests/survival/*.js` regression suite (all 20 files) run twice back to back in the background: `overall_fail=0` both runs, including `stage-d-rewards-progression.js`.
-- Branched fresh from `origin/main` (unchanged since Stage D merged), committed, pushed, opened **PR #1294**, and reported the PR + full audit summary to the user with the merge link — per standing rule, this session never called a merge tool. Waiting on the user.
+- Branched fresh from `origin/main` (unchanged since Stage D merged), committed, pushed, opened **PR #1294**, and reported the PR + full audit summary to the user with the merge link — per standing rule, this session never called a merge tool. The user confirmed "Merged" and the merge was verified via `gh api` (`merged: true`, `merged_by: DssOrit`, merge commit `f0bfed7`).
+- User then unlocked "edit Solar & edit LoadPlay" again. Per the no-carryover rule, scope was asked for again before touching anything; the user's first answer (a Mall/Military Base resource-authenticity expansion) was then interrupted and replaced with **Stage F: complete accessibility and dyslexia-friendly design sweep**, explicitly scoped to Stage F only, with the resource expansion logged as outstanding (new task #33) rather than started.
+- **Backup before any edit**: `backup/2026-12-04-solar-v121-loadplay-v83-stage-f-start`, SHA `f0bfed7feb5e4548ba0108577a818ad29a048ae4` (verified matching `origin/main` before Stage F began).
+- **Audit performed**: measured the real rendered engine (not CSS-source inference) in a headless browser across 10+ real screens on iPad-sized viewports, in both game modes. Found and fixed 4 real issues: (1) the primary action button's gradient measured 3.22:1/3.53:1 contrast, below WCAG 2.2 AA's 4.5:1 — deepened the gradient to 5.17:1/5.70:1; (2) the engine never actually applied its own `--bg`/box-sizing as real CSS, depending entirely on the host page — gave it its own; (3) two controls (team-size select, Moral Mode segmented buttons) measured under the 44x44 CSS px touch-target minimum — fixed with explicit `min-height`; (4) four form controls had no accessible name — added `aria-label` to each.
+- **New features added**: a consistent accessibility toolbar on every screen with a Large Text/Normal Text toggle (real CSS-variable-driven font scaling, persisted, verified to scale exactly 1.25x and persist across screen transitions) and an optional Read This Screen Aloud control (feature-detected, uses the device's own offline SpeechSynthesis API, verified to actually speak the real screen text).
+- **Real regression caught and fixed before shipping**: the new toolbar's placement (ahead of each screen's own heading, inside the same container) broke 5 assertions across 4 pre-existing test files that assumed a screen's heading began at the very start of the whole visible-text string. A first full-suite pass surfaced this as a 100%-reproducing failure (all 13 NPC specialists failing identically); traced to the missing `/m` regex flag, fixed in all 5 locations, confirmed clean with isolated reruns before trusting any further suite run.
+- New file `SURVIVAL_ACCESSIBILITY_LEDGER.md` (repo root) and new permanent test `tests/survival/accessibility-sweep.js`.
+- Cache bumped forward: `acr-solar-v122`, `loadplay-v84`.
+- **Verification before pushing**: full `tests/survival/*.js` suite (21 files, after the fixes above) run twice back to back on the final, stable file state: `overall_fail=0` both times. One isolated run of `npc-specialist-behavior.js` (pre-existing Stage A/B-era file, untouched by this round except the `/m` fix) separately failed once on an already-documented, unrelated probabilistic retry-budget pattern in that file's own design — confirmed via 5 further isolated reruns (4 clean, plus a clean 65-assertion full pass) that this is pre-existing RNG variance, not a Stage F regression, and reported honestly in the PR rather than hidden or silently re-run until green.
+- Before/after screenshots (real engine renders, "before" pulled from the actual backup branch content, not recreated) sent to the user and included in the PR description.
+- Branched fresh from `origin/main`, committed, pushed, opened **PR #1295**, and reported the PR + full ledger summary to the user with the merge link. This session never called a merge tool.
 
 ## Outstanding / blocking
-- **PR #1294 (Stage E) is open, not merged.** Waiting on the user to review and merge via GitHub.
-- No code-side blockers. Regression suite clean.
+- **PR #1295 (Stage F) is open, not merged.** Waiting on the user to review and merge via GitHub.
+- No code-side blockers. Regression suite clean (see the pre-existing-flakiness note above, disclosed, not blocking).
 
 ## Pending / parked
-- Stage F (accessibility sweep beyond location cards) and Stage G (expanded automated/statistical/regression testing) are authorized in principle by the user's original multi-stage message, but per the project's no-carryover rule, a fresh exact unlock phrase and explicit round scope must be requested before any file is touched for either — not yet requested, not yet started.
-- Human playtesting and final production authentication remain deferred, not waived (standing note carried from Stage D).
+- **Task #33 — Survival: location-authenticity resource expansion (Mall + Military Base)**: the user's first answer to "what should this round cover," interrupted and deferred in favor of Stage F. Detailed requirements already captured (full store/department additions for both locations, tied into NPC expertise, depletion, challenges, educational discoveries, six-month-post-collapse realism). Not started; needs its own fresh unlock phrase and scope confirmation per the no-carryover rule.
+- Stage G (expanded automated/statistical/regression testing) is authorized in principle by the user's original multi-stage message, but per the project's no-carryover rule, a fresh exact unlock phrase and explicit round scope must be requested before any file is touched — not yet requested, not yet started.
+- Human playtesting and final production authentication remain deferred, not waived. Stage F's own ledger (section 5) additionally names real on-device VoiceOver and physical-touch-target testing as outstanding.
 
 ## Capability gaps in this session
 - None new. `gh api` (not `gh` porcelain, not GitHub MCP tools) continues to be the working method for PR creation and merge-status verification in this environment.
 
 ## Backups
-- `backup/2026-12-04-solar-v120-loadplay-v82-stage-e-start` — pre-change backup before Stage E, SHA `c15ddcd83a6433b0b4b5776e41876c9347f0dfff` (= current `origin/main`, = PR #1293's merge commit).
+- `backup/2026-12-04-solar-v120-loadplay-v82-stage-e-start` — pre-change backup before Stage E, SHA `c15ddcd83a6433b0b4b5776e41876c9347f0dfff`.
+- `backup/2026-12-04-solar-v121-loadplay-v83-stage-f-start` — pre-change backup before Stage F, SHA `f0bfed7feb5e4548ba0108577a818ad29a048ae4` (= PR #1294's merge commit).
 
 ## Today's commit log (this window)
 ```
 680cba9 Survival Stage E: educational accuracy, authenticity & safety audit
+c2ee555 Session notes: 2026-12-04 (Stage E audit)
+f0bfed7 Merge pull request #1294 from DssOrit/claude/survival-stagee-audit-1796417568   [merged by user]
+117f0d2 Survival Stage F: complete accessibility and dyslexia-friendly design sweep
 ```
-(On branch `claude/survival-stagee-audit-1796417568`, opened as PR #1294, not yet merged into `main`.)
+(`117f0d2` is on branch `claude/survival-stagef-accessibility-1796425421`, opened as PR #1295, not yet merged into `main`.)

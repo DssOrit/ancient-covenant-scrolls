@@ -88,7 +88,10 @@ async function playQualifyingGameFromPickLocation(page) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {
-      const m = body.match(/^([^\n]+?): Claim Stores/);
+      // /m: the Stage F accessibility toolbar now renders ahead of the
+      // screen's own heading inside the same .mv container, so the
+      // heading is the start of its own line, not of the whole string.
+      const m = body.match(/^([^\n]+?): Claim Stores/m);
       const name = m ? m[1] : null;
       if (!teamA) teamA = name; else if (!teamB && name && name !== teamA) teamB = name;
       if (name === teamA) {
