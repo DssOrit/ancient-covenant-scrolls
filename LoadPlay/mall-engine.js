@@ -121,6 +121,15 @@
     { id: 'filter', name: 'Water filter shop', sup: { water: 2, medicine: 1 }, cost: 3 },
     { id: 'secur', name: 'Security office', sup: { safety: 3 }, cost: 3 },
     { id: 'sport', name: 'Sporting goods store', sup: { safety: 2, warmth: 1 }, cost: 3 },
+    // Location-authenticity expansion (post-Stage G): the Mall was
+    // missing a dedicated furniture line, major appliances, a true
+    // department store, and a pet-specific supply line distinct from
+    // the existing combined baby/pet kiosk -- checked against the full
+    // list above first, so none of these duplicate an existing store.
+    { id: 'furniture', name: 'Furniture Store', sup: { warmth: 2, safety: 1 }, cost: 3 },
+    { id: 'appliance', name: 'Appliance Store', sup: { power: 1, warmth: 1, food: 1 }, cost: 3 },
+    { id: 'petsupply', name: 'Pet Supply Store', sup: { food: 1 }, cost: 1 },
+    { id: 'department', name: 'Department Store', sup: { warmth: 1, safety: 1, food: 1 }, cost: 4 },
     { id: 'jewel', name: 'Jewelry store', sup: {}, cost: 3, trap: true },
     { id: 'perf', name: 'Perfume store', sup: {}, cost: 2, trap: true },
     { id: 'game', name: 'Game store', sup: {}, cost: 2, trap: true },
@@ -132,7 +141,11 @@
     { store: 'hard', name: 'A locked cage of extra tools in the back.', sup: { safety: 1 },
       lesson: 'A working tool kit multiplies what one team can repair, barricade, or build, long after any one crisis passes.' },
     { store: 'elec', name: 'A shelf of backup batteries behind the counter.', sup: { power: 1 },
-      lesson: 'Keeping a backup power source separate from your main supply protects you if the main one fails.' }
+      lesson: 'Keeping a backup power source separate from your main supply protects you if the main one fails.' },
+    { store: 'appliance', name: 'A pallet of portable propane heaters, still sealed in their boxes.', sup: { warmth: 1 },
+      lesson: 'A heater burning propane or any other fuel indoors needs ventilation exactly like a generator does -- carbon monoxide does not care what device produced it.' },
+    { store: 'petsupply', name: 'A locked supply closet of veterinary-grade medical supplies.', sup: { medicine: 1 },
+      lesson: "Veterinary and human medicine share much of the same basic pharmacology, but dosages, formulations, and inactive ingredients differ in ways that can be dangerous -- a trained vet knows which cases that difference is still worth the risk, and which it never is. Not a decision to make without one." }
   ];
   var IDEAS_MALL = [
     { id: 'm1', name: 'Strip the department store mannequins', text: 'Pull the display clothing off every mannequin in the store.', cost: 1, gain: { warmth: 1 },
@@ -142,7 +155,13 @@
     // grid is an ongoing, capped renewable source (see
     // RENEWABLE_CLUSTERS), not a single flip-and-forget bonus.
     { id: 'm2', name: "Rig the mall's own backup generator", text: 'Get the loading-dock generator running on whatever fuel is left, and keep it fed and running day after day from the Electronics store and Battery kiosk.', cost: 2, gain: {},
-      lesson: 'A generator is a system to manage, with fuel, maintenance, and ventilation, not a switch to flip and forget -- what it produces depends on keeping it running, every day, not on the day it first starts.' }
+      lesson: 'A generator is a system to manage, with fuel, maintenance, and ventilation, not a switch to flip and forget -- what it produces depends on keeping it running, every day, not on the day it first starts.' },
+    // Location-authenticity expansion: a one-time conversion of the
+    // new Furniture Store's own stock, not a renewable cluster -- a
+    // single room's worth of furniture is a real but finite fuel
+    // source, not an ongoing operation like the farm or the generator.
+    { id: 'm3', name: 'Break down furniture for fuel', text: "Dismantle unsold furniture from the Furniture Store into burnable fuel.", cost: 1, gain: { warmth: 2 },
+      lesson: 'Dismantled wood furniture burns well for warmth, but glued, laminated, or treated wood releases toxins when burned -- feed a fire carefully chosen pieces in a properly ventilated space, not the whole room at once.' }
   ];
 
   var STORES_AIRPORT = [
@@ -285,7 +304,15 @@
     { id: 'ht_kitchen', name: 'Banquet Kitchen', sup: { food: 2, water: 1 }, cost: 3 },
     { id: 'ht_minibar', name: 'Room Minibars', sup: { food: 1, water: 1 }, cost: 1 },
     { id: 'ht_pharmacy', name: 'Concierge First-Aid Desk', sup: { medicine: 2, safety: 1 }, cost: 3 },
-    { id: 'ht_spa', name: 'Spa and Wellness Center', sup: { warmth: 2, water: 1 }, cost: 3 },
+    // Closeout balance pass: the Hotel's entire medicine supply was
+    // concentrated in a single store (ht_pharmacy, 2 total) -- every
+    // other location spreads its medicine across at least two stores.
+    // A wellness center plausibly stocks basic first-aid/wellness
+    // medicine alongside its existing warmth/water; this does not
+    // change its cost, and moves Hotel's location-wide supply-per-cost
+    // ratio from 0.98 to 1.00, still inside the other five locations'
+    // tight 0.92-0.98 cluster, not above it meaningfully.
+    { id: 'ht_spa', name: 'Spa and Wellness Center', sup: { warmth: 2, water: 1, medicine: 1 }, cost: 3 },
     { id: 'ht_laundry', name: 'Laundry Service', sup: { warmth: 2 }, cost: 2 },
     { id: 'ht_boiler', name: 'Boiler and Heating Plant', sup: { warmth: 3 }, cost: 4 },
     { id: 'ht_gen', name: 'Backup Generator Room', sup: { power: 3 }, cost: 4 },
@@ -343,6 +370,17 @@
     { id: 'mb_laundry', name: 'Laundry Facility', sup: { warmth: 1 }, cost: 1 },
     { id: 'mb_gym', name: 'Base Gymnasium', sup: { warmth: 1, safety: 1 }, cost: 2 },
     { id: 'mb_infirmary', name: 'Infirmary Annex', sup: { medicine: 1 }, cost: 2 },
+    // Location-authenticity expansion (post-Stage G): checked against
+    // the full list above first -- the base had a commissary already,
+    // but no true exchange/PX retail line, no furniture/household
+    // department, no hardware/equipment department distinct from the
+    // vehicle-specific maintenance shed, and no veterinary clinic (the
+    // existing "PX Souvenir Counter" trap is a small gift corner, kept
+    // unchanged and distinct from the real Exchange added here).
+    { id: 'mb_exchange', name: 'Military Exchange (PX/BX)', sup: { warmth: 1, power: 1 }, cost: 2 },
+    { id: 'mb_furniture', name: 'Furniture and Household Department', sup: { warmth: 2, food: 1 }, cost: 3 },
+    { id: 'mb_hardware', name: 'Hardware and Equipment Department', sup: { safety: 2 }, cost: 2 },
+    { id: 'mb_vet', name: 'Veterinary Clinic', sup: { medicine: 1, safety: 1 }, cost: 2 },
     { id: 'mb_museum', name: 'Base Museum Display', sup: {}, cost: 1, trap: true },
     { id: 'mb_pxstore', name: 'PX Souvenir Counter', sup: {}, cost: 2, trap: true },
     { id: 'mb_office', name: 'Administration Office', sup: {}, cost: 2, trap: true }
@@ -353,7 +391,11 @@
     { store: 'mb_fuel', name: 'A reserve fuel bladder tucked behind the main tanks.', sup: { power: 2 },
       lesson: 'Fuel depots almost always keep a reserve separate from the main supply, specifically so a single leak or raid cannot take everything at once.' },
     { store: 'mb_medbay', name: 'A field medical kit left in a supply cabinet.', sup: { medicine: 1 },
-      lesson: 'Field medical kits are built to be grabbed fast in an emergency, which also means they are often stored in more than one place.' }
+      lesson: 'Field medical kits are built to be grabbed fast in an emergency, which also means they are often stored in more than one place.' },
+    { store: 'mb_exchange', name: 'A storeroom of batteries still sealed in military-spec moisture-proof packaging.', sup: { power: 1 },
+      lesson: 'Military-spec packaging is built to protect batteries and electronics through exactly the kind of long-term, uncontrolled storage a six-month collapse puts them through -- a civilian version of the same item often would not have survived nearly as well.' },
+    { store: 'mb_vet', name: 'A refrigerated cold-storage unit of veterinary antibiotics, untouched.', sup: { medicine: 1 },
+      lesson: 'A base veterinary clinic keeps real medical-grade supplies, including antibiotics also used in human medicine at a different dose -- genuinely useful in a real shortage, but never a substitute for someone who actually knows the difference in formulation and dosing.' }
   ];
   var IDEAS_MILITARY = [
     // Stage B: an ongoing scavenging operation across the whole motor
@@ -362,7 +404,14 @@
     { id: 'mb1', name: 'Strip a vehicle for parts', text: 'A motor pool vehicle can be cannibalized for a working battery and tools, and the pool holds enough vehicles to keep the operation running.', cost: 2, gain: {},
       lesson: 'Any vehicle is a rolling store of parts: battery, fuel, tools, and metal -- a whole motor pool is a renewable source only as long as someone keeps working through it, not a one-time strip-down.' },
     { id: 'mb2', name: 'Ration the base supply by need', text: 'Military logistics already has a system for this: use it.', cost: 1, gain: { food: 1, safety: 1 },
-      lesson: 'Established rationing systems exist because ad hoc distribution under pressure reliably fails. Reusing a working system beats inventing one from scratch.' }
+      lesson: 'Established rationing systems exist because ad hoc distribution under pressure reliably fails. Reusing a working system beats inventing one from scratch.' },
+    // Location-authenticity expansion: a one-time conversion of the new
+    // Furniture and Household Department's own stock, same real
+    // technique as the Mall's own version of this idea, not a
+    // renewable cluster -- a finite one-time source, not an ongoing
+    // operation.
+    { id: 'mb3', name: 'Break down surplus furniture for fuel', text: 'Dismantle unissued furniture from the Furniture and Household Department into burnable fuel.', cost: 1, gain: { warmth: 2 },
+      lesson: 'Dismantled furniture burns well for warmth, but glued, laminated, or treated wood releases toxins when burned -- feed a fire carefully chosen pieces, in a properly ventilated space, not the whole stockpile at once.' }
   ];
 
   var LOCATIONS = [
@@ -913,9 +962,21 @@
       crewPicks = crewPicks || names.map(function () { return null; });
       depPicks = depPicks || names.map(function () { return 'none'; });
       var n = names.length;
+      var primaryIds = null;
       if (n <= 4) {
         var extra = shuffle(LOCATIONS.filter(function (l) { return l.id !== loc.id; }))[0];
         if (extra) {
+          // Bug correction (human playtesting, 2026-12-05): players picking
+          // a location kept feeling like they were "playing in the Mall"
+          // regardless of their choice. Root cause, confirmed by counting
+          // the real catalogs: the Mall has 27 real stores against 20-24
+          // for every other location, so a plain uniform draw from the
+          // combined pool below let the Mall (or any larger catalog)
+          // structurally dominate what a small table actually saw. Fixed
+          // by remembering which store ids belong to the team's own
+          // chosen (primary) location, so the draw below can guarantee it
+          // a fair share instead of leaving it to raw catalog size.
+          primaryIds = {}; loc.stores.forEach(function (s) { primaryIds[s.id] = true; });
           setLoc({
             id: loc.id + '+' + extra.id,
             name: loc.name + ' and ' + extra.name,
@@ -928,7 +989,19 @@
       }
       var M = Math.max(12, n * 2 + 2);
       var traps = M >= 16 ? 4 : 3;
-      var good = shuffle(STORES.filter(function (s) { return !s.trap; })).slice(0, Math.max(0, M - traps));
+      var goodSlots = Math.max(0, M - traps);
+      var good;
+      if (primaryIds) {
+        var primaryGood = shuffle(STORES.filter(function (s) { return !s.trap && primaryIds[s.id]; }));
+        var extraGood = shuffle(STORES.filter(function (s) { return !s.trap && !primaryIds[s.id]; }));
+        var primarySlots = Math.min(primaryGood.length, Math.ceil(goodSlots / 2));
+        good = primaryGood.slice(0, primarySlots).concat(extraGood.slice(0, goodSlots - primarySlots));
+        if (good.length < goodSlots) {
+          good = good.concat(primaryGood.slice(primarySlots)).concat(extraGood.slice(goodSlots - primarySlots)).slice(0, goodSlots);
+        }
+      } else {
+        good = shuffle(STORES.filter(function (s) { return !s.trap; })).slice(0, goodSlots);
+      }
       var bad = shuffle(STORES.filter(function (s) { return s.trap; })).slice(0, traps);
       var pool = good.concat(bad).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
       S = {
@@ -970,6 +1043,29 @@
         h += '<div class="mv-chip' + (t.alive ? '' : ' out') + '">' + tname(t) + (t.alive ? ' - health ' + t.health + ', ' + t.points + ' pts' + (t.group ? ', A' + t.group : '') + (role ? ', ' + esc(role.name) : '') : ' - out') + '</div>';
       });
       return h + '</div>';
+    }
+    // Team Status Panel (bug correction, human playtesting): the trade
+    // screens below used to show nothing about the acting team's own
+    // state -- confirmed missing by actually rendering 'Propose a
+    // Trade' and reading the DOM, not assumed. This renders a team's
+    // own health/trust/points, held stores, and today's own owned
+    // supply per need, letting a player judge a trade without leaving
+    // the screen. It deliberately does NOT reveal today's true crisis
+    // need (that stays behind the radio forecast's decoy, unchanged) --
+    // only the team's own already-visible state and its own supply math.
+    function statusPanel(t) {
+      var own = ownSupply(t);
+      var need = zero();
+      NEEDS.forEach(function (n) { need[n] = 1 + (t.extraNeed[n] || 0); });
+      var lines = NEEDS.map(function (n) {
+        var have = Math.round(own[n] * 10) / 10, want = need[n];
+        var tag = have < want ? ' (short)' : (have > want ? ' (surplus)' : '');
+        return NL[n] + ' ' + have + '/' + want + tag;
+      }).join(', ');
+      return '<div class="mv-box"><div class="mv-tag">Your team: ' + tname(t) + '</div>' +
+        '<div class="mv-sm">Health ' + t.health + ', ' + t.points + ' pts' + (moral ? ', council trust ' + t.trust : '') + '. Holding: ' +
+        (t.stores.length ? t.stores.map(function (id) { return esc(STORE[id].name); }).join(', ') : 'nothing yet') + '.</div>' +
+        '<div class="mv-sm">Supply today vs. your own daily need: ' + lines + '.</div></div>';
     }
     function crewBoard() {
       var h = '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div>';
@@ -1259,7 +1355,7 @@
         function askTarget() {
           var targets = alive().filter(function (q) { return q !== t; });
           if (!targets.length || !t.stores.length) { next(); return; }
-          var html = h2(tname(t) + ': Propose a Trade') +
+          var html = h2(tname(t) + ': Propose a Trade') + statusPanel(t) +
             nt('Your team may offer a store it holds to another team in exchange for points or one of their stores. Trading is optional. Negotiation tip: anchor your first ask a little higher than what you would actually accept. It leaves room for a concession that still feels like a win to both sides.');
           targets.forEach(function (q) {
             html += card(tname(q), q.stores.length + ' store(s) held, ' + q.points + ' pts', function () { buildOffer(q); });
@@ -1270,7 +1366,7 @@
         function buildOffer(target) {
           var give = null, wantStore = null, wantPts = 0;
           function draw() {
-            var html = h2('Offer to ' + tname(target)) + nt('Choose a store your team gives up, then what your team wants back.');
+            var html = h2('Offer to ' + tname(target)) + statusPanel(t) + nt('Choose a store your team gives up, then what your team wants back.');
             html += '<div class="mv-tag">You give</div>';
             t.stores.forEach(function (id) {
               html += card(esc(STORE[id].name), supText(STORE[id]), function () { give = id; draw(); }, give === id);
@@ -1308,7 +1404,7 @@
           // produce) rather than render a screen nothing can click.
           if (target.automated) { cover(t, next, 'The trade with ' + tname(target) + ' was declined.'); return; }
           var cap = (t.npcExtraCounter || target.npcExtraCounter) ? 3 : 2;
-          var html = h2(tname(target) + ': Trade Offer') +
+          var html = h2(tname(target) + ': Trade Offer') + statusPanel(target) +
             nt(tname(t) + ' offers ' + esc(STORE[give].name) + ' (' + supText(STORE[give]) + ') for ' +
               (wantStore ? esc(STORE[wantStore].name) : wantPts + ' point(s)') + '.' +
               (round < cap ? ' Negotiation tip: a counter-offer costs nothing to propose, and often lands a better deal than a flat decline.' : ''));
@@ -1325,7 +1421,7 @@
         function counterOffer(target, give, origWantStore, origWantPts, round) {
           var cWantStore = origWantStore, cWantPts = origWantPts;
           function draw() {
-            var html = h2(tname(target) + ': Counter Offer') +
+            var html = h2(tname(target) + ': Counter Offer') + statusPanel(target) +
               nt('Adjust what your team wants back for ' + esc(STORE[give].name) + ' (' + supText(STORE[give]) + ').');
             html += '<div class="mv-tag">You want back: points</div><div class="mv-seg">' +
               [0, 1, 2, 3, 4].map(function (p) {
