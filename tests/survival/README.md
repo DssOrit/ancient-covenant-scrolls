@@ -18,6 +18,30 @@ node tests/survival/core-loop-smoke.js
 
 Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
 
+### Running the whole suite (Stage G)
+
+`run-all.js` is the single committed entry point for every file in this
+directory — use it instead of hand-writing a shell loop each round:
+
+```
+node tests/survival/run-all.js                       # every file, once
+node tests/survival/run-all.js --runs=2               # twice back to back,
+                                                        # to catch a
+                                                        # transient/probabilistic
+                                                        # failure a single
+                                                        # run can miss
+node tests/survival/run-all.js --filter=accessibility  # only matching files
+```
+
+A handful of files have their own internal retry budget for a
+low-probability game state (see their own comments) and can legitimately
+take several minutes on a slow run. `run-all.js` gives those files a
+longer timeout via its own `SLOW_FILE_TIMEOUTS` map rather than raising
+the default for every file — if a future file needs the same treatment,
+confirm its real standalone duration first (time it with no timeout) before
+adding it there, the same way `stage-d-rewards-progression.js`'s 600000ms
+entry was set from a measured 450-second clean run, not a guess.
+
 ## What each test covers
 
 - `def001-regression.js` — the stale-handler double-click defect (DEF-001):
@@ -220,6 +244,23 @@ Each script prints `PASS` or `FAIL` lines and exits non-zero on failure.
   matches nothing anywhere, which reliably suppresses Stage C/5's
   random location-challenge gate for scenarios this file isn't testing
   that against).
+
+- `statistical-balance-sweep.js` — Stage G (expanded statistical
+  testing): plays many complete, naturally-random Single Player games
+  (1 human team walked through only safe default choices, against 1
+  automated opponent) across all six locations, in both Strategy and
+  Moral Mode, and checks the structural invariants that must hold no
+  matter how the day's random crises, events, and NPC initiative rolls
+  land — every game actually reaches a real outcome screen (none
+  stalls), zero page errors, every team's final health stays within
+  [0,10], every score parses as a real number, Moral Mode's council
+  trust stays in a sane range. This is deliberately not a game-balance
+  test: it never asserts a location should win at any particular rate
+  (per-location win counts are logged as `INFO`, not asserted on) —
+  only that nothing crashes, stalls, or produces an out-of-bounds value,
+  regardless of which of the many possible random paths a game takes.
+- `run-all.js` — Stage G: the suite's own committed runner (see
+  "Running the whole suite" above), not a test of the engine itself.
 
 Add new scenarios here as new systems are built, per the project's
 "no committed regression suite = incomplete" standard. Do not let these
