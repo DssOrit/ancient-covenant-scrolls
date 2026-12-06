@@ -10,9 +10,13 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 - This round's work (correcting a false "Implemented, verified" ledger
   claim + fixing the real first-player-only location-pick bug it
   concealed + folding Location Selection into the guided setup sequence,
-  plan Section 9) is on branch `claude/survival-location-select-fix-1796579137`,
-  commit `0165be0`, pushed and open as **PR #1305** — not yet merged.
-  Bumps cache to `acr-solar-v129` / `loadplay-v91`.
+  plan Section 9) was shipped as **PR #1305**, merge commit
+  `af89aa58a593af31c60f7a1ab3dadc9e28bbb792`. Verified via `gh api`:
+  `merged: true`, `merged_by: DssOrit`.
+- **Round 7**: Three Location-Set Configurations (plan Section 2 & 3)
+  is on a fresh branch from that point, pending commit at the time of
+  this note — pushed and opened as a PR in the same turn. Bumps cache
+  to `acr-solar-v130` / `loadplay-v92`.
 - Backup before any edit: `backup/2026-12-06-acr-solar-v128-loadplay-v90-pre-location-fix`,
   SHA `b8d62f731760f7342da3707cfadb1c2ca2106051` (= PR #1304's merge
   commit, verified matching `origin/main`).
@@ -362,20 +366,89 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 - Bumped cache to `acr-solar-v129` / `loadplay-v91`. Re-verified
   `Solar/mall-engine.js` and `LoadPlay/mall-engine.js` byte-identical
   and both pass `node --check`, same for both `sw.js` files.
+- User confirmed PR #1305 merged (confirmed via `gh api`: `merged:
+  true`, `merged_by: DssOrit`).
+
+## Built today, continued (round 7: three location-set configurations)
+- User re-sent the standing unlock phrase ("Fix solar & LoadPlay but
+  first backup → confirm no-break-risk → fix → send merge link)")
+  without naming a feature. Proceeded on **"Three location-set
+  configurations (Single / Multiple / Random)"** (plan Section 2 & 3)
+  -- the last remaining well-scoped Phase 1 item. Deliberately did
+  NOT pick plan Section 6's "all-teams-at-once day restructuring"
+  (the plan's own text calls that "the single largest piece of this
+  whole plan to build... changes the engine's own turn-sequencing
+  model"); disclosed this choice to the user rather than silently
+  starting it under the standing phrase.
+- **Backup before any edit**: `backup/2026-12-06-acr-solar-v129-loadplay-v91-pre-location-sets`,
+  SHA `af89aa58a593af31c60f7a1ab3dadc9e28bbb792` (= PR #1305's merge
+  commit, verified matching `origin/main`).
+- Built a "Location Set" choice on `setup()`: **Single** (every team
+  shares one host-picked location, competing over its one store
+  catalog via the already-existing exclusive per-store claim --
+  `locationSelectPhase()` bypasses the per-team pick loop entirely for
+  this mode); **Multiple** (the default -- toggle buttons let the host
+  narrow the 6 real locations to a chosen subset of 2 or more, minimum
+  of 2 enforced by disabling the last two still-checked buttons;
+  leaving every one checked reproduces the prior unconditional default
+  exactly, so a host who never touches this box sees zero change);
+  **Random** (the game narrows the set itself the same way, to a
+  randomly-sized 2-6 subset, computed fresh each game). `begin()`'s
+  `unclaimedLocIds`/explore-cost computation now scopes to whichever
+  pool is active (empty in Single mode, since nothing is ever left to
+  explore there) via a new `activeLocIds` parameter -- the pre-existing
+  `forcedLocationPicks` test-only path deliberately does not pass it,
+  preserving its exact prior behavior (every real location not
+  forced-picked stays explorable) since that path predates this
+  feature and has nothing to do with it.
+- Added a safety case the plan's spec didn't address: a host-chosen or
+  randomly-sized pool can be smaller than the team count (as few as 2
+  locations with up to 4 teams). Extra teams beyond the pool's size now
+  share an already-picked pool location rather than falling back to an
+  arbitrary location outside the configured set -- reusing the same
+  exclusive per-store claim that already makes Single mode's full
+  sharing work correctly.
+- Live-tested all three modes against the real engine via Playwright
+  before writing a dedicated test file: Multiple's checkbox toggling
+  and minimum-2 enforcement; Single mode's Day 1 header showing one
+  shared location for every team; Random mode narrowing to a visibly
+  smaller card set on the pick screen. Zero page errors in any probe.
+- Wrote `tests/survival/location-set-config.js` (4 parts, run against
+  the real engine): Multiple mode's default-all-checked state, the
+  minimum-2 lock, and that the per-team pick screen only ever offers
+  the checked subset; Single mode skips the per-team pick screen
+  entirely, both teams land on the same location, and no "Explore"
+  option is ever offered; Random mode narrows to a consistent 2-6
+  location pool shown identically to every team's own pick screen;
+  Single Player + Single mode puts the human and the automated
+  opponent at the same shared location. Caught and fixed two of my own
+  test-authoring bugs via live debugging before trusting the file: a
+  missing "Start the Shelter" (crew-screen) handler in a shared
+  `toDayScreen()` helper, and a miscounted regex in the Single Player
+  assertion (the Day 1 header's own line also contains "- The Mall",
+  so counting raw occurrences over-counted by one).
+- **Full two-run regression suite** (26 files, including the new
+  test), run as a single tracked foreground-background Bash call this
+  time (not the detached-`&` pattern from an earlier round) so the
+  completion notification could be trusted directly: `files=26 runs=2
+  total_fail=0`.
+- Bumped cache to `acr-solar-v130` / `loadplay-v92`. Re-verified
+  `Solar/mall-engine.js` and `LoadPlay/mall-engine.js` byte-identical
+  and both pass `node --check`, same for both `sw.js` files.
 
 ## Outstanding / blocking
-- **This round's PR (location-selection correction + guided-setup
-  fold-in) is open, not merged.** Waiting on the owner to review and
-  merge via GitHub.
-- **"Three location-set configurations (Single / Multiple / Random)"**
-  (plan Section 2 & 3) remains unbuilt -- flagged explicitly in the
-  ledger this round, not in scope for this fix (which addressed the
-  first-player-only pick bug and the guided-setup ordering, not this
-  separate sub-requirement).
+- **This round's PR (Three Location-Set Configurations) is open, not
+  merged.** Waiting on the owner to review and merge via GitHub.
+- **Plan Section 6's "all-teams-at-once day restructuring"** is the
+  last major undone Phase 1 item, explicitly flagged by the plan
+  itself as the single largest, riskiest piece in the whole document
+  (it changes the engine's own turn-sequencing model). Deliberately
+  not started under a generic standing phrase -- would need its own
+  explicit go-ahead once the owner has seen this flagged plainly.
 - The Game Master Dashboard's own "Controls" sub-feature (pause/resume,
   restore an interrupted session, assign/randomize team order, review
-  history) remains parked from last round, not yet raised back to the
-  user for a decision on whether it's wanted.
+  history) remains parked from an earlier round, not yet raised back
+  to the user for a decision on whether it's wanted.
 - The owner's "systematically complete the outstanding requirements"
   directive stands. Remaining known items: Section 8's opening
   momentum resequencing and decision feedback presentation; the
@@ -386,11 +459,11 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   Rule 39 before any engine file is touched.
 
 ## Pending / parked
-- Same full list as before, with Independent Game Master Dashboard now
-  merged and this round's location-selection fix shipped (pending
-  merge). Both items named above under Outstanding/blocking (the
-  location-set configurations sub-requirement, the GM Dashboard's
-  Controls sub-feature) are the newest additions to this list.
+- Same full list as before, with the location-selection fix now merged
+  and this round's three-location-set-configurations work shipped
+  (pending merge). The all-teams-at-once day restructuring (named
+  above under Outstanding/blocking) is the newest and largest item on
+  this list -- flagged plainly rather than started.
 
 ## Capability gaps in this session
 - **New this round**: a background wait-wrapper (`while pgrep ...; do
@@ -423,10 +496,15 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   Dashboard round's edits.
 - `backup/2026-12-06-acr-solar-v128-loadplay-v90-pre-location-fix` —
   SHA `b8d62f731760f7342da3707cfadb1c2ca2106051` (= PR #1304's merge
+  commit), verified matching `origin/main` before the location-
+  selection fix round's edits.
+- `backup/2026-12-06-acr-solar-v129-loadplay-v91-pre-location-sets` —
+  SHA `af89aa58a593af31c60f7a1ab3dadc9e28bbb792` (= PR #1305's merge
   commit), verified matching `origin/main` before this round's edits.
 
 ## Today's commit log (this window)
 ```
+af89aa5 Merge pull request #1305 from DssOrit/claude/survival-location-select-fix-1796579137
 b8d62f7 Merge pull request #1304 from DssOrit/claude/survival-gm-dashboard-1796526330
 8960f69 Merge pull request #1303 from DssOrit/claude/survival-reward-punishment-1796522525
 59201ff Session notes: 2026-12-06 update (PR #1303)
@@ -437,8 +515,7 @@ a2ff5ae Merge pull request #1302 from DssOrit/claude/survival-rotating-roles-179
 c4f3480 Survival: Master Requirements Ledger reconciliation + balance investigation
 4b1ce06 Merge pull request #1300 from DssOrit/claude/survival-multi-location-ownership-1796507129
 ```
-PR #1300, #1301, #1302, #1303, and #1304 merged (confirmed via
-`gh api`: `merged_by: DssOrit` for all five). **PR #1305 (this round's
-location-selection fix), open on branch
-`claude/survival-location-select-fix-1796579137`, not yet merged into
-`main`.**
+PR #1300, #1301, #1302, #1303, #1304, and #1305 merged (confirmed via
+`gh api`: `merged_by: DssOrit` for all six). **This round's PR (Three
+Location-Set Configurations), open on a fresh branch from PR #1305's
+merge, not yet merged into `main`.**

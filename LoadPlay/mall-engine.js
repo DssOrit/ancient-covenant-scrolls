@@ -749,6 +749,21 @@
     // needs no human overseer); never occupies a team slot, and the
     // game is always fully playable with this left off.
     var gameMasterMode = false;
+    // Three location-set configurations (plan section 2 & 3): 'single'
+    // (every team shares the one host-picked location, competing over
+    // its one store pool -- the pre-Multiple-Ownership game, kept as an
+    // explicit opt-in rather than the silent default it used to be),
+    // 'multiple' (the default: the host may narrow the 6 real locations
+    // down to a chosen subset of 2 or more; every team still picks its
+    // own independently from within that subset, exactly as today),
+    // 'random' (the game narrows the subset itself, same as 'multiple'
+    // otherwise). locationSetIds is the host's chosen subset for
+    // 'multiple' (defaults to all 6, so leaving every checkbox checked
+    // reproduces today's exact behavior); singleLocId is the host's
+    // chosen shared location for 'single'.
+    var locationSetMode = 'multiple';
+    var locationSetIds = LOCATIONS.map(function (l) { return l.id; });
+    var singleLocId = LOCATIONS[0].id;
     var S = null;
 
     var loc = LOCATIONS[0];
@@ -906,6 +921,7 @@
       var html = h2('How to Play') +
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
         '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 4 human teams of 1 to 3 players set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. After that, every team -- in a freshly randomized order -- independently picks its own location from whichever ones are still unclaimed, so no team is stuck with someone else\'s random pick. In Single Player, one human team plays instead against 1 to 3 automated teams, run on traditional programmed logic, never an AI service -- Alliances is skipped, since an alliance with your own opponent has no meaning, but the same independent location pick still applies. The game runs for ' + DAYS + ' days.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Location Set</div><div class="mv-sm">Before teams pick, choose how many real locations are in play this game. Single Location puts every team at the same one place, competing over its one set of stores. Multiple Locations (the default) lets the host narrow the 6 real locations down to a chosen subset of 2 or more -- leave every one checked for the full original set. Random Locations has the game narrow the set itself the same way. Whichever is chosen, every team still picks its own location independently, exactly as described above.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Team Roles</div><div class="mv-sm">On a team of 2 or 3 players, every player holds a rotating responsibility each day -- Team Leader, Resource Manager, Operations Specialist -- shown together with every other team\'s on the day\'s Morning Briefing and again at your own team\'s Planning huddle before your turn. Roles rotate daily so the same player never carries the same job every time, and they organize who leads what -- they never block an action. A 1-player team (and every automated team) has nothing to rotate, since one player already holds every role.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Game Master Dashboard</div><div class="mv-sm">Multiplayer games may turn on an optional Game Master, who never holds a team slot and is never required. When on, a Game Master Dashboard button appears on each day\'s own intro screen -- a read-only look at every team\'s health, points, holdings, roles, and whether they have claimed yet today, plus a couple of announcements that can be spoken aloud to the whole table. It never shows a secret store policy or an in-progress trade offer, and nothing on it can be changed.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div><div class="mv-sm">A crew specialist does not play the game, but lends the team a lasting skill (a doctor adds medicine every day, an officer searches for free, a lawyer gets an extra round of counter-offers, and so on). Dependents, like a child, an elderly team member, or a pregnant team member, do not play either, but raise what the team actually needs to survive, every single day, whether or not that need is the day\'s named crisis.</div></div>' +
@@ -943,6 +959,33 @@
         btn('Remove Team', function () { TEAMS.pop(); setup(); }, 'alt', TEAMS.length <= 2) +
         btn('Add Team', function () { TEAMS.push({ name: 'Team ' + (TEAMS.length + 1), size: 2 }); setup(); }, 'alt', TEAMS.length >= 4) + '</div>' +
         '<div class="mv-sm mv-ctr" style="margin:6px 0;">' + TEAMS.length + ' teams, ' + tot + ' players. Each team will choose its own location next. One iPad is passed from team to team.</div>' +
+        // Three location-set configurations (plan section 2 & 3).
+        // 'multiple' with every location still checked reproduces
+        // today's exact default behavior -- no regression for a host
+        // who never touches this box.
+        '<div class="mv-box"><div class="mv-tag">Location Set</div>' +
+        '<div class="mv-row">' +
+        ['single', 'multiple', 'random'].map(function (m) {
+          var lbl = m === 'single' ? 'Single Location' : (m === 'multiple' ? 'Multiple Locations' : 'Random Locations');
+          return btn(lbl, function () { locationSetMode = m; setup(); }, locationSetMode === m ? '' : 'alt');
+        }).join('') + '</div>' +
+        (locationSetMode === 'single'
+          ? '<div class="mv-sm" style="margin:4px 0;">Every team shares this one place and competes over its one set of stores.</div>' +
+            '<div class="mv-row"><select class="mv-sel" aria-label="Shared location" onchange="MallEngine.h(' + act(function (v) { singleLocId = v; setup(); }) + ',this.value)">' +
+            LOCATIONS.map(function (l) { return '<option value="' + l.id + '"' + (singleLocId === l.id ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select></div>'
+          : locationSetMode === 'multiple'
+            ? '<div class="mv-sm" style="margin:4px 0;">Choose which locations are in play this game (at least 2). Every team still picks its own, independently, from only these.</div>' +
+              '<div class="mv-row" style="flex-wrap:wrap;">' + LOCATIONS.map(function (l) {
+                var on = locationSetIds.indexOf(l.id) !== -1;
+                var lockedOn = on && locationSetIds.length <= 2;
+                return btn((on ? '✓ ' : '') + esc(l.name), function () {
+                  if (on) { if (locationSetIds.length > 2) locationSetIds = locationSetIds.filter(function (id) { return id !== l.id; }); }
+                  else locationSetIds = locationSetIds.concat([l.id]);
+                  setup();
+                }, on ? '' : 'alt', lockedOn);
+              }).join('') + '</div>'
+            : '<div class="mv-sm" style="margin:4px 0;">The game will randomly choose which locations are in play this game. Every team still picks its own, independently, from only those.</div>') +
+        '</div>' +
         '<div class="mv-row">' + btn('How to Play', function () { rules(setup); }, 'alt') + btn('Achievements and Field Notes', function () { achievementsScreen(setup); }, 'alt') + '</div>' +
         // Independent Game Master Dashboard (plan section 4, Shared-
         // Device half): optional, off by default, never a team slot --
@@ -1082,9 +1125,38 @@
         names.forEach(function (nm, i) { forcedPickedByIdx[i] = opts.forcedLocationPicks[i]; });
         var forcedPickedIds = [];
         names.forEach(function (nm, i) { if (forcedPickedIds.indexOf(forcedPickedByIdx[i]) === -1) forcedPickedIds.push(forcedPickedByIdx[i]); });
+        // No activePool passed here on purpose -- this test-only path
+        // predates the location-set feature and must keep its exact
+        // prior behavior (every real location not forced-picked stays
+        // explorable), not be scoped to any configured subset.
         begin(names, groups, crewPicks, depPicks, automatedFlags, forcedPickedIds, forcedPickedByIdx);
         return;
       }
+      // Three location-set configurations (plan section 2 & 3). 'single'
+      // bypasses this whole per-team pick entirely -- every team already
+      // shares the one host-picked location, competing over its one
+      // store pool via the same exclusive per-store claim every other
+      // mode already uses. 'multiple'/'random' both narrow LOCATIONS
+      // down to a pool (the host's own checked subset, or one the game
+      // picks itself) that the per-team pick below then runs across,
+      // instead of always all 6.
+      if (locationSetMode === 'single') {
+        var sharedId = singleLocId || LOCATIONS[0].id;
+        var sharedByIdx = {};
+        names.forEach(function (nm, i) { sharedByIdx[i] = sharedId; });
+        begin(names, groups, crewPicks, depPicks, automatedFlags, [sharedId], sharedByIdx, [sharedId]);
+        return;
+      }
+      var pool = LOCATIONS;
+      if (locationSetMode === 'multiple') {
+        pool = LOCATIONS.filter(function (l) { return locationSetIds.indexOf(l.id) !== -1; });
+        if (pool.length < 2) pool = LOCATIONS;
+      } else if (locationSetMode === 'random') {
+        var minSize = Math.min(6, Math.max(2, names.length));
+        var size = minSize + Math.floor(Math.random() * (6 - minSize + 1));
+        pool = shuffle(LOCATIONS).slice(0, size);
+      }
+      var poolIds = pool.map(function (l) { return l.id; });
       var pickedByIdx = {};
       var claimed = {};
       var order = [];
@@ -1094,10 +1166,21 @@
         if (!order.length) { finish(); return; }
         var i = order.shift();
         var isAuto = !!(automatedFlags && automatedFlags[i]);
-        var size = isAuto ? 1 : ((TEAMS[i] && TEAMS[i].size) || 1);
-        coverPlain(names[i], size, isAuto, function () {
-          var available = LOCATIONS.filter(function (l) { return !claimed[l.id]; });
-          if (!available.length) { pickedByIdx[i] = loc.id; next(); return; } // safety only: team count never exceeds the 6 locations
+        var size2 = isAuto ? 1 : ((TEAMS[i] && TEAMS[i].size) || 1);
+        coverPlain(names[i], size2, isAuto, function () {
+          var available = pool.filter(function (l) { return !claimed[l.id]; });
+          if (!available.length) {
+            // The pool is smaller than the team count (a host-chosen or
+            // randomly-sized 'multiple'/'random' pool can be as small as
+            // 2 even with up to 4 teams) -- extra teams share an
+            // already-picked pool location rather than falling outside
+            // the configured set entirely. Sharing is already how
+            // 'single' mode works (several teams, one location, the
+            // normal exclusive per-store claim settles who gets what).
+            pickedByIdx[i] = shuffle(pool)[0].id;
+            next();
+            return;
+          }
           if (isAuto) {
             var pick = shuffle(available)[0];
             pickedByIdx[i] = pick.id; claimed[pick.id] = true;
@@ -1106,7 +1189,7 @@
           }
           var html = h2(esc(names[i]) + ': Choose Your Location') +
             nt('Pick the location your team will call home for this shelter. Every team gets its own independent pick -- already-claimed locations are shown but cannot be picked again.');
-          LOCATIONS.forEach(function (l) {
+          pool.forEach(function (l) {
             if (claimed[l.id]) {
               var ownerIdx = null;
               Object.keys(pickedByIdx).forEach(function (k) { if (pickedByIdx[k] === l.id) ownerIdx = k; });
@@ -1124,21 +1207,30 @@
       function finish() {
         var pickedIds = [];
         names.forEach(function (nm, i) { if (pickedIds.indexOf(pickedByIdx[i]) === -1) pickedIds.push(pickedByIdx[i]); });
-        begin(names, groups, crewPicks, depPicks, automatedFlags, pickedIds, pickedByIdx);
+        begin(names, groups, crewPicks, depPicks, automatedFlags, pickedIds, pickedByIdx, poolIds);
       }
       next();
     }
 
-    function begin(names, groups, crewPicks, depPicks, automatedFlags, pickedIds, pickedByIdx) {
+    function begin(names, groups, crewPicks, depPicks, automatedFlags, pickedIds, pickedByIdx, activeLocIds) {
       crewPicks = crewPicks || names.map(function () { return null; });
       depPicks = depPicks || names.map(function () { return 'none'; });
       var n = names.length;
       var unclaimedLocIds = [];
-      if (pickedIds && pickedIds.length > 1) {
+      // activeLocIds (the location-set config's own pool, when given)
+      // scopes "what's left to explore" to that pool rather than every
+      // real location -- 'single' mode passes just its one shared id,
+      // so nothing is ever left unclaimed to explore; 'multiple'/
+      // 'random' pass their own narrowed pool. Omitted entirely (the
+      // forcedLocationPicks test-only path, and any future call site
+      // that doesn't know about this feature) falls back to every real
+      // location, exactly as this always worked before.
+      var explorePool = activeLocIds ? LOCATIONS.filter(function (l) { return activeLocIds.indexOf(l.id) !== -1; }) : LOCATIONS;
+      if (pickedIds && pickedIds.length >= 1) {
         var merged = locById(pickedIds.join('+'));
         if (merged) {
           setLoc(merged);
-          unclaimedLocIds = LOCATIONS.filter(function (l) { return pickedIds.indexOf(l.id) === -1; }).map(function (l) { return l.id; });
+          unclaimedLocIds = explorePool.filter(function (l) { return pickedIds.indexOf(l.id) === -1; }).map(function (l) { return l.id; });
         }
       }
       // Multiple Location Ownership: a team can only see/claim from the
