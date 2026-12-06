@@ -437,7 +437,7 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   and both pass `node --check`, same for both `sw.js` files.
 
 ## Outstanding / blocking
-- **This round's PR (Three Location-Set Configurations) is open, not
+- **PR #1306 (Three Location-Set Configurations) is open, not
   merged.** Waiting on the owner to review and merge via GitHub.
 - **Plan Section 6's "all-teams-at-once day restructuring"** is the
   last major undone Phase 1 item, explicitly flagged by the plan
@@ -516,6 +516,7 @@ c4f3480 Survival: Master Requirements Ledger reconciliation + balance investigat
 4b1ce06 Merge pull request #1300 from DssOrit/claude/survival-multi-location-ownership-1796507129
 ```
 PR #1300, #1301, #1302, #1303, #1304, and #1305 merged (confirmed via
-`gh api`: `merged_by: DssOrit` for all six). **This round's PR (Three
-Location-Set Configurations), open on a fresh branch from PR #1305's
-merge, not yet merged into `main`.**
+`gh api`: `merged_by: DssOrit` for all six). **PR #1306 (Three
+Location-Set Configurations), open on branch
+`claude/survival-location-sets-1796588831`, not yet merged into
+`main`.**
