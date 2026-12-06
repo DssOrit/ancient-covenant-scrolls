@@ -55,8 +55,7 @@ async function run() {
   // --- Part 1: 3-player team, role rotation across 3 days ---
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T', forcedCrewPicks: ['lawyer', 'lawyer'], forcedDepPicks: ['none', 'none'] });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Mall');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await (page.locator('select.mv-sel').nth(0)).selectOption('3');
     // TEAMS never drops below 2 (Remove Team is disabled at the floor), so Team 2 stays at its default size -- irrelevant to this check, which only reads Team 1's own pass-the-iPad screen.
@@ -108,8 +107,7 @@ async function run() {
   // --- Part 2: 2-player team, extra role alternates daily ---
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T', forcedCrewPicks: ['lawyer', 'lawyer'], forcedDepPicks: ['none', 'none'] });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Mall');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await page.waitForSelector('text=Add Team', { timeout: 8000 });
     // Default team size is already 2 -- no selector change needed.
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
@@ -127,8 +125,7 @@ async function run() {
   // --- Part 3: 1-player team shows no role note, nothing to rotate ---
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T', forcedCrewPicks: ['lawyer', 'lawyer'], forcedDepPicks: ['none', 'none'] });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Mall');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await (page.locator('select.mv-sel').nth(0)).selectOption('1');
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
@@ -146,8 +143,7 @@ async function run() {
   // --- Part 4: Single Player (automated opponent) is unaffected -- no role note for an automated team, and it still plays a full game ---
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Mall');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await page.waitForSelector('text=Single Player', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Single Player');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });

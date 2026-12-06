@@ -29,7 +29,7 @@
 // same evidentiary bar every other specialist gets here; it does not
 // additionally prove the Moral-Mode trust path or a specific raid
 // outcome. Recorded as a standing NPC-development gap in the report.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 const DAYS = 8;
 const FILLER_NEED = { water: 1 };
@@ -239,14 +239,17 @@ async function run() {
     for (let attempt = 0; attempt < 25 && !r; attempt++) {
       const { page, errors } = await newEnginePage(browser, opts);
       lastErrors = errors;
-      await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-      await clickFirst(page, '.mv-card', 'The Boarding School');
       await page.waitForSelector('text=Add Team', { timeout: 8000 });
       await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
       await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
       await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
       await page.waitForSelector('text=Your Crew', { timeout: 8000 });
       await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+      // forcedCrewPicks always puts the specialist under test on Team 1
+      // (index 0) -- pin Team 1 to The Boarding School specifically,
+      // since location-pick order is now randomized independently of
+      // crew assignment and of claim-turn order.
+      await resolveTeamLocations(page, { 'Team 1': 'The Boarding School' });
 
       let attemptResult;
       try {

@@ -15,14 +15,14 @@
 // all) is completely unaffected by any of this.
 const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
 
-async function playUntil(page, isDone) {
+async function playUntil(page, isDone, wantLoc) {
   let guard = 0, body = '';
   while (guard++ < 400) {
     body = await page.locator('.mv').innerText();
     if (isDone(body)) return { body: body, stalled: false, unrecognized: false };
     if (await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()) { await clickFirst(page, 'button.mv-btn', 'Open the Claim Round'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
-    if (await handleLocationSelect(page)) continue;
+    if (await handleLocationSelect(page, wantLoc)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }
@@ -49,8 +49,6 @@ async function run() {
   // automated team's own turns. ---
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Boarding School');
     await page.waitForSelector('text=Single Player', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Single Player');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });
@@ -60,7 +58,7 @@ async function run() {
 
     let sawAutomatedClaim = false, reachedEnd = false, anyStall = false, anyUnrecognized = false;
     for (let day = 0; day < 10; day++) {
-      const r = await playUntil(page, (b) => /^Reckoning: Day \d+/m.test(b) || /Survives and Wins|No Survivors|The Shelter Falls/m.test(b));
+      const r = await playUntil(page, (b) => /^Reckoning: Day \d+/m.test(b) || /Survives and Wins|No Survivors|The Shelter Falls/m.test(b), 'The Boarding School');
       if (r.stalled) { anyStall = true; break; }
       if (r.unrecognized) { anyUnrecognized = true; break; }
       if (/Survives and Wins|No Survivors|The Shelter Falls/m.test(r.body)) { reachedEnd = true; break; }
@@ -92,8 +90,7 @@ async function run() {
   // --- Part 2: ordinary Multiplayer (no automated team) is unaffected. ---
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Boarding School');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
     await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
@@ -101,7 +98,7 @@ async function run() {
     const crewBody = await page.locator('.mv').innerText();
     expect(!/Automated Opponent/.test(crewBody) && !/\(automated\)/.test(crewBody), 'an ordinary Multiplayer game has no automated team');
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
-    const r = await playUntil(page, (b) => /^Reckoning: Day \d+/m.test(b));
+    const r = await playUntil(page, (b) => /^Reckoning: Day \d+/m.test(b), 'The Boarding School');
     expect(!r.stalled && !r.unrecognized, 'ordinary Multiplayer runs its normal day-1 loop without any new stall or unrecognized screen');
     expect(/^Reckoning: Day 1/m.test(r.body), 'ordinary Multiplayer still reaches day 1 reckoning, unaffected by the Single Player addition');
     expect(errors.length === 0, 'Multiplayer regression run: no page errors (' + JSON.stringify(errors) + ')');

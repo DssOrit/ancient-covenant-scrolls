@@ -55,7 +55,7 @@
 // Hotel's dependency check here asserts its baseline (-1) note
 // instead, and the escalation path is still proven by the other four
 // locations.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 const DAYS = 8;
 function forcedCrisisZero() {
@@ -217,14 +217,17 @@ async function run() {
       };
       const { page, errors } = await newEnginePage(browser, opts);
       try {
-        await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-        await clickFirst(page, '.mv-card', loc.card);
         await page.waitForSelector('text=Add Team', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
         await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
         await page.waitForSelector('text=Your Crew', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+        // Team 1 specifically, pinned: playToReckoning()'s own claim
+        // logic below only ever claims on "Team 1: Claim Stores", and
+        // location-pick order is now randomized independently of which
+        // team that turns out to be.
+        await resolveTeamLocations(page, { 'Team 1': loc.card });
 
         const found = {};
         let abort = false;

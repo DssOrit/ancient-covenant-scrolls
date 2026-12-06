@@ -36,7 +36,7 @@
 // every time, and reports (without failing the run) how many of the
 // other three also fired, so the real rate is visible rather than
 // asserted away.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, resolveTeamLocations } = require('./_harness.js');
 
 async function clickCardContaining(page, text) {
   const card = page.locator('.mv-card:not(.taken)', { hasText: text }).first();
@@ -88,14 +88,18 @@ async function humanClaim(page, day, covered) {
 }
 
 async function playOneRun(page) {
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Boarding School');
   await page.waitForSelector('text=Single Player', { timeout: 8000 });
   await page.locator('select.mv-sel').last().selectOption('3');
   await clickFirst(page, 'button.mv-btn', 'Single Player');
   await page.waitForSelector('text=Your Crew', { timeout: 8000 });
   const crewBody = await page.locator('.mv').innerText();
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  // forcedCrewPicks always puts the Farmer (and so the human team,
+  // always Team 1 in Single Player) at index 0 -- pin Team 1 to The
+  // Boarding School explicitly, since the farm-cluster claims below
+  // need it and location-pick order is now randomized independently
+  // of crew assignment.
+  await resolveTeamLocations(page, { 'Team 1': 'The Boarding School' });
 
   const covered = new Set();
   let farmerInitiativeAccepted = false, day = 0, farmFoodSupplyAfterAccept = null;

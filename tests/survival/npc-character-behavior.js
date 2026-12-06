@@ -8,20 +8,7 @@
 // The check runs at the START of a team's own turn, so a claim made
 // during a team's day-N turn can only show up in that same team's
 // day-(N+1) turn, not later the same day.
-const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
-
-async function newSchoolGame(browser) {
-  const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Boarding School');
-  await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
-  await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
-  await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
-  await page.waitForSelector('text=Your Crew', { timeout: 8000 });
-  const crewBody = await page.locator('.mv').innerText();
-  await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
-  return { page, errors, crewBody };
-}
+const { chromium, newEnginePage, clickFirst, sleep, resolveTeamLocations } = require('./_harness.js');
 
 // Finds which team ("Team 1", "Team 2", ...) has the given specialist,
 // from the crew-assignment screen's own text, so claims can be made
@@ -37,6 +24,26 @@ function teamWithSpecialist(crewBody, specialistName) {
     if (line.includes('Specialist: ' + specialistName) && currentTeam) return currentTeam;
   }
   return null;
+}
+
+// specialistName's team (crew is dealt before location selection runs)
+// is pinned to The Boarding School -- several specialist checks below
+// need that team specifically claiming a School-only store (Dining
+// Hall, Farm Stand/Grain Silo), and location-pick order is now
+// randomized independently of claim-turn order and of which team the
+// random crew deal happened to favor.
+async function newSchoolGame(browser, specialistName) {
+  const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
+  await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
+  await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
+  await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  await page.waitForSelector('text=Your Crew', { timeout: 8000 });
+  const crewBody = await page.locator('.mv').innerText();
+  await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  const targetTeam = teamWithSpecialist(crewBody, specialistName);
+  await resolveTeamLocations(page, targetTeam ? { [targetTeam]: 'The Boarding School' } : {});
+  return { page, errors, crewBody };
 }
 
 async function advanceOneDay(page) {
@@ -91,7 +98,7 @@ async function run() {
   // own turn should open with the Engineer's initiative. ---
   let found = false;
   for (let attempt = 0; attempt < 15 && !found; attempt++) {
-    const { page, errors, crewBody } = await newSchoolGame(browser);
+    const { page, errors, crewBody } = await newSchoolGame(browser, 'Engineer');
     try {
       const engineerTeam = teamWithSpecialist(crewBody, 'Engineer');
       if (!engineerTeam) { await page.close(); continue; }
@@ -100,7 +107,17 @@ async function run() {
       await playDay(page, async (body) => {
         if (/the Engineer/.test(body)) { await clickFirst(page, 'button.mv-btn', /Listen to|Not now/); return; }
         if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); return; }
-        const isEngineerTeamTurn = body.indexOf(engineerTeam + ':') === 0;
+        // Pre-existing bug found and fixed while verifying this round's
+        // location-select changes: indexOf(...) === 0 never matched
+        // because the Stage F accessibility toolbar ("Large Text" /
+        // "Read This Screen Aloud") always precedes the real heading in
+        // innerText, so this check was silently always false (confirmed
+        // live: indexOf returned 34, not 0, on an actual Team 1 claim
+        // screen) -- meaning claimedDining could never become true via
+        // this path, independent of the location-select round's own
+        // changes. Matches other already-correct files' own per-line
+        // (`/m`) match instead of an absolute-position check.
+        const isEngineerTeamTurn = new RegExp('^' + engineerTeam + ':', 'm').test(body);
         if (isEngineerTeamTurn && !claimedDining) {
           const diningCard = page.locator('.mv-card:not(.taken)', { hasText: 'Dining Hall' }).first();
           if (await diningCard.count()) { await diningCard.click(); claimedDining = true; }
@@ -136,7 +153,7 @@ async function run() {
   // should open with the Farmer's initiative. ---
   found = false;
   for (let attempt = 0; attempt < 15 && !found; attempt++) {
-    const { page, errors, crewBody } = await newSchoolGame(browser);
+    const { page, errors, crewBody } = await newSchoolGame(browser, 'Farmer');
     try {
       const farmerTeam = teamWithSpecialist(crewBody, 'Farmer');
       if (!farmerTeam) { await page.close(); continue; }
@@ -145,7 +162,9 @@ async function run() {
       await playDay(page, async (body) => {
         if (/the Farmer/.test(body)) { await clickFirst(page, 'button.mv-btn', /Listen to|Not now/); return; }
         if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); return; }
-        const isFarmerTeamTurn = body.indexOf(farmerTeam + ':') === 0;
+        // Same pre-existing indexOf(...) === 0 bug as the Engineer
+        // check above, fixed the same way.
+        const isFarmerTeamTurn = new RegExp('^' + farmerTeam + ':', 'm').test(body);
         if (isFarmerTeamTurn && !claimedFarm) {
           for (const name of ['Farm Stand', 'Grain Silo']) {
             const card = page.locator('.mv-card:not(.taken)', { hasText: name }).first();

@@ -7,11 +7,9 @@
 // an in-progress trade offer; "Back" returns to the day screen without
 // mutating any state; and Single Player always resets the toggle off even
 // if it was left on in Multiplayer setup moments earlier.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 async function toSetup(page) {
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Mall');
   await page.waitForSelector('text=Add Team', { timeout: 8000 });
 }
 
@@ -102,7 +100,13 @@ async function run() {
     await sleep(30);
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
-    await toDayScreen(page);
+    await page.waitForSelector('text=Your Crew', { timeout: 8000 });
+    await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+    // playToClaim below only acts on "Team 1: Claim Stores" and needs the
+    // Food Court Kitchen to actually be offered there, so Team 1
+    // specifically must land at The Mall -- resolveTeamLocations pins
+    // that regardless of where the randomized per-team order puts it.
+    await resolveTeamLocations(page, { 'Team 1': 'The Mall' });
     await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
     await playToClaim(page, 'Food court kitchen');
     // On the secret-policy screen now: set this store's policy to Hoard.

@@ -33,7 +33,7 @@ async function run() {
     else { console.log('FAIL: ' + label); failed = true; }
   };
 
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
 
   // --- Touch targets: every real .mv-btn, card, select meets 44x44 CSS px ---
   const sizes = await page.evaluate(() => {
@@ -46,13 +46,13 @@ async function run() {
     return out;
   });
   const undersized = sizes.filter((s) => s.w < 44 || s.h < 44);
-  expect(sizes.length > 0, 'at least one touch target measured on the location-pick screen');
+  expect(sizes.length > 0, 'at least one touch target measured on the setup screen');
   expect(undersized.length === 0, 'no interactive control under 44x44 CSS px (' + JSON.stringify(undersized) + ')');
 
-  // Advance past the location-pick screen, whose only two buttons are
-  // both the "alt" (card2-background) variant -- the primary gradient
-  // button this check targets first appears once a location is picked.
-  await clickFirst(page, '.mv-card', 'The Mall');
+  // The setup() screen's own "Next: Alliances" button is already the
+  // primary gradient style (not "alt") -- no need to advance anywhere
+  // first to find one, now that there is no separate location-pick
+  // screen in front of setup().
 
   // --- Contrast: the primary gradient button, white text against BOTH
   // gradient stops (the lighter stop is what originally failed WCAG AA) ---

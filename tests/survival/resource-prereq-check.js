@@ -8,7 +8,7 @@
 // to be one of that day's needed resources (or the team has a
 // food-raising dependent), so this walks forward across several days
 // rather than assuming any single day will show it.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 function foodFor(body, teamName) {
   const safe = teamName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -27,11 +27,19 @@ async function advanceOneDay(page) {
 
 // Plays from wherever the day currently stands (Day screen or already at
 // the claim-round cover screen) through to that day's reckoning.
-async function playClaimPhaseToReckoning(page, onClaimScreen, onCoverScreen) {
+// `onClaimScreen`, if given, fires specifically on `targetTeam`'s own
+// Claim Stores screen (every other team's turn just passes generically)
+// -- location-pick order is now randomized independently of claim-turn
+// order, so "whichever team's claim screen appears first" is no longer
+// reliably the team that owns the School (which is what targetTeam
+// names, since the Farm Stand/Grain Silo/harvest-idea claims below are
+// School-only). `onCoverScreen`, if given, fires on the FIRST "Pass the
+// iPad to" screen reached, before any team acts, to read who that is.
+async function playClaimPhaseToReckoning(page, targetTeam, onClaimScreen, onCoverScreen) {
   // Independent Team Location Selection: on the very first call (right
-  // after Crew's "Start the Shelter"), Team 2 may still need to pick its
-  // own location before "Open the Claim Round" even exists -- resolve
-  // any of those screens first.
+  // after Crew's "Start the Shelter"), any team may still need to pick
+  // its own location before "Open the Claim Round" even exists --
+  // resolve any of those screens first.
   for (let g = 0; g < 5 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
     if (await handleLocationSelect(page)) continue;
@@ -40,30 +48,29 @@ async function playClaimPhaseToReckoning(page, onClaimScreen, onCoverScreen) {
   if (await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()) {
     await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');
   }
-  await page.waitForSelector('text=Pass the iPad to', { timeout: 8000 });
-  if (onCoverScreen) await onCoverScreen();
-  await clickFirst(page, 'button.mv-btn', 'We are');
-  // The acting team's own specialist may have an unprompted NPC
-  // initiative eligible before Claim Stores even renders -- decline it
-  // generically, since this prerequisite/cap check is unrelated to NPC
-  // behavior and must not depend on which of the 13 specialists random
-  // crew assignment dealt this team.
-  for (let g = 0; g < 10 && await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count(); g++) {
-    await clickFirst(page, 'button.mv-btn', 'Not now');
-  }
-  await page.waitForSelector('text=Claim Stores', { timeout: 8000 });
-  if (onClaimScreen) await onClaimScreen();
-  else await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/);
-
+  let calledCoverScreen = false;
   let guard = 0, body = '';
   while (guard++ < 150) {
     body = await page.locator('.mv').innerText();
     if (/^Reckoning: Day \d+/m.test(body)) return body;
+    if (await page.locator('text=Pass the iPad to').count()) {
+      if (onCoverScreen && !calledCoverScreen) { await onCoverScreen(); calledCoverScreen = true; }
+      await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue;
+    }
+    // The acting team's own specialist may have an unprompted NPC
+    // initiative eligible before Claim Stores even renders -- decline it
+    // generically, since this prerequisite/cap check is unrelated to NPC
+    // behavior and must not depend on which of the 13 specialists random
+    // crew assignment dealt this team.
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
-    if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); continue; }
     if (await handleLocationSelect(page)) continue;
-    if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) { await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/); continue; }
+    if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {
+      const isTargetTurn = targetTeam && new RegExp('^' + targetTeam + ':', 'm').test(body);
+      if (isTargetTurn && onClaimScreen) await onClaimScreen();
+      else await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/);
+      continue;
+    }
     if (await page.locator('text=Propose a Trade').count()) { await clickFirst(page, 'button.mv-btn', 'Skip Trading'); continue; }
     await sleep(20);
   }
@@ -79,35 +86,48 @@ async function run() {
     else { console.log('FAIL: ' + label); failed = true; }
   };
 
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Boarding School');
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
   await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
   await page.waitForSelector('text=Your Crew', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  // Resolve every team's own location pick, preferring The Boarding
+  // School for whichever team's turn happens to come up (it does not
+  // matter which team that is -- the actual owner is discovered below
+  // from the Day 1 screen, since location-pick order is now randomized
+  // independently of claim-turn order).
+  for (let g = 0; g < 10 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
+    if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
+    if (await handleLocationSelect(page, 'The Boarding School')) continue;
+    break;
+  }
+  const dayBody = await page.locator('.mv').innerText();
+  const schoolMatch = dayBody.match(/(Team \d+) - The Boarding School/);
+  const schoolTeam = schoolMatch ? schoolMatch[1] : null;
 
-  let firstTeamName = null;
+  let firstTeamName = schoolTeam;
   // Day 1: claim the farm cluster, but do NOT use the harvest idea (s5).
-  let body = await playClaimPhaseToReckoning(
+  let body = schoolTeam ? await playClaimPhaseToReckoning(
     page,
+    schoolTeam,
     async () => {
       for (const name of ['Farm Stand', 'Grain Silo']) {
         const card = page.locator('.mv-card:not(.taken)', { hasText: name }).first();
         if (await card.count()) await card.click();
       }
       await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/);
-    },
-    async () => { firstTeamName = (await page.locator('.mv').innerText()).split('\n')[1]; }
-  );
+    }
+  ) : await playClaimPhaseToReckoning(page, null);
 
   let preIdeaFood = null, day = 1;
   try {
+    if (!schoolTeam) throw new Error('no team ended up owning The Boarding School this run');
     for (; day <= 4 && preIdeaFood === null; day++) {
       preIdeaFood = foodFor(body, firstTeamName);
       if (preIdeaFood !== null) break;
       await advanceOneDay(page);
-      body = await playClaimPhaseToReckoning(page);
+      body = await playClaimPhaseToReckoning(page, schoolTeam);
     }
   } catch (e) {
     console.log('Game ended before a pre-idea food figure appeared this run (' + e.message.split('\n')[0] + ') -- inconclusive, not a failure.');
@@ -138,7 +158,7 @@ async function run() {
   let postIdeaFood = null;
   try {
     await advanceOneDay(page);
-    body = await playClaimPhaseToReckoning(page, async () => {
+    body = await playClaimPhaseToReckoning(page, schoolTeam, async () => {
       const ideaCard = page.locator('.mv-card:not(.taken)', { hasText: 'Harvest the surrounding farmland' }).first();
       if (await ideaCard.count()) await ideaCard.click();
       await clickFirst(page, 'button.mv-btn', /Claim Selected|Pass This Round/);
@@ -147,7 +167,7 @@ async function run() {
       postIdeaFood = foodFor(body, firstTeamName);
       if (postIdeaFood !== null) break;
       await advanceOneDay(page);
-      body = await playClaimPhaseToReckoning(page);
+      body = await playClaimPhaseToReckoning(page, schoolTeam);
     }
   } catch (e) {
     console.log('Game ended before the post-idea cap could be re-checked this run (' + e.message.split('\n')[0] + ') -- inconclusive, not a failure.');

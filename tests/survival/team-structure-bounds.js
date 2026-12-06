@@ -43,8 +43,6 @@ async function run() {
   // at 4, not the old 2-4/2-12. ---
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Boarding School');
     await page.waitForSelector('text=Add Team', { timeout: 8000 });
     const optionTexts = await page.locator('select.mv-sel').first().locator('option').allInnerTexts();
     expect(JSON.stringify(optionTexts) === JSON.stringify(['1 player', '2 players', '3 players']),
@@ -64,8 +62,6 @@ async function run() {
   for (const mode of ['strategy', 'moral']) {
     for (const teamCount of [2, 3, 4]) {
       const { page, errors } = await newEnginePage(browser, { mode: mode, title: 'T' });
-      await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-      await clickFirst(page, '.mv-card', 'The Boarding School');
       await page.waitForSelector('text=Add Team', { timeout: 8000 });
       for (let i = 2; i < teamCount; i++) await clickFirst(page, 'button.mv-btn', 'Add Team');
       // Set the first team to 1 player, exercising the new minimum.
@@ -78,7 +74,10 @@ async function run() {
       await page.waitForSelector('button.mv-btn', { timeout: 8000 });
       // Independent Team Location Selection: every team past the first
       // now gets its own real pick before "Open the Claim Round" exists.
-      for (let g = 0; g < 6 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
+      // Every team now goes through its own 2-step "Pass the iPad" +
+      // location-card turn (Team 1 included), not just teams past the
+      // first -- up to 4 teams needs up to 8 steps, not 6.
+      for (let g = 0; g < 12 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
         if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
         if (await handleLocationSelect(page)) continue;
         break;
@@ -105,8 +104,6 @@ async function run() {
   for (const mode of ['strategy', 'moral']) {
     for (const opponents of [1, 2, 3]) {
       const { page, errors } = await newEnginePage(browser, { mode: mode, title: 'T' });
-      await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-      await clickFirst(page, '.mv-card', 'The Boarding School');
       await page.waitForSelector('text=Single Player', { timeout: 8000 });
       const selects = page.locator('select.mv-sel');
       const selectCount = await selects.count();

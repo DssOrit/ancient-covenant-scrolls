@@ -11,8 +11,7 @@ async function run() {
   const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
   let failed = false;
 
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Mall');
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
   await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
