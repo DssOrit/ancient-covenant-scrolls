@@ -1,12 +1,30 @@
 {
-  "date": "2026-12-05",
-  "updated": "2026-12-05T15:25:56.390Z",
+  "date": "2026-12-06",
+  "updated": "2026-12-06T15:28:23.825Z",
   "count": 25,
   "items": [
     {
-      "headline": "Yemen’s Houthis attack Saudi Arabia’s Red Sea port as coalition bombs Sanaa",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/5/red-sea-port-targeted-by-houthis-as-fighting-continues-with-saudi-coalition?traffic_source=rss",
+      "headline": "Sudan: Drone Strikes Kill Seven Displaced Civilians in Blue Nile and Damage UN Aid Workers' Guest House in South Darfur",
+      "source": "AllAfrica",
+      "url": "https://allafrica.com/stories/202612050099.html",
+      "themes": [
+        "Covenant Land",
+        "War and Conflict",
+        "Diaspora",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        1,
+        2,
+        5
+      ],
+      "score": 7,
+      "pub": "Sat, 05 Dec 2026 16:20:09 GMT"
+    },
+    {
+      "headline": "Middle East live: Israel kills head of Hamas military wing in Gaza strike",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/live/20261206-middle-east-live-israel-says-it-killed-hamas-military-chief-in-gaza-strike",
       "themes": [
         "Covenant Land",
         "War and Conflict",
@@ -15,13 +33,94 @@
       "sections": [
         1
       ],
-      "score": 3,
-      "pub": "Sat, 05 Dec 2026 12:31:31 +0000"
+      "score": 6,
+      "pub": "Sun, 06 Dec 2026 06:15:29 GMT"
     },
     {
-      "headline": "What’s next for Lebanon; could Hezbollah clash with the government?",
+      "headline": "Israeli strike kills Hamas military chief in Gaza",
+      "source": "NPR News",
+      "url": "https://www.npr.org/2026/12/06/nx-s1-6067055/israeli-strike-kills-hamas-military-chief-in-gaza",
+      "themes": [
+        "Covenant Land",
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 6,
+      "pub": "Sun, 06 Dec 2026 09:55:35 -0500"
+    },
+    {
+      "headline": "Hamas military chief killed in overnight Gaza strike",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cmkgk17zkgqeo?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "Covenant Land",
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 5,
+      "pub": "Sun, 06 Dec 2026 12:17:02 GMT"
+    },
+    {
+      "headline": "Israel kills fifth Hamas commander, highlighting Gaza’s ‘ceasefire trap’",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/5/whats-next-for-lebanon-could-hezbollah-clash-with-the-government?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/6/israel-kills-fifth-hamas-chief-highlighting-gazas-ceasefire-trap-zone?traffic_source=rss",
+      "themes": [
+        "Covenant Land",
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 5,
+      "pub": "Sun, 06 Dec 2026 13:05:38 +0000"
+    },
+    {
+      "headline": "Somalia: U.S. Warns Against Easing Arms Embargo On Al-Shabaab in Somalia",
+      "source": "AllAfrica",
+      "url": "https://allafrica.com/stories/202612030532.html",
+      "themes": [
+        "War and Conflict",
+        "Diaspora — Africa",
+        "Gathering",
+        "Abundance",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "score": 5,
+      "pub": "Thu, 03 Dec 2026 17:43:00 GMT"
+    },
+    {
+      "headline": "Fighting flares in battle for control of Somalia’s southern city of Baidoa",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/6/fighting-flares-in-battle-for-control-of-somalias-southern-city-of-baidoa?traffic_source=rss",
+      "themes": [
+        "Diaspora — Africa",
+        "Gathering",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        2,
+        5
+      ],
+      "score": 3,
+      "pub": "Sun, 06 Dec 2026 14:35:05 +0000"
+    },
+    {
+      "headline": "Lebanon on edge as Hezbollah continues ‘existential’ protests",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/features/2026/12/6/existential-protests-continue-in-beirut-over-hezbollah-explosives-case?traffic_source=rss",
       "themes": [
         "Covenant Land",
         "Iran and Axis",
@@ -31,13 +130,30 @@
         1
       ],
       "score": 3,
-      "pub": "Sat, 05 Dec 2026 10:42:21 +0000"
+      "pub": "Sun, 06 Dec 2026 13:08:52 +0000"
     },
     {
-      "headline": "Hezbollah supporters block Beirut roads and clash with Lebanese police over weapons case",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/hezbollah-supporters-block-beirut-roads-and-clash-with-lebanese-police-over-weapons-case",
+      "headline": "Is Iran using Oman cove smugglers as cover for attacks on Hormuz ships?",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/6/is-iran-using-oman-cove-smugglers-as-cover-for-attacks-on-hormuz-ships?traffic_source=rss",
       "themes": [
+        "War and Conflict",
+        "Iran and Axis",
+        "Diaspora"
+      ],
+      "sections": [
+        1,
+        2
+      ],
+      "score": 3,
+      "pub": "Sun, 06 Dec 2026 12:19:57 +0000"
+    },
+    {
+      "headline": "Lebanon’s Aoun urges calm after days of pro-Hezbollah protests",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/6/lebanons-aoun-urges-calm-after-days-of-pro-hezbollah-protests?traffic_source=rss",
+      "themes": [
+        "Covenant Land",
         "Iran and Axis",
         "Lebanon and Syria"
       ],
@@ -45,7 +161,37 @@
         1
       ],
       "score": 3,
-      "pub": "Sat, 05 Dec 2026 10:38:55 GMT"
+      "pub": "Sun, 06 Dec 2026 10:25:33 +0000"
+    },
+    {
+      "headline": "Scores killed in north-central Nigeria during spate of violent attacks",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/africa/20261206-scores-killed-in-north-central-nigeria-during-spate-of-violent-attacks",
+      "themes": [
+        "War and Conflict",
+        "Diaspora — Africa"
+      ],
+      "sections": [
+        1,
+        2
+      ],
+      "score": 3,
+      "pub": "Sun, 06 Dec 2026 14:16:23 GMT"
+    },
+    {
+      "headline": "Hezbollah vows to protest Lebanon govt 'indefinitely' as violence flares",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/hezbollah-vows-to-protest-lebanon-govt-indefinitely-as-violence-flares",
+      "themes": [
+        "Covenant Land",
+        "Iran and Axis",
+        "Lebanon and Syria"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Sun, 06 Dec 2026 09:55:01 GMT"
     },
     {
       "headline": "Protests, clashes in Lebanon as Hezbollah calls &#039;day of rage&#039;",
@@ -61,6 +207,22 @@
       ],
       "score": 3,
       "pub": "Fri, 4 Dec 2026 17:30:00 GMT"
+    },
+    {
+      "headline": "Somalia: Somalia - Suspected Cholera Cases Surge As El Ni&#xF1;o Floods Deepen Health Crisis",
+      "source": "AllAfrica",
+      "url": "https://allafrica.com/stories/202612050098.html",
+      "themes": [
+        "Diaspora — Africa",
+        "Gathering",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        2,
+        5
+      ],
+      "score": 3,
+      "pub": "Sat, 05 Dec 2026 16:17:52 GMT"
     },
     {
       "headline": "East Africa: Ethiopia's Abiy Ahmed to Become President After Constitutional Changes",
@@ -107,37 +269,22 @@
       "pub": "Fri, 04 Dec 2026 10:25:19 GMT"
     },
     {
-      "headline": "How are ships getting through Bab al-Mandeb despite Houthi threat?",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/5/how-are-ships-getting-through-bab-al-mandeb-despite-houthi-threat?traffic_source=rss",
+      "headline": "US military executes Fort Hood attacker by firing squad",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cv8e0507432jo?at_medium=RSS&amp;at_campaign=rss",
       "themes": [
-        "Iran and Axis",
-        "Diaspora"
-      ],
-      "sections": [
-        1,
-        2
-      ],
-      "score": 2,
-      "pub": "Sat, 05 Dec 2026 14:15:48 +0000"
-    },
-    {
-      "headline": "Jerusalem Daily: 22,000 tents flooded in Gaza",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/5/jerusalem-daily-22000-tents-flooded-in-gaza?traffic_source=rss",
-      "themes": [
-        "Covenant Land"
+        "War and Conflict"
       ],
       "sections": [
         1
       ],
       "score": 2,
-      "pub": "Sat, 05 Dec 2026 14:15:20 +0000"
+      "pub": "Sat, 05 Dec 2026 21:48:29 GMT"
     },
     {
-      "headline": "Iran’s influenza outbreak could be deadlier this winter as US siege bites",
+      "headline": "Iran says it seized US sea drone that rescued downed F-16 pilot",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/economy/2026/12/5/irans-influenza-outbreak-could-be-deadlier-this-winter-as-us-siege-bites?traffic_source=rss",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/6/iran-says-it-seized-us-sea-drone-that-rescued-downed-f-16-pilot?traffic_source=rss",
       "themes": [
         "War and Conflict",
         "Iran and Axis"
@@ -146,103 +293,50 @@
         1
       ],
       "score": 2,
-      "pub": "Sat, 05 Dec 2026 12:50:14 +0000"
+      "pub": "Sun, 06 Dec 2026 10:23:58 +0000"
     },
     {
-      "headline": "‘Enough with the siege’: Gaza’s residents battle floodwaters and disease",
+      "headline": "Israel Adesanya loses to Roman Kopylov on return to UFC Fight Night",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/5/enough-with-the-siege-gazas-residents-battle-flooding-disease?traffic_source=rss",
+      "url": "https://www.aljazeera.com/sports/2026/12/6/israel-adesanya-loses-to-roman-kopylov-on-return-to-ufc-fight-night?traffic_source=rss",
       "themes": [
         "Covenant Land",
-        "War and Conflict"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Sat, 05 Dec 2026 09:27:29 +0000"
-    },
-    {
-      "headline": "In Yemen’s besieged Taiz, war forces children to learn from home",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/features/2026/12/5/in-yemens-besieged-taiz-war-forces-children-to-learn-from-home?traffic_source=rss",
-      "themes": [
-        "War and Conflict"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Sat, 05 Dec 2026 08:57:59 +0000"
-    },
-    {
-      "headline": "Iran's military blames friendly fire for US F-16 crash in the Strait of Hormuz",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/iran-s-military-blames-friendly-fire-for-us-f-16-crash-in-the-strait-of-hormuz",
-      "themes": [
-        "War and Conflict",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Sat, 05 Dec 2026 14:37:16 GMT"
-    },
-    {
-      "headline": "ICE officer shoots man in Texas in latest crackdown on immigration",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/ice-officer-shoots-man-in-texas-in-latest-crackdown-on-immigration",
-      "themes": [
         "Gathering"
       ],
       "sections": [
+        1,
         5
       ],
       "score": 2,
-      "pub": "Sat, 05 Dec 2026 11:52:31 GMT"
+      "pub": "Sun, 06 Dec 2026 09:54:37 +0000"
     },
     {
-      "headline": "Ethiopia's PM Abiy Ahmed set to become president after major constitutional change",
+      "headline": "Iran says war with US remains volatile as leaders attend Doha Forum",
       "source": "France 24",
-      "url": "https://www.france24.com/en/ethiopia-s-pm-abiy-ahmed-set-to-become-president-after-major-constitutional-change",
+      "url": "https://www.france24.com/en/iran-says-war-with-us-remains-volatile-as-leaders-attend-doha-forum",
       "themes": [
-        "Gathering",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        5
-      ],
-      "score": 2,
-      "pub": "Sat, 05 Dec 2026 11:47:53 GMT"
-    },
-    {
-      "headline": "Is NATO ready for a Russian attack on Estonia? Military exercises on the border",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/is-nato-ready-for-a-russian-attack-on-estonia-military-exercises-on-the-border",
-      "themes": [
-        "War and Conflict"
+        "War and Conflict",
+        "Iran and Axis"
       ],
       "sections": [
         1
       ],
       "score": 2,
-      "pub": "Sat, 05 Dec 2026 10:21:42 GMT"
+      "pub": "Sun, 06 Dec 2026 09:47:29 GMT"
     },
     {
-      "headline": "EU and UK double down their efforts to curb Russia's 'shadow fleet', used to dodge oil sanctions",
+      "headline": "Hezbollah chief vows to protest Lebanese government 'indefinitely' as violence flares",
       "source": "France 24",
-      "url": "https://www.france24.com/en/eu-and-uk-double-down-their-efforts-to-curb-russia-s-shadow-fleet-used-to-dodge-oil-sanctions",
+      "url": "https://www.france24.com/en/middle-east/20261205-hezbollah-chief-vows-to-protest-lebanese-government-indefinitely-as-violence-flares",
       "themes": [
-        "Abundance",
-        "Judgment of Nations"
+        "Iran and Axis",
+        "Lebanon and Syria"
       ],
       "sections": [
-        6,
-        7
+        1
       ],
       "score": 2,
-      "pub": "Sat, 05 Dec 2026 10:17:34 GMT"
+      "pub": "Sat, 05 Dec 2026 19:27:20 GMT"
     },
     {
       "headline": "Crete: Protests as more and more refugees arrive from Libya",
@@ -260,11 +354,11 @@
       "pub": "Fri, 4 Dec 2026 18:33:00 GMT"
     },
     {
-      "headline": "Kenya: 'Friendly Fire Burns' Babu Warns Opposition Principals Amid Internal Feuds",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040482.html",
+      "headline": "Could a new treatment for West Nile and dengue come from… iguanas?",
+      "source": "NPR News",
+      "url": "https://www.npr.org/2026/12/06/nx-s1-6066552/new-treatment-virus-west-nile-dengue-iguanas",
       "themes": [
-        "War and Conflict",
+        "Covenant Land",
         "Cush and East Africa"
       ],
       "sections": [
@@ -272,12 +366,12 @@
         5
       ],
       "score": 2,
-      "pub": "Fri, 04 Dec 2026 16:36:40 GMT"
+      "pub": "Sun, 06 Dec 2026 07:00:00 -0500"
     },
     {
-      "headline": "Nigeria: Uwaleke Hails New Tax Instruments, Says They're Important Steps to Improve Predictability, Reduce Ambiguity",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040644.html",
+      "headline": "Young Nigerians going off campus and getting online as social media industry booms",
+      "source": "NPR News",
+      "url": "https://www.npr.org/2026/12/05/nx-s1-6035811/young-nigerians-going-off-campus-and-getting-online-as-social-media-industry-booms",
       "themes": [
         "Diaspora — Africa"
       ],
@@ -285,74 +379,7 @@
         2
       ],
       "score": 2,
-      "pub": "Fri, 04 Dec 2026 23:56:34 GMT"
-    },
-    {
-      "headline": "Ghana: Ghana Launches $18.8 Million Reward Programme to Boost Domestic Rice Production, Food Security and Jobs",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040629.html",
-      "themes": [
-        "War and Conflict",
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        1,
-        2
-      ],
-      "score": 2,
-      "pub": "Fri, 04 Dec 2026 23:45:21 GMT"
-    },
-    {
-      "headline": "Nigeria: IGP to Journalists - Don't Become a Tool for Violence, Political Division, Undermining Democratic Institutions",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040636.html",
-      "themes": [
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        2
-      ],
-      "score": 2,
-      "pub": "Fri, 04 Dec 2026 23:53:45 GMT"
-    },
-    {
-      "headline": "Nigeria: CBN Sets N20bn Capital Requirement for Non-Bank Fx Dealers, Bars Overnight Positions",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040635.html",
-      "themes": [
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        2
-      ],
-      "score": 2,
-      "pub": "Fri, 04 Dec 2026 23:53:02 GMT"
-    },
-    {
-      "headline": "Nigeria: CRAN honours CSP Osayande Obasuyi, Others for Gallantry, Outstanding Service",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040634.html",
-      "themes": [
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        2
-      ],
-      "score": 2,
-      "pub": "Fri, 04 Dec 2026 23:52:03 GMT"
-    },
-    {
-      "headline": "Nigeria: For Smart Residences, It's a Track Record Built On Trust",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040633.html",
-      "themes": [
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        2
-      ],
-      "score": 2,
-      "pub": "Fri, 04 Dec 2026 23:49:59 GMT"
+      "pub": "Sat, 05 Dec 2026 17:48:43 -0500"
     }
   ]
 }
