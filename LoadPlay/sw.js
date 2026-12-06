@@ -1,4 +1,4 @@
-const CACHE = 'loadplay-v88';
+const CACHE = 'loadplay-v89';
 const SHELL = ['./', './index.html', './manifest.json', './mall-rush.html', './mall-engine.js', './icon.png', './load-play-splash-768w-compressed.jpg',
                './data/demo-users.json', './data/demo-activity.json', './data/demo-content.json'];
 self.addEventListener('install', e => {

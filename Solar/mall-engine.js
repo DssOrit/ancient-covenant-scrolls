@@ -2165,6 +2165,15 @@
     // into an unrecoverable, unfair permanent disadvantage; never
     // persists into a later game (t.bonus is per-team, per-game state).
     function permanentResourceLoss(t, need) { t.bonus[need] = Math.max(-2, (t.bonus[need] || 0) - 0.5); }
+    // Section 8 (Immediate Excitement, Momentum, and the Reward/
+    // Punishment System): "Fairness and recovery" -- every delayed
+    // punishment above needs a real way back, mirrored after the
+    // trust mechanic's own two-way adjustability (Moral Mode's trust
+    // moves up AND down from later choices, never a one-way ratchet),
+    // not left to sit at its floor for the rest of the game. Never
+    // recovers past 0 -- this claws back a loss, it never turns into a
+    // net bonus on its own.
+    function recoverResourceLoss(t, need, amount) { t.bonus[need] = Math.min(0, (t.bonus[need] || 0) + amount); }
     // Reuses Stage B's own SUPPLY_DEPENDENCIES entry and its exact ok()
     // check -- not a separately reinvented resource threshold -- so a
     // dependency challenge's trigger can never disagree with the real
@@ -2263,6 +2272,40 @@
             note: 'A stalled escalator caused an injury freeing someone trapped in it. Health -1.'
           };
         }
+      },
+      {
+        id: 'mall_second_chance_kitchen', title: 'A Second Chance at the Kitchen',
+        trigger: function (t) { return (t.bonus.food || 0) < 0; },
+        // This one deliberately does NOT reuse the original bad branch's
+        // own builderHelped check (t.npcRelationship['the Builder'] > 0)
+        // the way every other location's Second Chance below does --
+        // confirmed, by actually running it, to be structurally
+        // unreachable here specifically: the Builder's own baseline role
+        // bonus (Safety +1, every day) already satisfies this exact
+        // dependency's own safety check, so a team that ever suffers
+        // this loss in the first place cannot have Builder as its crew,
+        // and therefore can never be offered the Builder's initiative to
+        // build that relationship afterward. A team's own later safety
+        // investment -- the Security Office, the one store that
+        // satisfies the same dependency check an after-the-fact way --
+        // is the reachable equivalent.
+        branch: function (t) {
+          var nowSecured = t.stores.indexOf('secur') !== -1 || (ownSupply(t).safety || 0) >= 2;
+          if (nowSecured) {
+            return {
+              text: 'The Food Court Kitchen is still short from the earlier looting. With a real security presence in place now, the team reinforces what is left and recovers some of what was taken.',
+              lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+              apply: function () { recoverResourceLoss(t, 'food', 0.5); },
+              note: 'A security presence helped recover some of what the kitchen looting cost. Food bonus partially restored.'
+            };
+          }
+          return {
+            text: 'The Food Court Kitchen is still short from the earlier looting, and with still no real security presence in place, the loss stands.',
+            lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+            apply: function () {},
+            note: 'The kitchen looting loss still stands. No recovery yet.'
+          };
+        }
       }
     ];
 
@@ -2347,6 +2390,27 @@
             lesson: 'Aviation and vehicle fuel vapors are flammable and, in enclosed or still air, heavier than the surrounding air -- real safety protocol around fuel storage is ventilation and ignition control, not just keeping the fuel itself contained.',
             apply: function () { t.health = Math.max(0, t.health - 1); },
             note: 'Unventilated fuel vapor near the depot caused an injury. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'airport_second_chance_charging', title: 'A Second Chance at the Charging Bank',
+        trigger: function (t) { return (t.bonus.power || 0) < 0; },
+        branch: function (t) {
+          var pilotHelped = !!(t.npcRelationship && t.npcRelationship['the Pilot'] > 0);
+          if (pilotHelped) {
+            return {
+              text: 'The Charging Station Bank is still running thin from the earlier drain. The Pilot, now trusted, rigs the same kind of contingency fix and recovers some of what was lost.',
+              lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+              apply: function () { recoverResourceLoss(t, 'power', 0.5); },
+              note: 'The Pilot helped recover some of what the charging bank drain cost. Power bonus partially restored.'
+            };
+          }
+          return {
+            text: 'The Charging Station Bank is still running thin from the earlier drain, and with no one trusted enough yet to rig a fix, the loss stands.',
+            lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+            apply: function () {},
+            note: 'The charging bank drain loss still stands. No recovery yet.'
           };
         }
       }
@@ -2435,6 +2499,27 @@
             note: 'A medication mix-up went uncaught. Health -1.'
           };
         }
+      },
+      {
+        id: 'hospital_second_chance_cold_chain', title: 'A Second Chance on the Cold Chain',
+        trigger: function (t) { return (t.bonus.medicine || 0) < 0; },
+        branch: function (t) {
+          var doctorHelped = !!(t.npcRelationship && t.npcRelationship['the Doctor'] > 0);
+          if (doctorHelped) {
+            return {
+              text: 'The Blood Bank Fridge’s stock is still thinner from the earlier cold-chain break. The Doctor, now trusted, triages what is left more carefully and recovers some of what was lost.',
+              lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+              apply: function () { recoverResourceLoss(t, 'medicine', 0.5); },
+              note: 'The Doctor helped recover some of what the cold-chain break cost. Medicine bonus partially restored.'
+            };
+          }
+          return {
+            text: 'The Blood Bank Fridge’s stock is still thinner from the earlier cold-chain break, and with no one trusted enough yet to triage it, the loss stands.',
+            lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+            apply: function () {},
+            note: 'The cold-chain break loss still stands. No recovery yet.'
+          };
+        }
       }
     ];
 
@@ -2521,6 +2606,27 @@
             note: 'Untreated pool water made someone sick. Health -1.'
           };
         }
+      },
+      {
+        id: 'hotel_second_chance_kitchen', title: 'A Second Chance in the Banquet Kitchen',
+        trigger: function (t) { return (t.bonus.food || 0) < 0; },
+        branch: function (t) {
+          var chefHelped = !!(t.npcRelationship && t.npcRelationship['the Chef'] > 0);
+          if (chefHelped) {
+            return {
+              text: 'The Banquet Kitchen is still running short from the earlier dry spell. The Chef, now trusted, reworks the prep again and recovers some of what was lost.',
+              lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+              apply: function () { recoverResourceLoss(t, 'food', 0.5); },
+              note: 'The Chef helped recover some of what the banquet kitchen shortfall cost. Food bonus partially restored.'
+            };
+          }
+          return {
+            text: 'The Banquet Kitchen is still running short from the earlier dry spell, and with no one trusted enough yet to rework it, the loss stands.',
+            lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+            apply: function () {},
+            note: 'The banquet kitchen shortfall loss still stands. No recovery yet.'
+          };
+        }
       }
     ];
 
@@ -2605,6 +2711,27 @@
             lesson: "Standard safety guidance for any abandoned military site is the same everywhere: never handle, move, or attempt to disarm unidentified ordnance. Report its location and leave it alone -- the risk of an unstable old munition is not worth any supply it might contain.",
             apply: function () { t.health = Math.max(0, t.health - 1); },
             note: 'Unrecognized old ordnance was mishandled. Health -1.'
+          };
+        }
+      },
+      {
+        id: 'military_second_chance_fuel', title: 'A Second Chance at the Fuel Depot',
+        trigger: function (t) { return (t.bonus.power || 0) < 0; },
+        branch: function (t) {
+          var soldierHelped = !!(t.npcRelationship && t.npcRelationship['the Soldier'] > 0);
+          if (soldierHelped) {
+            return {
+              text: 'The Fuel Depot is still running short from the earlier pilferage. The Soldier, now trusted, runs the same drilled routine again and recovers some of what was lost.',
+              lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+              apply: function () { recoverResourceLoss(t, 'power', 0.5); },
+              note: 'The Soldier helped recover some of what the fuel pilferage cost. Power bonus partially restored.'
+            };
+          }
+          return {
+            text: 'The Fuel Depot is still running short from the earlier pilferage, and with no one trusted enough yet to run the drill again, the loss stands.',
+            lesson: 'A loss from an earlier unsecured resource is not necessarily final -- the same preparedness that would have prevented it in the first place can still partially recover it once it is actually in place, even after the fact.',
+            apply: function () {},
+            note: 'The fuel pilferage loss still stands. No recovery yet.'
           };
         }
       }
