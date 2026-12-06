@@ -10,9 +10,9 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 - This round's work (correcting a false "Implemented, verified" ledger
   claim + fixing the real first-player-only location-pick bug it
   concealed + folding Location Selection into the guided setup sequence,
-  plan Section 9) is on a fresh branch from that point, pending commit
-  at the time of this note — pushed and opened as a PR in the same
-  turn. Bumps cache to `acr-solar-v129` / `loadplay-v91`.
+  plan Section 9) is on branch `claude/survival-location-select-fix-1796579137`,
+  commit `0165be0`, pushed and open as **PR #1305** — not yet merged.
+  Bumps cache to `acr-solar-v129` / `loadplay-v91`.
 - Backup before any edit: `backup/2026-12-06-acr-solar-v128-loadplay-v90-pre-location-fix`,
   SHA `b8d62f731760f7342da3707cfadb1c2ca2106051` (= PR #1304's merge
   commit, verified matching `origin/main`).
@@ -438,6 +438,7 @@ c4f3480 Survival: Master Requirements Ledger reconciliation + balance investigat
 4b1ce06 Merge pull request #1300 from DssOrit/claude/survival-multi-location-ownership-1796507129
 ```
 PR #1300, #1301, #1302, #1303, and #1304 merged (confirmed via
-`gh api`: `merged_by: DssOrit` for all five). **This round's PR
-(location-selection correction) open on a fresh branch from PR #1304's
-merge, not yet merged into `main`.**
+`gh api`: `merged_by: DssOrit` for all five). **PR #1305 (this round's
+location-selection fix), open on branch
+`claude/survival-location-select-fix-1796579137`, not yet merged into
+`main`.**
