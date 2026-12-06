@@ -88,6 +88,35 @@
 
   function roleById(id) { var f = null; NPC_ROLES.forEach(function (r) { if (r.id === id) f = r; }); return f; }
   function depById(id) { var f = null; DEPENDENT_TYPES.forEach(function (d) { if (d.id === id) f = d; }); return f; }
+
+  // Rotating Player Responsibilities (Active Player Participation,
+  // plan section 6). Distinct from NPC_ROLES above (the one-time crew
+  // specialist drawn at setup) -- these three rotate daily, by player
+  // slot within a team, so no player becomes a passive spectator
+  // regardless of team size. A UI and turn-structure device only, per
+  // the plan's own instruction: never a hard mechanical gate blocking
+  // an action because "the wrong player" holds a role.
+  var RESPONSIBILITY_ROLES = [
+    { id: 'leader', name: 'Team Leader', desc: 'Leads the discussion and makes the final call when the team is split.' },
+    { id: 'resource', name: 'Resource Manager', desc: 'Tracks what the team holds and what it still needs today.' },
+    { id: 'ops', name: 'Operations Specialist', desc: 'Handles the actual claiming, searching, and trading today.' }
+  ];
+  function respRoleById(id) { var f = null; RESPONSIBILITY_ROLES.forEach(function (r) { if (r.id === id) f = r; }); return f; }
+  // Returns an array of length t.size, index = player slot, value = the
+  // array of responsibility-role ids that player slot holds today.
+  // Three-player team: one role each, rotating which player holds
+  // which role across a 3-day cycle. Two-player team: one player holds
+  // two roles, alternating daily which player holds the extra one.
+  // One-player team (and every automated team, same rule): nothing to
+  // rotate -- all three roles collapse onto that one slot.
+  function rolesForTeam(t, day) {
+    var size = Math.max(1, t.size || 1);
+    var slots = []; for (var i = 0; i < size; i++) slots.push([]);
+    if (size === 1) { slots[0] = RESPONSIBILITY_ROLES.map(function (r) { return r.id; }); return slots; }
+    var offset = (day - 1) % size;
+    RESPONSIBILITY_ROLES.forEach(function (r, i) { slots[(offset + i) % size].push(r.id); });
+    return slots;
+  }
   function applyRole(t, role) {
     if (!role) return;
     if (role.need) NEEDS.forEach(function (n) { t.bonus[n] += (role.need[n] || 0); });
@@ -873,6 +902,7 @@
       var html = h2('How to Play') +
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
         '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 4 human teams of 1 to 3 players set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. After that, every team -- in a freshly randomized order -- independently picks its own location from whichever ones are still unclaimed, so no team is stuck with someone else\'s random pick. In Single Player, one human team plays instead against 1 to 3 automated teams, run on traditional programmed logic, never an AI service -- Alliances is skipped, since an alliance with your own opponent has no meaning, but the same independent location pick still applies. The game runs for ' + DAYS + ' days.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Team Roles</div><div class="mv-sm">On a team of 2 or 3 players, every player holds a rotating responsibility each day -- Team Leader, Resource Manager, Operations Specialist -- shown together with every other team\'s on the day\'s Morning Briefing and again at your own team\'s Planning huddle before your turn. Roles rotate daily so the same player never carries the same job every time, and they organize who leads what -- they never block an action. A 1-player team (and every automated team) has nothing to rotate, since one player already holds every role.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div><div class="mv-sm">A crew specialist does not play the game, but lends the team a lasting skill (a doctor adds medicine every day, an officer searches for free, a lawyer gets an extra round of counter-offers, and so on). Dependents, like a child, an elderly team member, or a pregnant team member, do not play either, but raise what the team actually needs to survive, every single day, whether or not that need is the day\'s named crisis.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores from its own location(s), spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending. If fewer locations than teams were in play, any team may also explore and claim one of the locations no one picked, for ' + EXPLORE_COST + ' points -- first team to do so gets it. Trading with another team (below) is how you reach a store at a location you do not own.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Hidden Resources and Booby Traps</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend a point to search it. Most of the time a search pays off and the find lasts the rest of the game, but sometimes it is a booby trap instead, costing the team health. Either way, the result comes with a real, short lesson worth remembering.</div></div>' +
@@ -1169,6 +1199,29 @@
       });
       return h + '</div>';
     }
+    // Rotating Player Responsibilities (plan section 6): shown on the
+    // Morning Briefing every team already sees together at once, so
+    // every player -- not just whoever is holding the device -- knows
+    // which role they hold today, before any team's own turn starts.
+    // Automated teams are skipped (no human to assign a visible role
+    // to); a human 1-player team is also skipped, since every role
+    // trivially collapses onto that one player and naming it adds
+    // nothing a solo player does not already know.
+    function rolesBoard() {
+      var rows = [];
+      S.teams.forEach(function (t) {
+        if (t.automated || t.size <= 1) return;
+        var slots = rolesForTeam(t, S.day);
+        var parts = slots.map(function (ids, i) {
+          var names = ids.map(function (id) { var r = respRoleById(id); return r ? r.name : id; });
+          return 'Player ' + (i + 1) + ': ' + names.join(' + ');
+        });
+        rows.push('<div class="mv-sm" style="color:var(--tx);">' + tname(t) + ' -- ' + parts.join('; ') + '</div>');
+      });
+      if (!rows.length) return '';
+      return '<div class="mv-box"><div class="mv-tag">Today\'s Responsibilities</div>' + rows.join('') +
+        '<div class="mv-sm">Roles rotate daily so the same player never carries the same job every time. They organize who leads what -- they never block an action.</div></div>';
+    }
     function ownedBoard() {
       var h = '<div class="mv-box"><div class="mv-tag">Stores claimed</div>';
       var any = false;
@@ -1185,8 +1238,27 @@
       // and resolves without rendering, so skipping straight to go()
       // here never leaves an unclickable screen behind.
       if (t.automated) { go(); return; }
+      // Rotating Player Responsibilities (plan section 6): this exact
+      // "huddle together" moment is where a multi-player team already
+      // stops to look at the screen together before one of them acts --
+      // folding today's role assignment and device-holder note in here
+      // (rather than a separate screen behind its own extra button)
+      // means every hand-off reinforces who holds which job today,
+      // with zero added taps and zero new screen state for anything
+      // that already knows how to get past "Pass the iPad to <team>".
+      var roleNote = '';
+      if (t.size > 1) {
+        var slots = rolesForTeam(t, S.day);
+        var opsSlot = -1;
+        slots.forEach(function (ids, i) { if (ids.indexOf('ops') !== -1) opsSlot = i; });
+        roleNote = '<div class="mv-sm" style="margin-bottom:6px;">' + slots.map(function (ids, i) {
+          var names = ids.map(function (id) { var r = respRoleById(id); return r ? r.name : id; });
+          return 'P' + (i + 1) + ': ' + esc(names.join(' + '));
+        }).join(' | ') + (opsSlot !== -1 ? ' -- Player ' + (opsSlot + 1) + ' holds the device today.' : '') + '</div>';
+      }
       R('Pass the iPad', '<div class="mv-ctr" style="padding:30px 6px;"><div class="mv-sm">Pass the iPad to</div><div class="mv-big" style="margin:6px 0 4px;">' + tname(t) + '</div>' +
         '<div class="mv-sm" style="margin-bottom:6px;">' + t.size + (t.size === 1 ? ' player' : ' players') + '</div>' +
+        roleNote +
         '<div class="mv-n">' + (what || 'Huddle together. Only this team should be looking.') + '</div>' + btn('We are ' + tname(t), go) + '</div>');
     }
     function turns(list, renderFn, done) {
@@ -1221,6 +1293,7 @@
       R('Day ' + S.day, h2('Day ' + S.day + ' of ' + DAYS + ' - ' + loc.name) + strip() +
         (S.day === 1 ? crewBoard() : '') +
         '<div class="mv-box"><div class="mv-tag">Radio forecast</div>' + esc(S.cur.forecast) + '</div>' +
+        rolesBoard() +
         ownedBoard() +
         (moral ? '<div class="mv-box"><div class="mv-tag">Shelter strain: ' + S.strain + ' of 3</div><div class="mv-sm">If the shared stock stays too thin, strain rises. At 3 the shelter falls and every team loses.</div></div>' : '') +
         nt('Each team gets 5 new points a day (up to 14). Claim up to 3 stores a day. Needs: ' + NEEDS.map(function (n) { return NL[n]; }).join(', ') + '. Every team also gets a ration of 1 in each need.') +
