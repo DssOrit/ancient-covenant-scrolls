@@ -4,14 +4,13 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 (crossed midnight UTC). See that file for everything through PR #1300.
 
 ## Current state
-- `origin/main` HEAD `4b1ce06b5354c08f7907b82757629c1c400fbd74` (PR #1300
-  merge, Multiple Location Ownership). Verified via `gh api`: `merged: true`,
-  `merged_by: DssOrit`.
-- This round's work is on branch
-  `claude/survival-master-ledger-reconciliation-1796515293`, commit
-  `c4f3480`, pushed and open as a PR (see below) — not yet merged.
-- No engine changes this round — pure documentation/investigation, so no
-  site-break risk to the shipped apps.
+- `origin/main` HEAD `2feda255228cbada94bfe56f0fc7219095db26c9` (PR #1301
+  merge, Master Requirements Ledger reconciliation). Verified via `gh api`:
+  `merged: true`, `merged_by: DssOrit`.
+- This round's work (Rotating Player Responsibilities) is on branch
+  `claude/survival-rotating-roles-1796515740`, commit `58ed503`, pushed
+  and open as **PR #1302** — not yet merged. Bumps cache to
+  `acr-solar-v126` / `loadplay-v88`.
 - Working tree: clean, nothing uncommitted.
 
 ## Built today (chronological)
@@ -62,42 +61,103 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 - Branched fresh from `origin/main` (now at PR #1300's merge, `4b1ce06`
   — the prior branch was correctly treated as finished once its PR
   merged, per the repo's own branch-restart rule), committed, pushed.
+- User confirmed PR #1301 merged, then re-sent the standing unlock
+  phrase ("Merged Fix solar & LoadPlay but first backup → confirm
+  no-break-risk → fix → send merge link)") without further redirecting
+  from the previously-offered next item — proceeded on **Rotating
+  Player Responsibilities** (plan section 6), the item the owner's own
+  earlier `AskUserQuestion` answer had picked before being superseded
+  by the reconciliation directive.
+- **Backup before any edit**: `backup/2026-12-06-acr-solar-v125-loadplay-v87-pre-roles`,
+  SHA `2feda255228cbada94bfe56f0fc7219095db26c9` (verified matching
+  `origin/main`).
+- Built the rotating-responsibility data model (`RESPONSIBILITY_ROLES`:
+  Team Leader / Resource Manager / Operations Specialist;
+  `rolesForTeam(t, day)`: a 3-day rotation for a 3-player team, daily
+  alternation of the "extra" role for a 2-player team, a no-op
+  collapse for a 1-player/automated team). Surfaced on the Morning
+  Briefing (`rolesBoard()`, every team's assignments shown together)
+  and at every "Pass the iPad to" hand-off (`cover()`), never gating
+  an action, per the plan's own explicit instruction.
+- **Design correction made before shipping, not after**: the first
+  implementation added a separate "Team N: Planning" screen behind its
+  own "We're Ready" button, inserted into `claimPhase()`'s per-team
+  turn. Running the existing suite immediately surfaced the real cost
+  of that choice -- `core-loop-smoke.js` and, by extension, every other
+  file that drives a multi-player human team's turn (default team size
+  is 2, so this is nearly all of them) stalled on the new, unrecognized
+  screen. Reverted that screen and folded the same role/device-holder
+  information directly into the already-existing "Pass the iPad to"
+  hand-off instead -- the exact moment a multi-player team already
+  stops to huddle. Zero new screen state, zero test-navigation changes
+  needed anywhere outside the one new test file written for this
+  feature.
+- Wrote `tests/survival/rotating-responsibilities.js` (4 parts: 3-day
+  rotation for a 3-player team including a real day-1→day-2 play-through,
+  not just a static read; the 2-player daily alternation; the
+  1-player/automated no-op; Single Player unaffected). Caught and fixed
+  three of my own test-authoring bugs before trusting it: a
+  `forcedCrewPicks` array one entry short of the real team count
+  (crashed `crewPhase()` with a null role lookup); a navigation helper
+  that returned on the *first* team's "Pass the iPad to" screen rather
+  than the specific target team's (day 1's claim order is genuinely
+  shuffled, so the first team is not always Team 1); and a missing
+  "Listen to / Not now" NPC-initiative handler other test files already
+  carry, which this new file's own generic loops had omitted. Each was
+  confirmed by actually running the file and reading exactly where it
+  stalled or asserted wrong, not assumed.
+- **Full two-run regression suite** (23 files, including the new test):
+  run 1 `total_fail=0`. Run 2 completed cleanly through every slow/heavy
+  file (including the ~630s `stage-d-rewards-progression.js`) before the
+  background process hit its own 30-minute wall-clock limit one line
+  short of its final summary -- the three remaining fast files
+  (`statistical-balance-sweep.js`, `team-structure-bounds.js`,
+  `vertical-slice-integration.js`) were then run directly and confirmed
+  clean, completing the picture rather than assuming it from the
+  partial log.
+- Branched fresh from `origin/main` (at PR #1301's merge, `2feda25`),
+  committed, pushed, opened **PR #1302**, reported to the user with the
+  merge link. Never called a merge tool.
 
 ## Outstanding / blocking
-- **This round's ledger-reconciliation PR is open, not merged** — see
-  the chat message for the number/link. Waiting on the owner.
-- The owner's directive to "systematically complete the outstanding
-  requirements" is accepted, but each remaining item (Rotating
-  Responsibilities was the owner's own most recent pick before the
-  interruption; the Game Master Dashboard, reward/punishment catalog
-  expansion, and guided setup restructuring remain the other three
-  undone Phase 1 items) still needs its own specific unlock phrase per
-  Rule 39 before any engine file is touched — this directive's approval
-  of the ledger/investigation work does not carry forward to authorize
-  a specific build round.
+- **PR #1302 (Rotating Player Responsibilities) is open, not merged.**
+  Waiting on the owner to review and merge via GitHub.
+- The owner's "systematically complete the outstanding requirements"
+  directive stands, but each remaining item (the Game Master Dashboard,
+  reward/punishment catalog expansion, and the guided-setup
+  restructuring are the other three undone Phase 1 items) still needs
+  its own specific unlock phrase per Rule 39 before any engine file is
+  touched.
 
 ## Pending / parked
-- Same full list as `SESSION_NOTES_2026-12-05.md`'s "Pending / parked"
-  section — nothing removed from it, three items added to the ledger's
-  own "Open items" section (section 7): The Boarding School's elevated
-  elimination rate (candidate fix identified, not built: the Dining
-  Hall power-dependency penalty), "minimal passive waiting" measurement
-  gap, and complete statistical balance verification remaining partial.
+- Same full list as before, with Rotating Player Responsibilities now
+  moved from "undone Phase 1 item" to shipped (pending merge). The
+  ledger's three open items from the reconciliation round (The Boarding
+  School's elevated elimination rate, "minimal passive waiting" never
+  measured, complete statistical balance verification still partial)
+  remain untouched this round -- not in scope for this specific feature.
 
 ## Capability gaps in this session
-- None new beyond what 2026-12-05's notes already record.
+- None new. Noted for future sessions: the background Bash tool's
+  default wall-clock limit (30 minutes) can cut off a long `run-all.js
+  --runs=2` one line short of its own summary when `stage-d-rewards-progression.js`
+  alone takes ~10 minutes per run -- when that happens, re-run just the
+  remaining files directly rather than re-running the entire suite from
+  scratch or assuming the cut-off run would have failed.
 
 ## Backups
-- No new backup branch this round — no engine file was touched (pure
-  documentation), so the backup-before-edit rule's trigger condition
-  did not apply. The most recent engine backup remains
-  `backup/2026-12-05-acr-solar-v124-loadplay-v86-pre-multiloc` (SHA
-  `751d797...`, pre-PR-#1300).
+- `backup/2026-12-06-acr-solar-v125-loadplay-v87-pre-roles` — SHA
+  `2feda255228cbada94bfe56f0fc7219095db26c9` (= PR #1301's merge
+  commit), verified matching `origin/main` before this round's edits.
 
 ## Today's commit log (this window)
 ```
+58ed503 Survival: Rotating Player Responsibilities
+2feda25 Merge pull request #1301 from DssOrit/claude/survival-master-ledger-reconciliation-1796515293
 c4f3480 Survival: Master Requirements Ledger reconciliation + balance investigation
 4b1ce06 Merge pull request #1300 from DssOrit/claude/survival-multi-location-ownership-1796507129
 ```
-PR #1300 merged (confirmed via `gh api`: `merged_by: DssOrit`). This
-round's ledger-reconciliation PR open, not yet merged.
+PR #1300 and #1301 merged (confirmed via `gh api`: `merged_by: DssOrit`
+for both). **PR #1302 (this round) open on branch
+`claude/survival-rotating-roles-1796515740`, not yet merged into
+`main`.**
