@@ -4,14 +4,16 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 (crossed midnight UTC). See that file for everything through PR #1300.
 
 ## Current state
-- `origin/main` HEAD `a2ff5ae1aa37a2d686ce7fdf226fa36f8d86ebd0` (PR #1302
-  merge, Rotating Player Responsibilities). Verified via `gh api`:
+- `origin/main` HEAD `8960f69780f9669f17bb0593e65018b07de4a1a6` (PR #1303
+  merge, Reward/Punishment Fairness and Recovery). Verified via `gh api`:
   `merged: true`, `merged_by: DssOrit`.
-- This round's work (Reward/Punishment Fairness and Recovery) is on
-  branch `claude/survival-reward-punishment-1796522525`, commit
-  `1b699a7`, pushed and open as **PR #1303** — not yet merged. Bumps
-  cache to `acr-solar-v127` / `loadplay-v89`.
-- Working tree: clean, nothing uncommitted.
+- This round's work (Independent Game Master Dashboard, Shared-Device
+  half of plan Section 4) is on branch
+  `claude/survival-gm-dashboard-1796526330`, pending commit at the time
+  of this note — pushed and opened as a PR in the same turn. Bumps
+  cache to `acr-solar-v128` / `loadplay-v90`.
+- Working tree: about to be committed (engine files + sw.js bumps +
+  one new test file).
 
 ## Built today (chronological)
 - User gave the standing unlock phrase ("Fix solar & LoadPlay but first
@@ -180,35 +182,133 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 - Branched fresh from `origin/main` (at PR #1302's merge, `a2ff5ae`),
   committed, pushed, opened **PR #1303**, reported to the user with the
   merge link. Never called a merge tool.
+- User confirmed PR #1303 merged (confirmed via `gh api`:
+  `merged: true`, `merged_by: DssOrit`). User re-sent the standing
+  unlock phrase ("Continue with build plan, Fix solar & LoadPlay but
+  first backup → confirm no-break-risk → fix → send merge link)")
+  without naming a specific feature. Proceeded on the **Independent
+  Game Master Dashboard** (plan Section 4), Shared-Device half only --
+  the next untouched item in the plan's documented Phase 1 build
+  order.
+- **Backup before any edit**: `backup/2026-12-06-acr-solar-v127-loadplay-v89-pre-gm-dashboard`,
+  SHA `8960f69780f9669f17bb0593e65018b07de4a1a6` (= PR #1303's merge
+  commit, verified matching `origin/main`).
+- **Process-order self-correction**: began editing the engine before
+  creating this round's backup branch, catching the violation via
+  self-review before any commit. Stashed the in-progress edit, synced
+  to the verified fresh `origin/main`, created and pushed the backup
+  branch from that point, created the new feature branch from the same
+  point, then restored the stashed edit onto it. Confirmed via
+  `git status --short` that only the intended file was modified
+  afterward.
+- Built `gameMasterMode` (a Multiplayer-setup-only toggle, default
+  off, reset to off in `startSinglePlayer()` so it never carries over
+  from a Multiplayer setup screen into a Single Player game), the
+  read-only `gameMasterDashboard(backFn)` screen (per-team health,
+  points, holdings, role assignments, and whether each team has
+  claimed yet today, plus a few announcements that reuse the existing
+  offline text-to-speech mechanism), and `speakText(text)`. Wired the
+  dashboard's entry button only into the day-intro screen
+  (`renderDayScreen()`), deliberately not into the Reckoning screen,
+  since `resolveDay()` mutates state on every call and has no safe
+  pure-rerender path to use as a "Back" target -- a real scope
+  narrowing from the plan's "alongside the day screen and the
+  reckoning" phrasing, disclosed rather than silently dropped.
+  Confidentiality (never showing a team's secret store policy or an
+  in-progress trade offer) is implemented by simply never reading
+  `t.pol` or trade-offer state inside the dashboard function, not by
+  filtering after the fact.
+- **Caught and fixed a real inconsistency before shipping**: the
+  `setup()` screen's own help text for the toggle said the dashboard
+  button appears "alongside the day screen and the reckoning," which
+  overclaimed scope the actual implementation deliberately does not
+  cover. Corrected the wording (on each day's intro screen only) to
+  match what was actually built, rather than either silently shipping
+  the overclaim or quietly extending scope to match it.
+- Wrote `tests/survival/gm-dashboard.js` (4 parts, run against the
+  real engine): the toggle defaults off and is Multiplayer-setup only;
+  leaving it off means no dashboard button ever appears; with it on in
+  Moral Mode, after a team sets a secret Hoard policy, the dashboard
+  shows per-team public status (name, health, points, council trust,
+  holdings, role assignments, claimed-today) but never the word
+  "hoard" or any other policy/trade-offer text outside its own fixed
+  disclaimer sentence, and "Back" returns to a byte-identical day
+  screen (no state mutated by viewing it); toggling the switch on in
+  setup and then choosing Single Player instead of Multiplayer still
+  resets it off. Caught and fixed three of my own test-authoring bugs
+  along the way, each confirmed by actually running the file and
+  reading where it stalled rather than assumed: a missing
+  "Propose a Trade" / "Trade Offer" handler in the claim-phase loop (Moral
+  Mode shows trading before the policy screen, not after); the wrong
+  button name for sealing a team's policies ("Seal Policies", not
+  "Confirm Policies"); and a missing "Talk it over as a team" (Night
+  Decision) handler in the day-advance loop.
+- **Full two-run regression suite** (25 files, including the new
+  test): run 1 `total_fail=0`, run 2 `total_fail=0` -- this round the
+  background wall-clock limit cut off the *wrapper command watching
+  the suite*, not the suite itself (confirmed still running via
+  `pgrep`), so a second tracked wait was attached to the same live
+  process rather than restarting the suite; it completed cleanly on
+  its own with the full summary line intact (`files=25 runs=2
+  total_fail=0`), unlike the partial-log pattern from the two prior
+  rounds.
+- Bumped cache to `acr-solar-v128` / `loadplay-v90`. Verified
+  `Solar/mall-engine.js` and `LoadPlay/mall-engine.js` byte-identical
+  (`diff -q`) and both pass `node --check`, same for both `sw.js`
+  files, both before and after this round's edits.
+- Declined to act on two automated Stop-hook nudges demanding an
+  immediate commit/push while the regression suite was still running
+  -- per the repo's own rule, a hook nudge is not user approval and
+  does not override the backup → confirm-no-break-risk → fix → send
+  order.
+- Committed, pushed to `claude/survival-gm-dashboard-1796526330`,
+  opened a PR, reported the merge link to the user. Never called a
+  merge tool.
 
 ## Outstanding / blocking
-- **PR #1303 (Reward/Punishment Fairness and Recovery) is open, not
+- **This round's PR (Independent Game Master Dashboard) is open, not
   merged.** Waiting on the owner to review and merge via GitHub.
+- **Disclosed scope limit, carried over from the plan's own Section
+  4 spec**: "Controls" (pause/resume, restore an interrupted session,
+  assign/randomize team order, review history) are not built into the
+  dashboard this round -- it is read-only beyond the
+  announcement-speaking feature. The plan's own note that these mostly
+  reuse Section 2's existing save/resume mechanics still applies; they
+  were not surfaced on the dashboard itself. A future round would need
+  its own unlock phrase to add them.
 - The owner's "systematically complete the outstanding requirements"
-  directive stands, but each remaining item (the Game Master Dashboard
-  and the guided-setup restructuring are the other two undone Phase 1
-  items; the rest of Section 8 -- opening momentum resequencing and
-  decision feedback presentation -- remains unbuilt too, out of scope
-  for this round) still needs its own specific unlock phrase per
+  directive stands. Remaining known items: the guided-setup
+  restructuring (the other undone Phase 1 item); Section 8's opening
+  momentum resequencing and decision feedback presentation; the
+  ledger's three open items from the reconciliation round (The
+  Boarding School's elevated elimination rate, "minimal passive
+  waiting" never measured, complete statistical balance verification
+  still partial). Each still needs its own specific unlock phrase per
   Rule 39 before any engine file is touched.
 
 ## Pending / parked
-- Same full list as before, with Rotating Player Responsibilities now
-  merged and this round's Reward/Punishment fairness-and-recovery work
-  shipped (pending merge). Section 8's remaining pieces (opening
-  momentum resequencing, decision feedback presentation, the fuller
-  reward/punishment catalog beyond the Second Chance mechanic) are not
-  built -- this round scoped deliberately to the fairness/recovery
-  requirement and the anti-stalling audit, not the whole section. The
-  ledger's three open items from the reconciliation round (The Boarding
-  School's elevated elimination rate, "minimal passive waiting" never
-  measured, complete statistical balance verification still partial)
-  remain untouched -- not in scope for this specific feature either.
+- Same full list as before, with Reward/Punishment Fairness and
+  Recovery now merged and this round's Game Master Dashboard work
+  shipped (pending merge). The dashboard's own "Controls" sub-feature
+  (listed above) is the newest parked item, parked by the plan's own
+  "mostly reuses Section 2" framing rather than by user decision --
+  worth flagging back to the user before assuming it is wanted.
 
 ## Capability gaps in this session
-- None new beyond what's already recorded above (the background
-  wall-clock-limit pattern, now observed twice in a row on the same
-  kind of run and handled the same confirmed way both times).
+- **New this round**: a background wait-wrapper (`while pgrep ...; do
+  sleep; done`) hit the harness's own background-task time limit and
+  was reported "killed" even though the real process it was watching
+  (`run-all.js --runs=2`) was still alive and completed cleanly
+  moments later on its own. Lesson: when a long-running suite outlives
+  a tracking wrapper, check the actual process with `pgrep` before
+  concluding anything failed, and re-attach a fresh wait to the same
+  live process rather than restarting the suite.
+- Also encountered again (not new): launching a background task with
+  a trailing `&` inside a `run_in_background: true` Bash call produces
+  a false immediate "completed" notification, detaching the real
+  process from harness tracking -- caught this round via `pgrep`
+  before trusting the false-positive notification, consistent with
+  the lesson already on record from Round 1.
 
 ## Backups
 - `backup/2026-12-06-acr-solar-v125-loadplay-v87-pre-roles` — SHA
@@ -217,10 +317,16 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   Responsibilities round's edits.
 - `backup/2026-12-06-acr-solar-v126-loadplay-v88-pre-rewards` — SHA
   `a2ff5ae1aa37a2d686ce7fdf226fa36f8d86ebd0` (= PR #1302's merge
+  commit), verified matching `origin/main` before the Reward/
+  Punishment round's edits.
+- `backup/2026-12-06-acr-solar-v127-loadplay-v89-pre-gm-dashboard` —
+  SHA `8960f69780f9669f17bb0593e65018b07de4a1a6` (= PR #1303's merge
   commit), verified matching `origin/main` before this round's edits.
 
 ## Today's commit log (this window)
 ```
+8960f69 Merge pull request #1303 from DssOrit/claude/survival-reward-punishment-1796522525
+59201ff Session notes: 2026-12-06 update (PR #1303)
 1b699a7 Survival: Reward/Punishment Fairness and Recovery
 a2ff5ae Merge pull request #1302 from DssOrit/claude/survival-rotating-roles-1796515740
 58ed503 Survival: Rotating Player Responsibilities
@@ -228,11 +334,7 @@ a2ff5ae Merge pull request #1302 from DssOrit/claude/survival-rotating-roles-179
 c4f3480 Survival: Master Requirements Ledger reconciliation + balance investigation
 4b1ce06 Merge pull request #1300 from DssOrit/claude/survival-multi-location-ownership-1796507129
 ```
-PR #1300, #1301, and #1302 merged (confirmed via `gh api`:
-`merged_by: DssOrit` for all three). **PR #1303 (this round) open on
-branch `claude/survival-reward-punishment-1796522525`, not yet merged
-into `main`.**
-PR #1300 and #1301 merged (confirmed via `gh api`: `merged_by: DssOrit`
-for both). **PR #1302 (this round) open on branch
-`claude/survival-rotating-roles-1796515740`, not yet merged into
-`main`.**
+PR #1300, #1301, #1302, and #1303 merged (confirmed via `gh api`:
+`merged_by: DssOrit` for all four). **This round's PR (Game Master
+Dashboard) open on branch `claude/survival-gm-dashboard-1796526330`,
+not yet merged into `main`.**
