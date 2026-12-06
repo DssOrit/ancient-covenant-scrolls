@@ -523,7 +523,7 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   and both pass `node --check`, same for both `sw.js` files.
 
 ## Outstanding / blocking
-- **This round's PR (Decision Feedback) is open, not merged.** Waiting
+- **PR #1307 (Decision Feedback) is open, not merged.** Waiting
   on the owner to review and merge via GitHub.
 - **Plan Section 6's "all-teams-at-once day restructuring"** is the
   last major undone Phase 1 item, explicitly flagged by the plan
@@ -614,6 +614,7 @@ c4f3480 Survival: Master Requirements Ledger reconciliation + balance investigat
 4b1ce06 Merge pull request #1300 from DssOrit/claude/survival-multi-location-ownership-1796507129
 ```
 PR #1300, #1301, #1302, #1303, #1304, #1305, and #1306 merged
-(confirmed via `gh api`: `merged_by: DssOrit` for all seven). **This
-round's PR (Decision Feedback), open on a fresh branch from PR
-#1306's merge, not yet merged into `main`.**
+(confirmed via `gh api`: `merged_by: DssOrit` for all seven). **PR
+#1307 (Decision Feedback), open on branch
+`claude/survival-decision-feedback-1796596650`, not yet merged into
+`main`.**
