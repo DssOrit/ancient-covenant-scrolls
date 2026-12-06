@@ -1666,6 +1666,22 @@
           }
           draw2();
         }
+        // Decision feedback (plan section 8): using a Clever Idea used
+        // to apply its lasting gain and move straight on, with nothing
+        // shown confirming it actually happened. One brief
+        // acknowledgment screen before the (already-optional) search
+        // detour, following the exact same pattern searchPhase already
+        // uses -- renders only when at least one idea was actually
+        // used, otherwise this adds nothing: claiming a store alone
+        // still needs no extra screen, since the "Selected: ... cost
+        // ..." summary already confirmed that choice before the tap.
+        function ideaConfirmPhase(notes, cb) {
+          if (!notes.length) { cb(); return; }
+          var html = h2(tname(t) + ': Idea Confirmed') +
+            notes.map(function (n) { return '<div class="mv-box good"><div class="mv-sm" style="color:var(--tx);">' + esc(n) + '</div></div>'; }).join('') +
+            btn('Continue', cb);
+          R(tname(t) + ': Idea', html);
+        }
         function draw() {
           var tt = total();
           var html = h2(tname(t) + ': Claim Stores') +
@@ -1723,18 +1739,23 @@
           html += '<div class="mv-sm mv-ctr" style="margin-top:10px;">Selected: ' + tt.n + ' store(s), cost ' + tt.c + '. ' + bad + '</div>' +
             btn((tt.n || tt.c) ? 'Claim Selected' : 'Pass This Round', function () {
               var newlyOwned = [];
+              var ideaNotes = [];
               Object.keys(sel).forEach(function (k) {
                 if (!sel[k]) return;
                 if (k.indexOf('idea:') === 0) {
                   var idea = ideaById(k.slice(5));
-                  if (idea) { t.usedIdeas[idea.id] = true; NEEDS.forEach(function (n) { t.bonus[n] += (idea.gain[n] || 0); }); }
+                  if (idea) {
+                    t.usedIdeas[idea.id] = true;
+                    NEEDS.forEach(function (n) { t.bonus[n] += (idea.gain[n] || 0); });
+                    ideaNotes.push(idea.name + (needText(idea.gain) ? ': ' + needText(idea.gain) + ', for the rest of the game.' : ' is now in effect for the rest of the game.'));
+                  }
                 } else {
                   t.stores.push(k); S.owner[k] = t.id; t.pol[k] = 'trade'; newlyOwned.push(k);
                 }
               });
               t.points -= tt.c;
               t.claimedDay = S.day;
-              searchPhase(newlyOwned, next);
+              ideaConfirmPhase(ideaNotes, function () { searchPhase(newlyOwned, next); });
             }, '', tt.c > t.points || tt.n > 3);
           R(t.name + ': Claim', html);
         }
@@ -3132,6 +3153,7 @@
         },
         acceptCost: 1,
         onAccept: function (t) { t.health = Math.min(10, t.health + 1); },
+        acceptNote: 'Treated the team right away. Health +1.',
         lesson: 'A doctor on a team is worth more as an early warning than as a last resort.'
       },
       engineer: {
@@ -3141,6 +3163,7 @@
         line: function () { return "The Dining Hall's cold storage needs power or that food is going to spoil. I can jury-rig a line from whatever we have, if it is worth spending on."; },
         acceptCost: 1,
         onAccept: function (t) { t.npcDiningFixedDay = S.day; },
+        acceptNote: "Jury-rigged a line to the Dining Hall's cold storage. It will hold through today's outage.",
         lesson: 'Power loss has ripple effects beyond its own need -- refrigeration is one of the first things to go.'
       },
       farmer: {
@@ -3152,6 +3175,7 @@
         line: function () { return "There are still crops in the ground out there. Let me bring them in -- I know this land, and it costs us nothing we don't already have."; },
         acceptCost: 0,
         onAccept: function (t) { t.usedIdeas = t.usedIdeas || {}; t.usedIdeas.s5 = true; },
+        acceptNote: 'Brought in the harvest at no cost. The farmland idea is now in effect for the rest of the game.',
         lesson: 'Farmland near a shelter is a renewable food source, but only if someone keeps tending and harvesting it.'
       },
       psychologist: {
@@ -3176,6 +3200,9 @@
         },
         acceptCost: 1,
         onAccept: function (t) { if (moral) { t.trust += 1; } else { t.npcPsychBoost = 1; } },
+        acceptNote: function (t) {
+          return moral ? 'Talked to the council. Council trust +1.' : "Walked the team through it. Today's reckoning damage, if any, will be softened.";
+        },
         lesson: 'Strain that is never actively addressed compounds on its own -- whether that strain is eroding trust or eroding judgment under repeated loss.'
       },
       // Stage A (full-development expansion): the remaining nine
@@ -3199,6 +3226,7 @@
           var dep = depById(t.depId);
           if (dep && dep.need) NEEDS.forEach(function (n) { if (dep.need[n]) t.extraNeed[n] = Math.max(0, (t.extraNeed[n] || 0) - 1); });
         },
+        acceptNote: 'Took over the daily care. The extra need it eased is lower for the rest of the game.',
         lesson: "A dependent's higher needs are ongoing, not a one-time cost -- what actually keeps them met day after day is consistent, hands-on care, not an occasional check-in."
       },
       chef: {
@@ -3208,6 +3236,7 @@
         line: function () { return "Tonight's crisis is going to ask for more food than the pantry shows. I can stretch what we actually have further than it looks like it should go."; },
         acceptCost: 1,
         onAccept: function (t) { t.npcCrisisBoostNeed = 'food'; t.npcCrisisBoost = 1; },
+        acceptNote: "Stretched the pantry. Tonight's food need will be covered a little further than the stores alone would reach.",
         lesson: 'A cook who stretches rations before a shortfall hits covers more real need than the same effort spent after rationing has already failed.'
       },
       pilot: {
@@ -3217,6 +3246,7 @@
         line: function () { return "Tonight's crisis is going to lean hard on power. I can rig a backup line from whatever we're already holding -- it's the same contingency planning as a pre-flight check, just pointed at a generator instead of an engine."; },
         acceptCost: 1,
         onAccept: function (t) { t.npcCrisisBoostNeed = 'power'; t.npcCrisisBoost = 1; },
+        acceptNote: "Rigged a backup line. Tonight's power need will be covered a little further than the stores alone would reach.",
         lesson: 'Backup power planned before a system is stressed holds up; backup power improvised after it has already failed usually does not.'
       },
       builder: {
@@ -3226,6 +3256,7 @@
         line: function () { return "We haven't actually reinforced anything we're holding. Give me today to brace the doors and shore up what we've claimed -- it's a lot cheaper now than rebuilding after someone gets through."; },
         acceptCost: 1,
         onAccept: function (t) { t.npcBuilderBoost = 2; t.npcBuilderBraceDay = S.day; },
+        acceptNote: "Reinforced what the team is holding. Today's defense against a raid is stronger.",
         lesson: 'Reinforcing a shelter before trouble arrives is reliably cheaper than repairing the damage a break-in leaves behind.'
       },
       officer: {
@@ -3235,6 +3266,7 @@
         line: function () { return "Searching a new claim isn't random if you know what to look for. Let me walk it first, systematically, before anyone starts pulling things off shelves."; },
         acceptCost: 1,
         onAccept: function (t) { t.npcOfficerTrapReduceDay = S.day; },
+        acceptNote: "Walked today's search systematically. Searches made today are less likely to be a booby trap.",
         lesson: 'A trained, systematic search finds more and risks less than searching at random, even for the exact same amount of effort.'
       },
       soldier: {
@@ -3244,6 +3276,7 @@
         line: function () { return "If we get hit today, I'd rather the team fall back on a drill than lose a whole store to it. Let me walk through what we protect first if it comes to that."; },
         acceptCost: 1,
         onAccept: function (t) { t.npcSoldierBraceDay = S.day; t.npcSoldierNoLoss = S.day; },
+        acceptNote: "Walked the team through the fallback. If a raid hits today, it won't cost a claimed store.",
         lesson: 'A team with a practiced fallback plan loses less to the same raid than a team that is only ever reacting to it in the moment.'
       },
       teacher: {
@@ -3253,6 +3286,7 @@
         line: function () { return "Tonight's crisis is going to need real warmth, and that only works if everyone actually uses what we're holding the same way. I can get the team organized on it before the cold sets in, not after."; },
         acceptCost: 1,
         onAccept: function (t) { t.npcCrisisBoostNeed = 'warmth'; t.npcCrisisBoost = 1; },
+        acceptNote: "Got everyone organized. Tonight's warmth need will be covered a little further than the stores alone would reach.",
         lesson: 'Shared supplies only help as much as a group is organized enough to actually use them -- a disorganized team can own enough warmth and still lose it to how unevenly it gets used.'
       },
       lawyer: {
@@ -3273,6 +3307,9 @@
         // boost Chef/Pilot/Teacher consume in resolveDay, so it cannot stack
         // into an unbounded permanent gain across many days.
         onAccept: function (t) { if (t.npcLawyerWorst) { t.npcCrisisBoostNeed = t.npcLawyerWorst; t.npcCrisisBoost = 1; } },
+        acceptNote: function (t) {
+          return t.npcLawyerWorst ? "Got it in writing with the council. Tonight's " + (NL[t.npcLawyerWorst] || t.npcLawyerWorst).toLowerCase() + ' need will be covered a little further than the stores alone would reach.' : 'Got it in writing with the council.';
+        },
         lesson: 'A shared arrangement that is only a verbal understanding tends to fall apart exactly when the resource it covers becomes scarce -- a specific, settled share is worth negotiating before that point, not after.'
       },
       vet: {
@@ -3282,6 +3319,7 @@
         line: function () { return "We're not carrying any medicine right now, and the team's starting to show it even though no one's called it serious yet. Triage works the same whether the patient has four legs or two -- catch it early and it costs less."; },
         acceptCost: 1,
         onAccept: function (t) { t.npcVetBoost = 1; },
+        acceptNote: "Caught it early, same as any other triage. Today's reckoning damage, if any, will be softened.",
         lesson: 'A problem caught at early, non-specific symptoms is a form of triage in its own right -- waiting until it is unmistakable is what makes it expensive to treat.'
       }
     };
@@ -3349,12 +3387,27 @@
         '<div class="mv-box"><div class="mv-sm">' + esc(def.lesson) + '</div></div>' +
         btn('Listen to ' + def.name + (cost ? ' (costs ' + cost + ' pt)' : (def.acceptCost ? ' (free -- trusted)' : '')), function () {
           applyNpcInitiativeChoice(t, def, true);
-          onDone();
+          npcInitiativeConfirm(t, def, onDone);
         }, '', cost > t.points) +
         btn('Not now', function () {
           applyNpcInitiativeChoice(t, def, false);
           onDone();
         }, 'alt');
+      R(tname(t) + ': ' + def.name, html);
+    }
+    // Decision feedback (plan section 8): accepting an NPC initiative
+    // used to apply its effect and move straight on, with nothing shown
+    // confirming it actually happened -- a number silently updated in
+    // the background. One brief acknowledgment screen, reused across
+    // every specialist via def.acceptNote (a string, or a function of
+    // t for the few whose note depends on current state), closes that
+    // gap. "Not now" needs no equivalent screen, since nothing changed
+    // to confirm.
+    function npcInitiativeConfirm(t, def, onDone) {
+      var note = typeof def.acceptNote === 'function' ? def.acceptNote(t) : def.acceptNote;
+      var html = h2(tname(t) + ': ' + def.name) +
+        '<div class="mv-box good"><div class="mv-sm" style="color:var(--tx);">' + esc(note || 'Accepted.') + '</div></div>' +
+        btn('Continue', onDone);
       R(tname(t) + ': ' + def.name, html);
     }
     // Automated teams get the same unprompted NPC initiatives a human
