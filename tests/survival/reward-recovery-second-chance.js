@@ -5,7 +5,7 @@
 // challenge actually claws back part of a prior permanent resource
 // loss once the team has since claimed real security of its own --
 // and does NOT recover anything for a team that never does.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 const DAYS = 8;
 function noLocationChallenges() { const a = []; for (let i = 0; i < DAYS; i++) a.push('__none__'); return a; }
@@ -53,6 +53,13 @@ async function playOneDay(page, claimCardText) {
   }
   return body;
 }
+// Independent Team Location Selection now runs for every team, Team 1
+// included, in a freshly randomized order -- this test needs Team 1
+// specifically at The Mall (its claim/supply assertions below read
+// "Team 1" by name), so _harness.js's resolveTeamLocations() resolves
+// every team's own "Choose Your Location" screen explicitly: Team 1
+// gets the named pick, every other team gets whatever is still
+// available (never a location reserved for a team not yet at its turn).
 async function advanceOneDay(page) {
   let guard = 0;
   while (guard++ < 30) {
@@ -92,14 +99,13 @@ async function run() {
   // of its own, then the Second Chance challenge recovers part of it.
   {
     const { page, errors } = await newEnginePage(browser, baseOpts());
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Mall');
     await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
     await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+    await resolveTeamLocations(page, { 'Team 1': 'The Mall' });
 
     // Day 1: claim the Food Court Kitchen only, so the team has no
     // safety source at all -- the forced mall_kitchen_looted challenge
@@ -131,14 +137,13 @@ async function run() {
   // of its own gets no recovery; the loss still stands. ---
   {
     const { page, errors } = await newEnginePage(browser, baseOpts());
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Mall');
     await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
     await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+    await resolveTeamLocations(page, { 'Team 1': 'The Mall' });
 
     await playOneDay(page, 'Food court kitchen');
     await advanceOneDay(page);

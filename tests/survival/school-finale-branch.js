@@ -7,7 +7,7 @@
 // path also claiming a farm store plus the harvest idea on day 1) and
 // Team B deliberately claims nothing every day, so Team A reliably
 // ends up the winner -- then the outcome screen is read directly.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 // Returns the clicked card's own full text (so a caller can dedupe
 // against it), or null if no matching unclaimed card was present.
@@ -90,15 +90,21 @@ async function teamAClaim(page, day, maintained, covered) {
 }
 
 async function playFinaleGame(page, maintained) {
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Boarding School');
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
   await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
   await page.waitForSelector('text=Your Crew', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  // Team 1 is always Team A (the farm-claiming team) below, pinned to
+  // The Boarding School explicitly: location-pick order is now
+  // randomized independently of claim-turn order, so "whichever team's
+  // claim screen appears first" is no longer reliably the same team
+  // that owns the farm cluster.
+  await resolveTeamLocations(page, { 'Team 1': 'The Boarding School' });
 
-  let teamA = null, teamB = null, day = 0;
+  const teamA = 'Team 1';
+  let day = 0;
   const covered = new Set();
   for (let guard = 0; guard < 1500; guard++) {
     const body = await page.locator('.mv').innerText();
@@ -122,8 +128,6 @@ async function playFinaleGame(page, maintained) {
       // screen's own heading inside the same .mv container.
       const m = body.match(/^([^\n]+?): Claim Stores/m);
       const name = m ? m[1] : null;
-      if (!teamA) teamA = name;
-      else if (!teamB && name && name !== teamA) teamB = name;
       if (name === teamA) {
         // The store pool is a random subset of the location's full
         // list -- Farm Stand/Grain Silo aren't guaranteed to be in it.

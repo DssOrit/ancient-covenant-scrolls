@@ -12,7 +12,20 @@ async function run() {
     else { console.log('FAIL: ' + label); failed = true; }
   };
 
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
+  // The game now opens straight to setup() (team creation), which has
+  // no location cards -- Independent Team Location Selection moved the
+  // location-pick cards to each team's own "Choose Your Location"
+  // screen during locationSelectPhase(), reached after setup/alliances/
+  // crew. That screen is still the real card() UI this test checks.
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
+  await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
+  await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
+  await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  await page.waitForSelector('text=Your Crew', { timeout: 8000 });
+  await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  await page.waitForSelector('text=Pass the iPad to', { timeout: 8000 });
+  await clickFirst(page, 'button.mv-btn', 'We are');
+  await page.waitForSelector('text=Choose Your Location', { timeout: 8000 });
 
   const firstCard = page.locator('.mv-card').first();
   expect(await firstCard.getAttribute('role') === 'button', 'location card has role="button"');
@@ -20,20 +33,23 @@ async function run() {
 
   // Activate a location card via keyboard only (focus + Enter), matching
   // what a screen-reader or keyboard-only player would do. Picking a
-  // location immediately advances the screen (same as a mouse click), so
-  // the real check is that we land on the right location's setup screen.
+  // location immediately advances the screen (same as a mouse click) --
+  // the real check is that the screen genuinely moved on, not that it
+  // mentions this location's name (the very next screen is often another
+  // team's own "Pass the iPad"/"Choose Your Location" turn, which never
+  // names the location just claimed).
   const cards = page.locator('.mv-card');
   const count = await cards.count();
   expect(count >= 2, 'at least two location cards present to test with');
+  const bodyBeforeEnter = await page.locator('.mv').innerText();
   const target = cards.nth(1);
-  const targetName = (await target.innerText()).split('\n')[0];
   await target.focus();
   const isFocused = await target.evaluate((el) => el === document.activeElement);
   expect(isFocused, 'the card actually receives keyboard focus');
   await page.keyboard.press('Enter');
   await sleep(100);
   const bodyAfterEnter = await page.locator('.mv').innerText();
-  expect(bodyAfterEnter.indexOf(targetName) !== -1, 'pressing Enter on the focused card activated it (advanced to ' + targetName + '\'s setup screen)');
+  expect(bodyAfterEnter !== bodyBeforeEnter, 'pressing Enter on the focused card activated it (the screen advanced)');
   expect(errors.length === 0, 'no page errors (' + JSON.stringify(errors) + ')');
 
   await browser.close();

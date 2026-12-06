@@ -12,7 +12,7 @@
 // script and always passes with nothing selected, so there is no
 // automated-opponent randomness or store contention in the way --
 // the same determinism approach npc-specialist-behavior.js uses.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 const DAYS = 8;
 function forcedCrisisForNeed(needKey, amount) {
@@ -141,8 +141,6 @@ async function run() {
       const opts = { mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisForNeed(loc.needKey, 6), forcedDepPicks: ['none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer'], suppressRandomEvents: true };  // neutral crew + no random raid/visitor stealing a store mid-check
       const { page, errors } = await newEnginePage(browser, opts);
       try {
-        await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-        await clickFirst(page, '.mv-card', loc.card);
         await page.waitForSelector('text=Add Team', { timeout: 8000 });
         // Kept at the default 2 teams, not more: since Independent Team
         // Location Selection (2026-12-05), every team independently picks
@@ -159,6 +157,10 @@ async function run() {
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
         await page.waitForSelector('text=Your Crew', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+        // Team 1 specifically, pinned: this check's own claims and
+        // supply reads below only ever target Team 1, and location-pick
+        // order is now randomized independently of claim-turn order.
+        await resolveTeamLocations(page, { 'Team 1': loc.card });
 
         const r1 = await playToReckoning(page, async () => {
           for (const s of loc.clusterStores) {
@@ -219,8 +221,6 @@ async function run() {
       const opts = { mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisForNeed(loc.depNeedKey, 6), forcedDepPicks: ['none', 'none'], forcedCrewPicks: ['lawyer', 'lawyer'], suppressRandomEvents: true };  // neutral crew + no random raid/visitor stealing a store mid-check
       const { page, errors } = await newEnginePage(browser, opts);
       try {
-        await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-        await clickFirst(page, '.mv-card', loc.card);
         await page.waitForSelector('text=Add Team', { timeout: 8000 });
         // Kept at the default 2 teams, not more: since Independent Team
         // Location Selection (2026-12-05), every team independently picks
@@ -237,6 +237,10 @@ async function run() {
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
         await page.waitForSelector('text=Your Crew', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+        // Team 1 specifically, pinned: this check's own claims and
+        // supply reads below only ever target Team 1, and location-pick
+        // order is now randomized independently of claim-turn order.
+        await resolveTeamLocations(page, { 'Team 1': loc.card });
 
         const r1 = await playToReckoning(page, async () => { if (!(await clickCardContaining(page, loc.depStore))) return 'poolMiss'; return true; });
         if (r1.poolMiss || r1.stalled) { console.log(loc.name + ' dependency attempt ' + attempt + ': pool miss or stall -- retrying.'); await page.close(); continue; }

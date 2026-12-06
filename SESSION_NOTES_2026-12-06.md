@@ -4,14 +4,18 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 (crossed midnight UTC). See that file for everything through PR #1300.
 
 ## Current state
-- `origin/main` HEAD `8960f69780f9669f17bb0593e65018b07de4a1a6` (PR #1303
-  merge, Reward/Punishment Fairness and Recovery). Verified via `gh api`:
+- `origin/main` HEAD `b8d62f731760f7342da3707cfadb1c2ca2106051` (PR #1304
+  merge, Independent Game Master Dashboard). Verified via `gh api`:
   `merged: true`, `merged_by: DssOrit`.
-- This round's work (Independent Game Master Dashboard, Shared-Device
-  half of plan Section 4) is on branch
-  `claude/survival-gm-dashboard-1796526330`, pending commit at the time
-  of this note — pushed and opened as a PR in the same turn. Bumps
-  cache to `acr-solar-v128` / `loadplay-v90`.
+- This round's work (correcting a false "Implemented, verified" ledger
+  claim + fixing the real first-player-only location-pick bug it
+  concealed + folding Location Selection into the guided setup sequence,
+  plan Section 9) is on branch `claude/survival-location-select-fix-1796579137`,
+  commit `0165be0`, pushed and open as **PR #1305** — not yet merged.
+  Bumps cache to `acr-solar-v129` / `loadplay-v91`.
+- Backup before any edit: `backup/2026-12-06-acr-solar-v128-loadplay-v90-pre-location-fix`,
+  SHA `b8d62f731760f7342da3707cfadb1c2ca2106051` (= PR #1304's merge
+  commit, verified matching `origin/main`).
 - Working tree: about to be committed (engine files + sw.js bumps +
   one new test file).
 
@@ -262,23 +266,118 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   does not override the backup → confirm-no-break-risk → fix → send
   order.
 - Committed, pushed to `claude/survival-gm-dashboard-1796526330`,
-  opened a PR, reported the merge link to the user. Never called a
-  merge tool.
+  opened **PR #1304**, reported the merge link to the user. Never
+  called a merge tool.
+- User confirmed PR #1304 merged (confirmed via `gh api`:
+  `merged: true`, `merged_by: DssOrit`). User re-sent the standing
+  unlock phrase without naming a feature ("Merged, next") -- per
+  Rule 39, "next" alone does not carry an unlock forward, so the user
+  was asked for the phrase again before touching any file; the user
+  re-sent the exact standing phrase in response.
+
+## Built today, continued (round 6: location-selection correction)
+- Proceeded on the last remaining undone Phase 1 item: "the updated
+  guided setup sequence folding location selection in" (plan Section
+  9). Before writing any code, read the plan's own Section 2 spec for
+  this item ("Replacing the current first-player-only pick") and
+  traced the real, live screen flow via Playwright to confirm current
+  behavior rather than assume it from the ledger's own prior claim.
+- **Found a real discrepancy with a previously-reported "verified"
+  finding, confirmed live, not just from reading code.** The Master
+  Requirements Ledger stated "Independent team location selection --
+  Implemented, verified... every team, in a freshly randomized order,
+  picks its own location" (PR #1299). This was false for Team 1
+  (index 0): a separate, standalone screen (`pickLocation()`) ran
+  before team creation even happened and silently preset Team 1's
+  location, completely outside the randomized per-team loop (which
+  explicitly started at index 1, excluding Team 0). Confirmed live: in
+  a 2-team Multiplayer game, only "Team 2" ever saw a "Choose Your
+  Location" screen; in Single Player, the human team never saw one at
+  all, going straight from "Your Crew" to Day 1. This is exactly the
+  "first-player-only pick" problem the plan's own Section 2 header
+  said needed replacing -- it was marked fixed in the reconciliation
+  round's ledger but never actually was.
+- **Reported the finding to the user plainly before touching any
+  code**, per the repo's find-first-report-wait discipline, and asked
+  how to proceed. User chose to fix it now under the phrase already
+  given, rather than hold it for a future round.
+- **Backup before any edit**: `backup/2026-12-06-acr-solar-v128-loadplay-v90-pre-location-fix`,
+  SHA `b8d62f731760f7342da3707cfadb1c2ca2106051` (= PR #1304's merge
+  commit, verified matching `origin/main`).
+- **Fix**: removed the standalone `pickLocation()` screen entirely.
+  The game now opens directly to `setup()` (team creation); its
+  "Achievements and Field Notes" button (previously only reachable
+  from the removed screen) was moved there. `locationSelectPhase()`'s
+  randomized order loop now starts at index 0, so every team -- Team 1
+  included, and the human team in Single Player for the first time
+  ever -- goes through the identical per-team "Choose Your Location"
+  pick, in a freshly randomized order, exactly matching the plan's own
+  spec and the existing game-wide convention (`cover()`'s
+  automated-only-skip rule, confirmed by reading it, applies
+  identically here). `rules()`, `achievementsScreen()`, and the
+  end-of-game "Play Again" button's default back-target all repointed
+  from `pickLocation` to `setup`.
+- **Corrected the ledger's false claim** in
+  `SURVIVAL_MASTER_REQUIREMENTS_LEDGER.md` (section 1), named as a
+  correction rather than silently edited, plus flagged the still-
+  unbuilt "Three location-set configurations (Single/Multiple/Random)"
+  sub-requirement as its own separate open row. Also refreshed several
+  other rows that had gone stale since the reconciliation round
+  without being updated along the way (PR #1300 shown as "open" when
+  long since merged; Game Master Dashboard and Rotating Player
+  Responsibilities both shown "Not implemented" when both had shipped)
+  -- documentation-only, no code touched by these corrections.
+- **Large test-suite blast radius, delegated to a fork and
+  independently re-verified**: 23 of 25 test files depended on the
+  exact "Choose where this shelter will be" first-screen pattern now
+  removed. A fork (resumed once after it hit its own turn limit
+  mid-file) migrated all 23 files plus `tests/survival/_harness.js`
+  (added `handleLocationSelect(page, wantName)`'s optional named-card
+  steering and a new `resolveTeamLocations(page, picks)` helper for
+  tests needing a specific team at a specific location under the now-
+  randomized per-team order). The fork also added one small, genuinely
+  necessary engine-side test hook, `opts.forcedLocationPicks`
+  (`locationSelectPhase()`), following the exact existing convention
+  of `forcedCrewPicks`/`forcedDepPicks`/`forcedCrisisSequence` --
+  used only by `statistical-balance-sweep.js` to deterministically
+  place Single Player's human team without flakiness risk from the
+  automated opponent's own random pick; no real gameplay call site
+  sets it.
+- **Did not take the fork's self-report on faith** -- independently
+  re-verified before proceeding: read the actual engine diff for the
+  new test hook, confirmed `diff -q` identical and `node --check`
+  clean on both engine files myself, reviewed the diffs of several
+  individual test files (including the largest, `resource-prereq-check.js`,
+  which needed a genuinely more involved fix: since location-pick
+  order is no longer tied to claim-turn order, the test now discovers
+  which team actually ended up owning The Boarding School via a regex
+  match on the Day 1 screen, rather than assuming it is always "Team
+  1"), and ran the full two-run regression suite myself from scratch
+  rather than trusting the fork's own run. Independently confirmed:
+  `files=25 runs=2 total_fail=0`, both runs clean.
+- Declined to act on repeated automated Stop-hook nudges demanding an
+  immediate commit/push while the fork's work and the independent
+  regression re-run were still in progress -- consistent with the same
+  rule applied in the prior round.
+- Bumped cache to `acr-solar-v129` / `loadplay-v91`. Re-verified
+  `Solar/mall-engine.js` and `LoadPlay/mall-engine.js` byte-identical
+  and both pass `node --check`, same for both `sw.js` files.
 
 ## Outstanding / blocking
-- **This round's PR (Independent Game Master Dashboard) is open, not
-  merged.** Waiting on the owner to review and merge via GitHub.
-- **Disclosed scope limit, carried over from the plan's own Section
-  4 spec**: "Controls" (pause/resume, restore an interrupted session,
-  assign/randomize team order, review history) are not built into the
-  dashboard this round -- it is read-only beyond the
-  announcement-speaking feature. The plan's own note that these mostly
-  reuse Section 2's existing save/resume mechanics still applies; they
-  were not surfaced on the dashboard itself. A future round would need
-  its own unlock phrase to add them.
+- **This round's PR (location-selection correction + guided-setup
+  fold-in) is open, not merged.** Waiting on the owner to review and
+  merge via GitHub.
+- **"Three location-set configurations (Single / Multiple / Random)"**
+  (plan Section 2 & 3) remains unbuilt -- flagged explicitly in the
+  ledger this round, not in scope for this fix (which addressed the
+  first-player-only pick bug and the guided-setup ordering, not this
+  separate sub-requirement).
+- The Game Master Dashboard's own "Controls" sub-feature (pause/resume,
+  restore an interrupted session, assign/randomize team order, review
+  history) remains parked from last round, not yet raised back to the
+  user for a decision on whether it's wanted.
 - The owner's "systematically complete the outstanding requirements"
-  directive stands. Remaining known items: the guided-setup
-  restructuring (the other undone Phase 1 item); Section 8's opening
+  directive stands. Remaining known items: Section 8's opening
   momentum resequencing and decision feedback presentation; the
   ledger's three open items from the reconciliation round (The
   Boarding School's elevated elimination rate, "minimal passive
@@ -287,12 +386,11 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   Rule 39 before any engine file is touched.
 
 ## Pending / parked
-- Same full list as before, with Reward/Punishment Fairness and
-  Recovery now merged and this round's Game Master Dashboard work
-  shipped (pending merge). The dashboard's own "Controls" sub-feature
-  (listed above) is the newest parked item, parked by the plan's own
-  "mostly reuses Section 2" framing rather than by user decision --
-  worth flagging back to the user before assuming it is wanted.
+- Same full list as before, with Independent Game Master Dashboard now
+  merged and this round's location-selection fix shipped (pending
+  merge). Both items named above under Outstanding/blocking (the
+  location-set configurations sub-requirement, the GM Dashboard's
+  Controls sub-feature) are the newest additions to this list.
 
 ## Capability gaps in this session
 - **New this round**: a background wait-wrapper (`while pgrep ...; do
@@ -321,10 +419,15 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   Punishment round's edits.
 - `backup/2026-12-06-acr-solar-v127-loadplay-v89-pre-gm-dashboard` —
   SHA `8960f69780f9669f17bb0593e65018b07de4a1a6` (= PR #1303's merge
+  commit), verified matching `origin/main` before the Game Master
+  Dashboard round's edits.
+- `backup/2026-12-06-acr-solar-v128-loadplay-v90-pre-location-fix` —
+  SHA `b8d62f731760f7342da3707cfadb1c2ca2106051` (= PR #1304's merge
   commit), verified matching `origin/main` before this round's edits.
 
 ## Today's commit log (this window)
 ```
+b8d62f7 Merge pull request #1304 from DssOrit/claude/survival-gm-dashboard-1796526330
 8960f69 Merge pull request #1303 from DssOrit/claude/survival-reward-punishment-1796522525
 59201ff Session notes: 2026-12-06 update (PR #1303)
 1b699a7 Survival: Reward/Punishment Fairness and Recovery
@@ -334,7 +437,8 @@ a2ff5ae Merge pull request #1302 from DssOrit/claude/survival-rotating-roles-179
 c4f3480 Survival: Master Requirements Ledger reconciliation + balance investigation
 4b1ce06 Merge pull request #1300 from DssOrit/claude/survival-multi-location-ownership-1796507129
 ```
-PR #1300, #1301, #1302, and #1303 merged (confirmed via `gh api`:
-`merged_by: DssOrit` for all four). **This round's PR (Game Master
-Dashboard) open on branch `claude/survival-gm-dashboard-1796526330`,
-not yet merged into `main`.**
+PR #1300, #1301, #1302, #1303, and #1304 merged (confirmed via
+`gh api`: `merged_by: DssOrit` for all five). **PR #1305 (this round's
+location-selection fix), open on branch
+`claude/survival-location-select-fix-1796579137`, not yet merged into
+`main`.**

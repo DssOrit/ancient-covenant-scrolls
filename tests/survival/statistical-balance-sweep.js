@@ -12,14 +12,26 @@
 const { chromium, newEnginePage, clickFirst, sleep } = require('./_harness.js');
 
 const LOCATIONS = ['The Boarding School', 'The Mall', 'The Airport', 'The Hospital', 'The Hotel', 'The Military Base'];
+const LOCATION_ID = { 'The Boarding School': 'school', 'The Mall': 'mall', 'The Airport': 'airport', 'The Hospital': 'hospital', 'The Hotel': 'hotel', 'The Military Base': 'military' };
 const STRATEGY_RUNS_PER_LOCATION = 2;
 const MORAL_RUNS = 2;
 const DAYS = 8; // matches the engine's own DAYS constant
 
 async function playOneGame(browser, locationName, mode) {
-  const { page, errors } = await newEnginePage(browser, { mode, title: 'T' });
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', locationName);
+  // Independent Team Location Selection now puts the human team's own
+  // location pick through the same real, interactive, randomized-order
+  // screen as every other team (including a Single Player automated
+  // opponent, who might otherwise randomly land on this exact location
+  // first and make the human's pick unreliable). This file's own point
+  // is the human's STARTING location, not exercising that picker screen
+  // (already covered elsewhere), so it uses the test-only
+  // forcedLocationPicks hook for a deterministic, non-flaky assignment:
+  // the human (index 0) gets locationName; the automated opponent
+  // (index 1) gets a different fixed location, just so the two teams
+  // are not oddly stacked on the same one.
+  const humanId = LOCATION_ID[locationName];
+  const opponentId = humanId === 'mall' ? 'airport' : 'mall';
+  const { page, errors } = await newEnginePage(browser, { mode, title: 'T', forcedLocationPicks: [humanId, opponentId] });
   await page.waitForSelector('text=Single Player', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Single Player');
   await page.waitForSelector('text=Your Crew', { timeout: 8000 });

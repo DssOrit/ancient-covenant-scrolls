@@ -21,8 +21,7 @@ async function reopenEngine(page, opts) {
 }
 
 async function playIntoDay2(page) {
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Boarding School');
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
   await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
@@ -39,7 +38,7 @@ async function playIntoDay2(page) {
     }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
-    if (await handleLocationSelect(page)) continue;
+    if (await handleLocationSelect(page, 'The Boarding School')) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }
@@ -111,9 +110,9 @@ async function run() {
     await page.evaluate(() => { localStorage.setItem('survival_save_v1', '{not valid json'); });
     await page.reload({ waitUntil: 'load' });
     await reopenEngine(page, { mode: 'strategy', title: 'T' });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     const body = await page.locator('.mv').innerText();
-    expect(/Choose where this shelter will be/.test(body), 'a corrupted save falls back to the normal new-game screen, not a crash');
+    expect(/Add Team/.test(body), 'a corrupted save falls back to the normal new-game screen, not a crash');
     expect(errors.length === 0, 'corrupted-save run: no page errors (' + JSON.stringify(errors) + ')');
     await page.close();
   }
@@ -125,9 +124,9 @@ async function run() {
     await page.evaluate(() => { localStorage.setItem('survival_save_v1', JSON.stringify({ v: 999, locId: 'school', moral: false, S: {} })); });
     await page.reload({ waitUntil: 'load' });
     await reopenEngine(page, { mode: 'strategy', title: 'T' });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     const body = await page.locator('.mv').innerText();
-    expect(/Choose where this shelter will be/.test(body), 'a version-mismatched save falls back to the normal new-game screen, not a crash');
+    expect(/Add Team/.test(body), 'a version-mismatched save falls back to the normal new-game screen, not a crash');
     expect(errors.length === 0, 'version-mismatch run: no page errors (' + JSON.stringify(errors) + ')');
     await page.close();
   }
@@ -137,18 +136,17 @@ async function run() {
   // not get a second, free crack at claiming after the reload. ---
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Boarding School');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
     await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
-    // Independent Team Location Selection: resolve Team 2's own pick
-    // before the claim round can open.
+    // Independent Team Location Selection: resolve every team's own
+    // pick before the claim round can open (Team 1 included, now).
     for (let g = 0; g < 5 && !(await page.locator('button.mv-btn', { hasText: 'Open the Claim Round' }).count()); g++) {
       if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
-      if (await handleLocationSelect(page)) continue;
+      if (await handleLocationSelect(page, 'The Boarding School')) continue;
       break;
     }
     await clickFirst(page, 'button.mv-btn', 'Open the Claim Round');

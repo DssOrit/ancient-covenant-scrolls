@@ -892,27 +892,16 @@
     /* ---------- entry point: resume or fresh start (Stage 6) ---------- */
     function openOrResume() {
       var saved = loadSavedGame();
-      if (!saved) { pickLocation(); return; }
+      if (H.length > 1500) H = [];
+      if (!saved) { setup(); return; }
       var html = h2('Resume Where You Left Off') +
         nt('A game in progress was found: ' + esc(saved.S.locName) + ', Day ' + saved.S.day + ' of ' + DAYS + '.') +
         btn('Resume Game', function () { S = saved.S; setLoc(saved.loc); renderDayScreen(); }) +
-        btn('Start New Game', function () { clearSavedGame(); pickLocation(); }, 'alt');
+        btn('Start New Game', function () { clearSavedGame(); setup(); }, 'alt');
       R('Resume', html);
     }
 
-    /* ---------- location pick and rules ---------- */
-    function pickLocation() {
-      if (H.length > 1500) H = [];
-      var html = h2(title) +
-        nt('Choose where this shelter will be. Each place has its own stores, its own hidden resources worth searching out, and its own clever ideas teams can try.');
-      LOCATIONS.forEach(function (l) {
-        html += card(esc(l.name), esc(l.desc), function () { setLoc(l); setup(); }, loc.id === l.id);
-      });
-      html += btn('How to Play', function () { rules(pickLocation); }, 'alt') +
-        btn('Achievements and Field Notes', function () { achievementsScreen(pickLocation); }, 'alt');
-      R(title, html);
-    }
-
+    /* ---------- rules ---------- */
     function rules(back) {
       var html = h2('How to Play') +
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
@@ -932,7 +921,7 @@
             '<div class="mv-box"><div class="mv-tag">Night Decisions (Moral Mode)</div><div class="mv-sm">Each night brings a moral choice. Giving costs points but raises council trust. Keeping gains points but lowers it. Some choices are sealed and private, some are made in the open. Allied teams may report their choice to each other, truthfully or not, backed by a stake of points, and allies can trust, doubt, or ignore each report. A team whose council trust falls to zero is expelled from the shelter.</div></div>'
           : '') +
         '<div class="mv-box"><div class="mv-tag">Winning</div><div class="mv-sm">The game ends when one team remains, the days run out, or (in moral mode) the shelter falls. Survivors are ranked by health' + (moral ? ', council trust,' : '') + ' how useful their claimed stores were, and a separate survival score for days fully covered and raids repelled, so a team cannot win on stockpile size alone. The full record at the end shows how every team actually played, and collects what everyone\'s searches, traps, and ideas actually taught, win or lose.</div></div>' +
-        btn('Back', back || pickLocation, 'alt');
+        btn('Back', back || setup, 'alt');
       R('How to Play', html);
     }
 
@@ -940,11 +929,11 @@
     function setup() {
       var tot = 0; TEAMS.forEach(function (t) { tot += t.size; });
       var html = h2(title) +
-        nt('Six months ago the world collapsed. Many did not survive what came after. ' + loc.name + ' still stands, mostly as it was. It is not a shelter yet. It is up to your team to decide how to adapt it into one that can actually keep you alive.' +
+        nt('Six months ago the world collapsed. Many did not survive what came after. What is left is not a shelter yet. Once teams are set, each one will independently choose where to make its stand.' +
           (moral
             ? ' Each team of 1 to 3 claims stores that hold survival supplies, sets secret policies on how it shares them, and faces a new crisis every day. Teams that hoard may last longer, but a shelter that is stripped of shared supplies falls for everyone. Choices are sealed and the inspection opens every record.'
             : ' Each team of 1 to 3 claims the stores that hold the supplies it will need, reads the radio forecast, and survives a new crisis every day. Pick the stores wisely. Teams that run out of health fall.') +
-          ' Some stores hide more than they show, and this place has its own clever ideas worth trying.');
+          ' Some stores hide more than they show, and every place has its own clever ideas worth trying.');
       TEAMS.forEach(function (t, i) {
         html += '<div class="mv-row"><input class="mv-in" aria-label="Team ' + (i + 1) + ' name" maxlength="20" value="' + esc(t.name) + '" oninput="MallEngine.h(' + act(function (v) { TEAMS[i].name = v; }) + ',this.value)">' +
           '<select class="mv-sel" aria-label="Team ' + (i + 1) + ' player count" onchange="MallEngine.h(' + act(function (v) { TEAMS[i].size = parseInt(v, 10); setup(); }) + ',this.value)">' +
@@ -953,8 +942,8 @@
       html += '<div class="mv-row">' +
         btn('Remove Team', function () { TEAMS.pop(); setup(); }, 'alt', TEAMS.length <= 2) +
         btn('Add Team', function () { TEAMS.push({ name: 'Team ' + (TEAMS.length + 1), size: 2 }); setup(); }, 'alt', TEAMS.length >= 4) + '</div>' +
-        '<div class="mv-sm mv-ctr" style="margin:6px 0;">' + TEAMS.length + ' teams, ' + tot + ' players. Location: ' + esc(loc.name) + '. One iPad is passed from team to team.</div>' +
-        '<div class="mv-row">' + btn('Change Location', pickLocation, 'alt') + btn('How to Play', function () { rules(setup); }, 'alt') + '</div>' +
+        '<div class="mv-sm mv-ctr" style="margin:6px 0;">' + TEAMS.length + ' teams, ' + tot + ' players. Each team will choose its own location next. One iPad is passed from team to team.</div>' +
+        '<div class="mv-row">' + btn('How to Play', function () { rules(setup); }, 'alt') + btn('Achievements and Field Notes', function () { achievementsScreen(setup); }, 'alt') + '</div>' +
         // Independent Game Master Dashboard (plan section 4, Shared-
         // Device half): optional, off by default, never a team slot --
         // the game is identical in every other way whether this is on
@@ -1070,22 +1059,36 @@
         '<div class="mv-n">' + (what || 'Huddle together. Only this team should be looking.') + '</div>' + btn('We are ' + esc(name), go) + '</div>');
     }
 
-    // Independent Team Location Selection (bug correction + requested
-    // enhancement): replaces the old behavior where only the first
-    // team/player who reached pickLocation() made a real choice, and
-    // every other team's location was a silent random assignment deep
-    // inside begin(). Team 0 already chose via pickLocation() (that
-    // screen is unchanged); every other team -- human or automated, in a
-    // freshly randomized order -- now gets its own real, visible pick
-    // among the locations no one has claimed yet. Automated teams pick
-    // instantly (same "no one to pass the iPad to" rule cover() already
-    // uses), so a Single Player game against automated opponents only
-    // shows this to the one human team, exactly as before.
+    // Independent Team Location Selection: replaces the old behavior
+    // where only the first team/player (via a since-removed standalone
+    // pre-setup screen) made a real choice, and every other team's
+    // location was a silent random assignment deep inside begin(). Every
+    // team -- human or automated, Team 1 included, in a freshly
+    // randomized order -- now gets its own real, visible pick among the
+    // locations no one has claimed yet. Automated teams pick instantly
+    // (same "no one to pass the iPad to" rule cover() already uses), so
+    // a Single Player game against automated opponents shows this to the
+    // one human team exactly like every other team's turn.
     function locationSelectPhase(names, groups, crewPicks, depPicks, automatedFlags) {
-      var pickedByIdx = {}; pickedByIdx[0] = loc.id;
-      var claimed = {}; claimed[loc.id] = true;
+      // opts.forcedLocationPicks (test-only, same convention as
+      // forcedCrewPicks/forcedDepPicks/forcedCrisisSequence above): an
+      // array of location ids, one per name index, used instead of the
+      // real randomized interactive pick so a test can put a specific
+      // team at a specific location deterministically. No real gameplay
+      // call site ever sets this, so every real player's location stays
+      // genuinely random and genuinely their own interactive choice.
+      if (opts.forcedLocationPicks) {
+        var forcedPickedByIdx = {};
+        names.forEach(function (nm, i) { forcedPickedByIdx[i] = opts.forcedLocationPicks[i]; });
+        var forcedPickedIds = [];
+        names.forEach(function (nm, i) { if (forcedPickedIds.indexOf(forcedPickedByIdx[i]) === -1) forcedPickedIds.push(forcedPickedByIdx[i]); });
+        begin(names, groups, crewPicks, depPicks, automatedFlags, forcedPickedIds, forcedPickedByIdx);
+        return;
+      }
+      var pickedByIdx = {};
+      var claimed = {};
       var order = [];
-      for (var oi = 1; oi < names.length; oi++) order.push(oi);
+      for (var oi = 0; oi < names.length; oi++) order.push(oi);
       order = shuffle(order);
       function next() {
         if (!order.length) { finish(); return; }
@@ -2966,7 +2969,7 @@
           ? knowledge.map(function (k) { return '<div class="mv-sm" style="margin-top:4px;">' + esc(k) + '</div>'; }).join('')
           : '<div class="mv-sm">No lessons recorded yet -- play a game to start one.</div>') +
         '</div>' +
-        btn('Back', back || pickLocation, 'alt');
+        btn('Back', back || setup, 'alt');
       R('Achievements', html);
     }
 
@@ -3540,7 +3543,7 @@
           (role ? 'Crew: ' + esc(role.name) + '. ' : '') + (dep ? 'Sheltered: ' + esc(dep.name) + '. ' : '') +
           'Health ' + Math.max(0, t.health) + '. ' + extra + (t.out ? esc(t.out) : '') + '</div></div>';
       });
-      html += btn('Play Again', pickLocation) + (opts.onClose ? btn('Close', function () { opts.onClose(); }, 'alt') : '');
+      html += btn('Play Again', setup) + (opts.onClose ? btn('Close', function () { opts.onClose(); }, 'alt') : '');
       R('Record', html);
     }
 

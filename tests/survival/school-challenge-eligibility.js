@@ -21,8 +21,7 @@ async function run() {
   };
 
   const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Boarding School');
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
   await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
@@ -45,7 +44,7 @@ async function run() {
     if (await page.locator('button.mv-btn', { hasText: 'See the Outcome' }).count()) { await clickFirst(page, 'button.mv-btn', 'See the Outcome'); continue; }
     if (await page.locator('button.mv-btn', { hasText: 'Next Day' }).count()) { await clickFirst(page, 'button.mv-btn', 'Next Day'); continue; }
     if (await page.locator('text=Pass the iPad to').count()) { await clickFirst(page, 'button.mv-btn', 'We are'); await sleep(15); continue; }
-    if (await handleLocationSelect(page)) continue;
+    if (await handleLocationSelect(page, 'The Boarding School')) continue;
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) {
       await clickFirst(page, 'button.mv-btn', 'Not now'); continue;
     }

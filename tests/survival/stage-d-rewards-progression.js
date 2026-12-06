@@ -20,7 +20,7 @@
 //      after the incident.
 //   5. The Achievements and Field Notes screen itself renders reachable
 //      from the main menu and reflects what is actually earned.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 const DAYS = 8;
 // Every slot forced to a challenge id that cannot match any pool
@@ -130,13 +130,13 @@ async function run() {
     await page.evaluate(() => { try { localStorage.removeItem('survival_achievements_v1'); } catch (e) {} });
 
     async function playOneGame() {
-      await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-      await clickFirst(page, '.mv-card', 'The Mall');
+      await page.waitForSelector('text=Add Team', { timeout: 8000 });
       await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
       await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
       await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
       await page.waitForSelector('text=Your Crew', { timeout: 8000 });
       await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+      await resolveTeamLocations(page, { 'Team 1': 'The Mall' });
       let claimedOnce = false;
       for (let guard = 0; guard < 400; guard++) {
         const body = await page.locator('.mv').innerText();
@@ -197,13 +197,13 @@ async function run() {
     const LESSON_1 = 'Layering clothing traps air between layers';
     const LESSON_2 = 'De-icing trucks run on industrial fluids';
 
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Mall');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
     await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+    await resolveTeamLocations(page, { 'Team 1': 'The Mall' });
     await clickFirst(page, 'button.mv-btn', 'Open the Claim Round').catch(() => {});
     // Day 1's claim order is shuffled -- Team 2 (an NPC-free 'lawyer')
     // can still show its own unprompted initiative screen first, since
@@ -248,13 +248,13 @@ async function run() {
     expect(knowledgeAfterGame1Full.some((l) => l.indexOf(LESSON_1) !== -1), 'Part 2: game 1\'s lesson is recorded in Field Notes after game 1');
 
     await clickFirst(page, 'button.mv-btn', 'Play Again').catch(() => {});
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Airport');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
     await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+    await resolveTeamLocations(page, { 'Team 1': 'The Airport' });
     await clickFirst(page, 'button.mv-btn', 'Open the Claim Round').catch(() => {});
     for (let g = 0; g < 10; g++) {
       if (await page.locator('text=Team 1: Claim Stores').count()) break;
@@ -307,13 +307,13 @@ async function run() {
     // standing" long before that.
     const opts = { mode: 'strategy', title: 'T', forcedCrisisSequence: forcedCrisisForNeed('food', 2), forcedDepPicks: ['none', 'none'], forcedCrewPicks: ['chef', 'lawyer'], suppressRandomEvents: true, forcedChallengeSequence: noLocationChallenges() };
     const { page, errors } = await newEnginePage(browser, opts);
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-    await clickFirst(page, '.mv-card', 'The Mall');
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
     await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
     await page.waitForSelector('text=Your Crew', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+    await resolveTeamLocations(page, { 'Team 1': 'The Mall' });
 
     let acceptedCount = 0, sawFreeNotice = false, guard = 0;
     while (guard++ < 400 && acceptedCount < 4) {
@@ -389,8 +389,6 @@ async function run() {
         continue;
       }
       try {
-        await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-        await clickFirst(page, '.mv-card', 'The Mall');
         await page.waitForSelector('text=Add Team', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Add Team').catch(() => {});
         await clickFirst(page, 'button.mv-btn', 'Add Team').catch(() => {});
@@ -399,6 +397,7 @@ async function run() {
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
         await page.waitForSelector('text=Your Crew', { timeout: 8000 });
         await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+        await resolveTeamLocations(page, { 'Team 1': 'The Mall' });
 
         const r1 = await playToReckoning(page, 'Food court kitchen');
         if (r1.poolMiss || r1.stalled) { await page.close(); continue; }
@@ -437,7 +436,7 @@ async function run() {
   {
     const { page, errors } = await newEnginePage(browser, { mode: 'strategy', title: 'T' });
     await page.evaluate(() => { try { localStorage.setItem('survival_achievements_v1', JSON.stringify({ came_back_strong: true })); } catch (e) {} });
-    await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
+    await page.waitForSelector('text=Add Team', { timeout: 8000 });
     await clickFirst(page, 'button.mv-btn', 'Achievements and Field Notes');
     await page.waitForSelector('text=Achievements and Field Notes', { timeout: 8000 });
     const body = await page.locator('.mv').innerText();

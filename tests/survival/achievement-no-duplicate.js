@@ -5,7 +5,7 @@
 // "Play Again" flow, exactly as a real player would hit it) and reads
 // the actual outcome screen each time -- not a reimplementation of the
 // award logic, the real engine's own screens.
-const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect } = require('./_harness.js');
+const { chromium, newEnginePage, clickFirst, sleep, handleLocationSelect, resolveTeamLocations } = require('./_harness.js');
 
 async function clickCardContaining(page, text) {
   const card = page.locator('.mv-card:not(.taken)', { hasText: text }).first();
@@ -58,21 +58,26 @@ async function teamAClaim(page, day, covered) {
 // one team plays well and claims+harvests the farm cluster, the other
 // deliberately claims nothing, so the farm-focused team reliably wins
 // with the achievement's qualifying condition genuinely true. Starts
-// from pickLocation() (the entry screen for a fresh game, whether
-// this is the very first game this page plays or a "Play Again"
-// restart) rather than from the engine's own top-level open(), since
-// a second game in the same page must go through pickLocation()
-// again, not re-trigger a resume prompt.
+// from setup() (the entry screen for a fresh game, whether this is the
+// very first game this page plays or a "Play Again" restart) rather
+// than from the engine's own top-level open(), since a second game in
+// the same page must go through setup() again, not re-trigger a resume
+// prompt. Team 1 is pinned to The Boarding School explicitly (location
+// pick order is now randomized independently of claim-turn order, so
+// "whichever team's claim screen appears first" is no longer reliably
+// the same team that owns the farm cluster -- Team 1 is always the
+// farm-claiming team below instead of discovering it dynamically).
 async function playQualifyingGameFromPickLocation(page) {
-  await page.waitForSelector('text=Choose where this shelter will be', { timeout: 8000 });
-  await clickFirst(page, '.mv-card', 'The Boarding School');
+  await page.waitForSelector('text=Add Team', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Next: Alliances');
   await page.waitForSelector('text=Form Alliances', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
   await page.waitForSelector('text=Your Crew', { timeout: 8000 });
   await clickFirst(page, 'button.mv-btn', 'Start the Shelter');
+  await resolveTeamLocations(page, { 'Team 1': 'The Boarding School' });
 
-  let teamA = null, teamB = null, day = 0;
+  const teamA = 'Team 1';
+  let day = 0;
   const covered = new Set();
   for (let guard = 0; guard < 1500; guard++) {
     const body = await page.locator('.mv').innerText();
@@ -94,7 +99,6 @@ async function playQualifyingGameFromPickLocation(page) {
       // heading is the start of its own line, not of the whole string.
       const m = body.match(/^([^\n]+?): Claim Stores/m);
       const name = m ? m[1] : null;
-      if (!teamA) teamA = name; else if (!teamB && name && name !== teamA) teamB = name;
       if (name === teamA) {
         // No early exit on a missing farm store this time -- the game
         // just plays out normally and won't qualify this attempt
@@ -121,9 +125,9 @@ async function playOneQualifyingWin(page, maxAttempts) {
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const r = await playQualifyingGameFromPickLocation(page);
     if (!r.stalled && /Survives and Wins/.test(r.body) && /The Farm Held/i.test(r.body)) return r.body;
-    // Reset back to a fresh pickLocation() for the next attempt via
-    // the same "Play Again" path a real player would use, whatever
-    // screen this attempt ended on.
+    // Reset back to a fresh setup() for the next attempt via the same
+    // "Play Again" path a real player would use, whatever screen this
+    // attempt ended on.
     if (!r.stalled) {
       await clickFirst(page, 'button.mv-btn', /See the Full Record/).catch(() => {});
       await clickFirst(page, 'button.mv-btn', 'Play Again').catch(() => {});
