@@ -743,6 +743,12 @@
     // teams (so up to 4 teams total either way). Supersedes the
     // earlier 2-12 teams / 2-4 players bounds.
     var singlePlayerOpponents = 1;
+    // Independent Game Master Dashboard (plan section 4), Shared-Device
+    // half only -- Connected-Device waits on Section 1's networking
+    // decision. Multiplayer-only (an automated Single Player opponent
+    // needs no human overseer); never occupies a team slot, and the
+    // game is always fully playable with this left off.
+    var gameMasterMode = false;
     var S = null;
 
     var loc = LOCATIONS[0];
@@ -837,6 +843,15 @@
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
       } catch (e) {}
     }
+    // Game Master Dashboard (plan section 4): "Audio announcements"
+    // reuses this exact same offline, on-device text-to-speech, just
+    // given arbitrary short text instead of the whole screen -- no new
+    // audio pipeline, no new dependency, works with zero internet
+    // access, same as readScreenAloud above.
+    function speakText(text) {
+      if (!canReadAloud() || !text) return;
+      try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } catch (e) {}
+    }
     function a11yToolbar() {
       var large = getTextScale() > 1;
       var html = '<div class="mv-a11y-bar">' +
@@ -903,6 +918,7 @@
         nt('Pass the iPad from team to team. Each team huddles together, and only that team should be looking at the screen during its own turn.') +
         '<div class="mv-box"><div class="mv-tag">Setup</div><div class="mv-sm">2 to 4 human teams of 1 to 3 players set up alliances, then each team is randomly dealt a crew specialist and, sometimes, dependents to shelter. After that, every team -- in a freshly randomized order -- independently picks its own location from whichever ones are still unclaimed, so no team is stuck with someone else\'s random pick. In Single Player, one human team plays instead against 1 to 3 automated teams, run on traditional programmed logic, never an AI service -- Alliances is skipped, since an alliance with your own opponent has no meaning, but the same independent location pick still applies. The game runs for ' + DAYS + ' days.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Team Roles</div><div class="mv-sm">On a team of 2 or 3 players, every player holds a rotating responsibility each day -- Team Leader, Resource Manager, Operations Specialist -- shown together with every other team\'s on the day\'s Morning Briefing and again at your own team\'s Planning huddle before your turn. Roles rotate daily so the same player never carries the same job every time, and they organize who leads what -- they never block an action. A 1-player team (and every automated team) has nothing to rotate, since one player already holds every role.</div></div>' +
+        '<div class="mv-box"><div class="mv-tag">Game Master Dashboard</div><div class="mv-sm">Multiplayer games may turn on an optional Game Master, who never holds a team slot and is never required. When on, a Game Master Dashboard button appears on each day\'s own intro screen -- a read-only look at every team\'s health, points, holdings, roles, and whether they have claimed yet today, plus a couple of announcements that can be spoken aloud to the whole table. It never shows a secret store policy or an in-progress trade offer, and nothing on it can be changed.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Crew and Dependents</div><div class="mv-sm">A crew specialist does not play the game, but lends the team a lasting skill (a doctor adds medicine every day, an officer searches for free, a lawyer gets an extra round of counter-offers, and so on). Dependents, like a child, an elderly team member, or a pregnant team member, do not play either, but raise what the team actually needs to survive, every single day, whether or not that need is the day\'s named crisis.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Claiming Stores</div><div class="mv-sm">Each day, every team claims up to 3 stores from its own location(s), spending points up to its budget. Stores supply water, food, medicine, warmth, power, and safety, the six needs. A few stores are traps with nothing useful inside, so look before spending. If fewer locations than teams were in play, any team may also explore and claim one of the locations no one picked, for ' + EXPLORE_COST + ' points -- first team to do so gets it. Trading with another team (below) is how you reach a store at a location you do not own.</div></div>' +
         '<div class="mv-box"><div class="mv-tag">Hidden Resources and Booby Traps</div><div class="mv-sm">Some stores hide more than they show. After claiming a store, a team may spend a point to search it. Most of the time a search pays off and the find lasts the rest of the game, but sometimes it is a booby trap instead, costing the team health. Either way, the result comes with a real, short lesson worth remembering.</div></div>' +
@@ -939,6 +955,12 @@
         btn('Add Team', function () { TEAMS.push({ name: 'Team ' + (TEAMS.length + 1), size: 2 }); setup(); }, 'alt', TEAMS.length >= 4) + '</div>' +
         '<div class="mv-sm mv-ctr" style="margin:6px 0;">' + TEAMS.length + ' teams, ' + tot + ' players. Location: ' + esc(loc.name) + '. One iPad is passed from team to team.</div>' +
         '<div class="mv-row">' + btn('Change Location', pickLocation, 'alt') + btn('How to Play', function () { rules(setup); }, 'alt') + '</div>' +
+        // Independent Game Master Dashboard (plan section 4, Shared-
+        // Device half): optional, off by default, never a team slot --
+        // the game is identical in every other way whether this is on
+        // or off.
+        '<div class="mv-row">' + btn(gameMasterMode ? 'Game Master Mode: On' : 'Game Master Mode: Off', function () { gameMasterMode = !gameMasterMode; setup(); }, gameMasterMode ? '' : 'alt') + '</div>' +
+        '<div class="mv-sm mv-ctr" style="margin:2px 0 6px;">When on, a Game Master Dashboard button appears on each day’s intro screen -- a read-only overview of every team’s public status, never anyone’s secret policies or in-progress trade offers.</div>' +
         btn('Next: Alliances', alliances) +
         '<div class="mv-row"><div style="flex:1;font-weight:700;">Single Player: automated opponents</div>' +
         '<select class="mv-sel" aria-label="Number of automated opponents" onchange="MallEngine.h(' + act(function (v) { singlePlayerOpponents = parseInt(v, 10); setup(); }) + ',this.value)">' +
@@ -958,6 +980,10 @@
     // which only a test harness does, never normal play (see
     // crewPhase's own comment).
     function startSinglePlayer() {
+      // Game Master Dashboard is Multiplayer-only (an automated
+      // opponent needs no human overseer) -- never carries over from
+      // a toggle left on before switching to Single Player.
+      gameMasterMode = false;
       var humanName = ((TEAMS[0] && TEAMS[0].name) || '').trim() || 'Team 1';
       var names = [humanName], automatedFlags = [false];
       for (var i = 0; i < singlePlayerOpponents; i++) {
@@ -1231,6 +1257,56 @@
       if (!any) h += '<div class="mv-sm">No store has been claimed yet.</div>';
       return h + '</div>';
     }
+    // Independent Game Master Dashboard (plan section 4), Shared-
+    // Device half: a read-only view bound to the same live game state
+    // the engine already tracks -- no new state model, just a second
+    // screen that reads it. Confidentiality rule: never renders a
+    // team's secret store policies (t.pol, Moral Mode) or any
+    // in-progress trade-offer detail -- both are simply never read
+    // here, not filtered after the fact. Nothing on this screen can be
+    // edited; "Back" is the only action, and it re-renders the pure,
+    // idempotent day-intro screen rather than resolveDay() (which
+    // mutates state on every call and is never safe to re-invoke as a
+    // return target).
+    function gameMasterDashboard(backFn) {
+      var html = h2('Game Master Dashboard') +
+        nt('Read-only. Never shows a team’s secret store policies or an in-progress trade offer, and nothing here can be changed from this screen.');
+      S.teams.forEach(function (t) {
+        var ownNames = (t.ownedLocIds || []).map(function (id) { var l = locById(id); return l ? l.name : null; }).filter(Boolean);
+        var waitingOnClaim = t.alive && !t.automated && t.claimedDay !== S.day;
+        html += '<div class="mv-box' + (t.alive ? '' : ' bad') + '"><div class="mv-ct">' + esc(tname(t)) + (t.alive ? '' : ' - out') + '</div>' +
+          '<div class="mv-sm" style="color:var(--tx);">Health ' + t.health + ', ' + t.points + ' pts' + (moral ? ', council trust ' + t.trust : '') +
+          '. Holding ' + t.stores.length + ' store(s) at ' + (ownNames.length ? esc(ownNames.join(' + ')) : 'nowhere yet') + '.</div>';
+        if (t.size > 1) {
+          var slots = rolesForTeam(t, S.day);
+          html += '<div class="mv-sm" style="color:var(--tx);">Roles today: ' + slots.map(function (ids, i) {
+            var names = ids.map(function (id) { var r = respRoleById(id); return r ? r.name : id; });
+            return 'P' + (i + 1) + ': ' + esc(names.join(' + '));
+          }).join('; ') + '</div>';
+        }
+        if (t.alive && !t.automated) {
+          html += '<div class="mv-sm" style="color:' + (waitingOnClaim ? 'var(--red,#ef4444)' : 'var(--tx)') + ';">' + (waitingOnClaim ? 'Waiting on this team’s claim turn today.' : 'Already claimed today.') + '</div>';
+        }
+        html += '</div>';
+      });
+      // Audio announcements: pre-written, short lines only -- the
+      // day's own public radio forecast (already shown to every team
+      // on the day screen, nothing newly revealed here) plus a couple
+      // of generic, flavor-neutral reminders. Speaking one never
+      // changes game state.
+      var announcements = [(S.cur && S.cur.forecast) || null, 'A reminder to the table: trading between teams is optional every day.', 'Five minutes left in this round of negotiation.'].filter(function (a) { return !!a; });
+      html += '<div class="mv-box"><div class="mv-tag">Announcements</div>';
+      if (canReadAloud()) {
+        announcements.forEach(function (a, i) {
+          html += '<div class="mv-row"><div class="mv-sm" style="flex:1;color:var(--tx);">' + esc(a) + '</div>' + btn('Speak', function () { speakText(announcements[i]); }, 'alt') + '</div>';
+        });
+      } else {
+        html += '<div class="mv-sm">Text-to-speech is not available on this device.</div>';
+      }
+      html += '</div>';
+      html += btn('Back', backFn, 'alt');
+      R('Game Master Dashboard', html);
+    }
     function cover(t, go, what) {
       // Stage 4: an automated team has no one to pass the iPad to. Every
       // decision point downstream of cover() (claim turns, trade
@@ -1297,6 +1373,7 @@
         ownedBoard() +
         (moral ? '<div class="mv-box"><div class="mv-tag">Shelter strain: ' + S.strain + ' of 3</div><div class="mv-sm">If the shared stock stays too thin, strain rises. At 3 the shelter falls and every team loses.</div></div>' : '') +
         nt('Each team gets 5 new points a day (up to 14). Claim up to 3 stores a day. Needs: ' + NEEDS.map(function (n) { return NL[n]; }).join(', ') + '. Every team also gets a ration of 1 in each need.') +
+        (gameMasterMode ? btn('Game Master Dashboard', function () { gameMasterDashboard(renderDayScreen); }, 'alt') : '') +
         btn('Open the Claim Round', claimPhase));
     }
 
