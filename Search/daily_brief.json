@@ -1,277 +1,111 @@
 {
-  "date": "2026-12-06",
-  "updated": "2026-12-06T15:28:23.825Z",
+  "date": "2026-12-07",
+  "updated": "2026-12-07T18:54:47.596Z",
   "count": 25,
   "items": [
     {
-      "headline": "Sudan: Drone Strikes Kill Seven Displaced Civilians in Blue Nile and Damage UN Aid Workers' Guest House in South Darfur",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612050099.html",
+      "headline": "Iranians fear renewed attacks despite Israel’s leadership change",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/7/iranians-fear-renewed-attacks-despite-israels-leadership-change?traffic_source=rss",
       "themes": [
         "Covenant Land",
         "War and Conflict",
-        "Diaspora",
-        "Cush and East Africa"
+        "Iran and Axis"
       ],
       "sections": [
-        1,
-        2,
-        5
+        1
       ],
-      "score": 7,
-      "pub": "Sat, 05 Dec 2026 16:20:09 GMT"
+      "score": 4,
+      "pub": "Mon, 07 Dec 2026 14:24:12 +0000"
     },
     {
-      "headline": "Middle East live: Israel kills head of Hamas military wing in Gaza strike",
+      "headline": "Norway FM: Israeli government created ‘permissive environment’ for Gaza war",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/7/norway-fm-israeli-government-created-permissive-environment-for-gaza-war?traffic_source=rss",
+      "themes": [
+        "Covenant Land",
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Mon, 07 Dec 2026 14:23:52 +0000"
+    },
+    {
+      "headline": "Who was behind jihadist attack in southern Syria foiled by IDF?",
       "source": "France 24",
-      "url": "https://www.france24.com/en/live/20261206-middle-east-live-israel-says-it-killed-hamas-military-chief-in-gaza-strike",
+      "url": "https://www.france24.com/en/video/20261207-idf-says-foiled-jihadist-attack-in-southern-syria",
       "themes": [
         "Covenant Land",
+        "War and Conflict",
+        "Lebanon and Syria"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Mon, 07 Dec 2026 16:01:15 GMT"
+    },
+    {
+      "headline": "Skyscraper in Saudi Arabia's capital is hit in attack claimed by Iran-backed Houthis",
+      "source": "PBS NewsHour",
+      "url": "https://www.pbs.org/newshour/world/skyscraper-in-saudi-arabias-capital-is-hit-in-attack-claimed-by-iran-backed-houthis",
+      "themes": [
         "War and Conflict",
         "Iran and Axis"
       ],
       "sections": [
         1
       ],
-      "score": 6,
-      "pub": "Sun, 06 Dec 2026 06:15:29 GMT"
+      "score": 3,
+      "pub": "Sun, 06 Dec 2026 13:34:55 -0500"
     },
     {
-      "headline": "Israeli strike kills Hamas military chief in Gaza",
-      "source": "NPR News",
-      "url": "https://www.npr.org/2026/12/06/nx-s1-6067055/israeli-strike-kills-hamas-military-chief-in-gaza",
-      "themes": [
-        "Covenant Land",
-        "War and Conflict",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 6,
-      "pub": "Sun, 06 Dec 2026 09:55:35 -0500"
-    },
-    {
-      "headline": "Hamas military chief killed in overnight Gaza strike",
+      "headline": "Nigeria declared free of Ebola after 42-day monitoring period",
       "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cmkgk17zkgqeo?at_medium=RSS&amp;at_campaign=rss",
+      "url": "https://www.bbc.co.uk/news/articles/c8e39dwndrelo?at_medium=RSS&amp;at_campaign=rss",
       "themes": [
-        "Covenant Land",
-        "War and Conflict",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 5,
-      "pub": "Sun, 06 Dec 2026 12:17:02 GMT"
-    },
-    {
-      "headline": "Israel kills fifth Hamas commander, highlighting Gaza’s ‘ceasefire trap’",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/6/israel-kills-fifth-hamas-chief-highlighting-gazas-ceasefire-trap-zone?traffic_source=rss",
-      "themes": [
-        "Covenant Land",
-        "War and Conflict",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 5,
-      "pub": "Sun, 06 Dec 2026 13:05:38 +0000"
-    },
-    {
-      "headline": "Somalia: U.S. Warns Against Easing Arms Embargo On Al-Shabaab in Somalia",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612030532.html",
-      "themes": [
-        "War and Conflict",
-        "Diaspora — Africa",
-        "Gathering",
-        "Abundance",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        1,
-        2,
-        5,
-        6
-      ],
-      "score": 5,
-      "pub": "Thu, 03 Dec 2026 17:43:00 GMT"
-    },
-    {
-      "headline": "Fighting flares in battle for control of Somalia’s southern city of Baidoa",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/6/fighting-flares-in-battle-for-control-of-somalias-southern-city-of-baidoa?traffic_source=rss",
-      "themes": [
-        "Diaspora — Africa",
-        "Gathering",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        2,
-        5
-      ],
-      "score": 3,
-      "pub": "Sun, 06 Dec 2026 14:35:05 +0000"
-    },
-    {
-      "headline": "Lebanon on edge as Hezbollah continues ‘existential’ protests",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/features/2026/12/6/existential-protests-continue-in-beirut-over-hezbollah-explosives-case?traffic_source=rss",
-      "themes": [
-        "Covenant Land",
-        "Iran and Axis",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 3,
-      "pub": "Sun, 06 Dec 2026 13:08:52 +0000"
-    },
-    {
-      "headline": "Is Iran using Oman cove smugglers as cover for attacks on Hormuz ships?",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/6/is-iran-using-oman-cove-smugglers-as-cover-for-attacks-on-hormuz-ships?traffic_source=rss",
-      "themes": [
-        "War and Conflict",
-        "Iran and Axis",
-        "Diaspora"
-      ],
-      "sections": [
-        1,
-        2
-      ],
-      "score": 3,
-      "pub": "Sun, 06 Dec 2026 12:19:57 +0000"
-    },
-    {
-      "headline": "Lebanon’s Aoun urges calm after days of pro-Hezbollah protests",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/6/lebanons-aoun-urges-calm-after-days-of-pro-hezbollah-protests?traffic_source=rss",
-      "themes": [
-        "Covenant Land",
-        "Iran and Axis",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 3,
-      "pub": "Sun, 06 Dec 2026 10:25:33 +0000"
-    },
-    {
-      "headline": "Scores killed in north-central Nigeria during spate of violent attacks",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/africa/20261206-scores-killed-in-north-central-nigeria-during-spate-of-violent-attacks",
-      "themes": [
-        "War and Conflict",
         "Diaspora — Africa"
       ],
       "sections": [
-        1,
         2
       ],
-      "score": 3,
-      "pub": "Sun, 06 Dec 2026 14:16:23 GMT"
+      "score": 2,
+      "pub": "Mon, 07 Dec 2026 11:52:50 GMT"
     },
     {
-      "headline": "Hezbollah vows to protest Lebanon govt 'indefinitely' as violence flares",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/hezbollah-vows-to-protest-lebanon-govt-indefinitely-as-violence-flares",
-      "themes": [
-        "Covenant Land",
-        "Iran and Axis",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 3,
-      "pub": "Sun, 06 Dec 2026 09:55:01 GMT"
-    },
-    {
-      "headline": "Protests, clashes in Lebanon as Hezbollah calls &#039;day of rage&#039;",
-      "source": "DW World",
-      "url": "https://www.dw.com/en/protests-clashes-in-lebanon-as-hezbollah-calls-day-of-rage/a-80144708?maca=en-rss-en-world-4025-xml-mrss",
-      "themes": [
-        "Covenant Land",
-        "Iran and Axis",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 3,
-      "pub": "Fri, 4 Dec 2026 17:30:00 GMT"
-    },
-    {
-      "headline": "Somalia: Somalia - Suspected Cholera Cases Surge As El Ni&#xF1;o Floods Deepen Health Crisis",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612050098.html",
-      "themes": [
-        "Diaspora — Africa",
-        "Gathering",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        2,
-        5
-      ],
-      "score": 3,
-      "pub": "Sat, 05 Dec 2026 16:17:52 GMT"
-    },
-    {
-      "headline": "East Africa: Ethiopia's Abiy Ahmed to Become President After Constitutional Changes",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040621.html",
-      "themes": [
-        "Gathering",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        5
-      ],
-      "score": 3,
-      "pub": "Fri, 04 Dec 2026 23:38:03 GMT"
-    },
-    {
-      "headline": "Nigeria: 2027 Elections - Gani Adams Warns Political Actors Against Inflammatory Rhetoric",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040485.html",
-      "themes": [
-        "War and Conflict",
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        1,
-        2
-      ],
-      "score": 3,
-      "pub": "Fri, 04 Dec 2026 16:37:39 GMT"
-    },
-    {
-      "headline": "Nigeria: B/Haram Kills 11, Burns Houses As Troops Neutralise 22 Terrorists in Borno",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612040252.html",
-      "themes": [
-        "War and Conflict",
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        1,
-        2
-      ],
-      "score": 3,
-      "pub": "Fri, 04 Dec 2026 10:25:19 GMT"
-    },
-    {
-      "headline": "US military executes Fort Hood attacker by firing squad",
+      "headline": "Warning ticket prices will rise if more budget airlines collapse",
       "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cv8e0507432jo?at_medium=RSS&amp;at_campaign=rss",
+      "url": "https://www.bbc.co.uk/news/articles/cklyew7pg22go?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict",
+        "Judgment of Nations"
+      ],
+      "sections": [
+        1,
+        7
+      ],
+      "score": 2,
+      "pub": "Mon, 07 Dec 2026 09:09:20 GMT"
+    },
+    {
+      "headline": "Government declares Nigeria Ebola-free after 42 days without infection",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/7/government-declares-nigeria-ebola-free-after-42-days-without-infection?traffic_source=rss",
+      "themes": [
+        "Diaspora — Africa"
+      ],
+      "sections": [
+        2
+      ],
+      "score": 2,
+      "pub": "Mon, 07 Dec 2026 16:22:49 +0000"
+    },
+    {
+      "headline": "Ukraine’s Zelenskyy warns of Russian attacks on European financial systems",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/7/ukraines-zelenskyy-warns-of-russian-attacks-on-european-financial-systems?traffic_source=rss",
       "themes": [
         "War and Conflict"
       ],
@@ -279,107 +113,230 @@
         1
       ],
       "score": 2,
-      "pub": "Sat, 05 Dec 2026 21:48:29 GMT"
+      "pub": "Mon, 07 Dec 2026 15:05:55 +0000"
     },
     {
-      "headline": "Iran says it seized US sea drone that rescued downed F-16 pilot",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/6/iran-says-it-seized-us-sea-drone-that-rescued-downed-f-16-pilot?traffic_source=rss",
-      "themes": [
-        "War and Conflict",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Sun, 06 Dec 2026 10:23:58 +0000"
-    },
-    {
-      "headline": "Israel Adesanya loses to Roman Kopylov on return to UFC Fight Night",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/sports/2026/12/6/israel-adesanya-loses-to-roman-kopylov-on-return-to-ufc-fight-night?traffic_source=rss",
+      "headline": "Syria 2 years after Assad&#039;s ouster: Progress, but obstacles remain",
+      "source": "DW World",
+      "url": "https://www.dw.com/en/syria-2-years-after-assad-s-ouster-progress-but-obstacles-remain/a-80143413?maca=en-rss-en-world-4025-xml-mrss",
       "themes": [
         "Covenant Land",
-        "Gathering"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 2,
-      "pub": "Sun, 06 Dec 2026 09:54:37 +0000"
-    },
-    {
-      "headline": "Iran says war with US remains volatile as leaders attend Doha Forum",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/iran-says-war-with-us-remains-volatile-as-leaders-attend-doha-forum",
-      "themes": [
-        "War and Conflict",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Sun, 06 Dec 2026 09:47:29 GMT"
-    },
-    {
-      "headline": "Hezbollah chief vows to protest Lebanese government 'indefinitely' as violence flares",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/middle-east/20261205-hezbollah-chief-vows-to-protest-lebanese-government-indefinitely-as-violence-flares",
-      "themes": [
-        "Iran and Axis",
         "Lebanon and Syria"
       ],
       "sections": [
         1
       ],
       "score": 2,
-      "pub": "Sat, 05 Dec 2026 19:27:20 GMT"
+      "pub": "Mon, 7 Dec 2026 11:07:00 GMT"
     },
     {
-      "headline": "Crete: Protests as more and more refugees arrive from Libya",
-      "source": "DW World",
-      "url": "https://www.dw.com/en/crete-protests-as-more-and-more-refugees-arrive-from-libya/a-80144661?maca=en-rss-en-world-4025-xml-mrss",
+      "headline": "CIA chief says Russia won't end Ukraine war this winter, touts Trump's 'strategic patience' on Iran",
+      "source": "PBS NewsHour",
+      "url": "https://www.pbs.org/newshour/world/cia-chief-says-russia-wont-end-ukraine-war-this-winter-touts-trumps-strategic-patience-on-iran",
       "themes": [
-        "Diaspora",
-        "Egypt and North Africa"
+        "War and Conflict",
+        "Iran and Axis"
       ],
       "sections": [
-        2,
-        5
+        1
       ],
       "score": 2,
-      "pub": "Fri, 4 Dec 2026 18:33:00 GMT"
+      "pub": "Sun, 06 Dec 2026 12:52:24 -0500"
     },
     {
-      "headline": "Could a new treatment for West Nile and dengue come from… iguanas?",
-      "source": "NPR News",
-      "url": "https://www.npr.org/2026/12/06/nx-s1-6066552/new-treatment-virus-west-nile-dengue-iguanas",
+      "headline": "Eisenkot in talks to broaden coalition ahead of vote that would unseat Netanyahu as Israel PM",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cmp3e89w1k08o?at_medium=RSS&amp;at_campaign=rss",
       "themes": [
-        "Covenant Land",
-        "Cush and East Africa"
+        "Covenant Land"
       ],
       "sections": [
-        1,
-        5
+        1
       ],
-      "score": 2,
-      "pub": "Sun, 06 Dec 2026 07:00:00 -0500"
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 15:21:07 GMT"
     },
     {
-      "headline": "Young Nigerians going off campus and getting online as social media industry booms",
-      "source": "NPR News",
-      "url": "https://www.npr.org/2026/12/05/nx-s1-6035811/young-nigerians-going-off-campus-and-getting-online-as-social-media-industry-booms",
+      "headline": "Eisenkot's plan could make him Israel's next PM - but it's a gamble",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/c6n839em4570o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "Covenant Land"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 13:10:26 GMT"
+    },
+    {
+      "headline": "Fighter jet downed near Hormuz was 'friendly fire' incident, US military says",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cje39dnq1lplo?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 10:49:32 GMT"
+    },
+    {
+      "headline": "Iran says women can ride motorcycles - but only if they wear a hijab",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cm9d74128nzpo?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Sun, 06 Dec 2026 16:45:42 GMT"
+    },
+    {
+      "headline": "Pakistan accuses India's spy agency of masterminding copper mine attack",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/c60rkxvdvp54o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 11:11:22 GMT"
+    },
+    {
+      "headline": "Senegal protesters demand easier access to EU visas after migrant boat tragedy",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/crly59jz31y0o?at_medium=RSS&amp;at_campaign=rss",
       "themes": [
         "Diaspora — Africa"
       ],
       "sections": [
         2
       ],
-      "score": 2,
-      "pub": "Sat, 05 Dec 2026 17:48:43 -0500"
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 07:11:13 GMT"
+    },
+    {
+      "headline": "What hurdles remain for Eisenkot to become Israel's next PM?",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/videos/cmx2rveez66ko?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "Covenant Land"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Sun, 06 Dec 2026 22:51:59 GMT"
+    },
+    {
+      "headline": "New plot lines and corners of Hogwarts – Harry Potter cast on the new TV show",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cq39g790rmngo?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 01:20:04 GMT"
+    },
+    {
+      "headline": "Romania rejects Russia’s demands for NATO troops to leave Eastern Europe",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/7/romania-rejects-russias-demands-on-natos-eastern-flank-posture?traffic_source=rss",
+      "themes": [
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 17:03:30 +0000"
+    },
+    {
+      "headline": "Jerusalem Daily: Eisenkot forms government threatening Netanyahu’s power",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/7/jerusalem-daily-eisenkot-forms-government-threatening-netanyahus-power?traffic_source=rss",
+      "themes": [
+        "Covenant Land"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 16:12:57 +0000"
+    },
+    {
+      "headline": "UNRWA hopes relationship with Israeli gov’t improves under Eisenkot",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/7/unrwa-hopes-relationship-with-israeli-govt-improves-under-eisenkot?traffic_source=rss",
+      "themes": [
+        "Covenant Land"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 14:53:56 +0000"
+    },
+    {
+      "headline": "Qatar Red Crescent: ‘Time is not in our favour’ getting aid to Sudan",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/7/qatar-red-crescent-time-is-not-in-our-favour-getting-aid-to-sudan?traffic_source=rss",
+      "themes": [
+        "Cush and East Africa"
+      ],
+      "sections": [
+        5
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 14:21:37 +0000"
+    },
+    {
+      "headline": "Iran refutes UN chief’s claim that NPT caps enrichment: Who’s right?",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/7/iran-refutes-un-chiefs-claim-that-npt-caps-enrichment-whos-right?traffic_source=rss",
+      "themes": [
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 14:13:15 +0000"
+    },
+    {
+      "headline": "World facing ‘full-scale assault’ on humanitarian law warns UN chief",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/7/world-facing-full-scale-assault-on-humanitarian-law-warns-un-chief?traffic_source=rss",
+      "themes": [
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 14:09:42 +0000"
+    },
+    {
+      "headline": "Why has Israel’s Eisenkot not named members of his government?",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/7/why-has-israels-eisenkot-not-named-members-of-his-government?traffic_source=rss",
+      "themes": [
+        "Covenant Land"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 1,
+      "pub": "Mon, 07 Dec 2026 14:06:26 +0000"
     }
   ]
 }
