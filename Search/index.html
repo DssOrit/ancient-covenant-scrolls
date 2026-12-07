@@ -3007,7 +3007,21 @@ html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--fon
             <div class="ut-card-name">Geʽez Foundation &amp; Parallel Reading</div>
             <div class="ut-card-desc">The 24 inherited Geʽez foundation letters, the two secondary additions, and a provisional Orit passage in Geʽez.</div>
           </div>
+          <div class="ut-card" onclick="setMode('tribterritory')">
+            <div class="ut-card-name">Tribes &amp; Territory</div>
+            <div class="ut-card-desc">The covenant land's outer boundary and all twelve tribal allotments — ancient name, modern name, and where each sits today.</div>
+          </div>
         </div>
+      </div>
+    </div>
+
+    <!-- TRIBES & TERRITORY -->
+    <div id="tribterritory-view" style="display:none">
+      <div class="tool-view-wrap">
+        <button class="tool-back" onclick="setMode('tools')"><i class="ri-arrow-left-s-line"></i> Useful Tools</button>
+        <div class="tool-view-hdr">Tribes &amp; Territory</div>
+        <div class="tool-view-sub">The twelve tribal allotments and the covenant land's outer boundary, each place given in its ancient name and its modern name. Compiled from Bereshit, Bamidbar, and Yehoshua as preserved in the DSS and Ge'ez Orit tradition — modern names are a cross-reference, never the identity.</div>
+        <div id="tt-list"></div>
       </div>
     </div>
 
@@ -3361,7 +3375,7 @@ function hardRefresh() {
 
 function setMode(mode) {
   currentMode = mode;
-  var views = ['home','results','nt','paganism','racism','body','figures','figurestudy','explore','qumran','citywalker','uncover','library','solarcal','exodus','diaspora','courtroom','suppressed','contradictions','root-search','studypath','conceptmap','journal','guide','volumebrowser','record','news','propheticwatch','practices','miracles','places','beliefs','hebrew','alphabet','dna','covenant-nations','tools','promises','names','lineage','moedim','timeline','finaldays','watchers','geez','workbook'];
+  var views = ['home','results','nt','paganism','racism','body','figures','figurestudy','explore','qumran','citywalker','uncover','library','solarcal','exodus','diaspora','courtroom','suppressed','contradictions','root-search','studypath','conceptmap','journal','guide','volumebrowser','record','news','propheticwatch','practices','miracles','places','beliefs','hebrew','alphabet','dna','covenant-nations','tools','promises','names','lineage','moedim','timeline','finaldays','watchers','geez','workbook','tribterritory'];
   views.forEach(function(v) {
     var el = document.getElementById(v + '-view');
     if (el) el.style.display = (v === mode) ? 'block' : 'none';
@@ -3381,6 +3395,7 @@ function setMode(mode) {
   if (mode === 'journal') renderJournal(document.getElementById('jn-search').value);
   if (mode === 'figurestudy') renderFigureStudies();
   if (mode === 'workbook') renderWorkbookHome();
+  if (mode === 'tribterritory') renderTribesTerritory();
 }
 
 // ── SITE INDEX ────────────────────────────────────────────────────────────────
@@ -9348,6 +9363,69 @@ function renderPromises(){
       +'<button class="cp-search-btn" onclick="searchFromTool(\''+p.ref.split(' ')[0]+'\')">Search in corpus</button>'
       +'</div>';
   }).join('');
+}
+
+// TRIBES & TERRITORY
+var TT_BOUNDARY = [
+  {ancient:'Nachal Mitzrayim',modern:'Wadi el-Arish',today:'Egypt',verse:'Bamidbar 34:5'},
+  {ancient:'Midbar Tzin',modern:'— same name still used',today:'Israel (Negev) / Egypt border',verse:'Bamidbar 34:3'},
+  {ancient:'Ma\'aleh Akrabbim',modern:'Ma\'ale Akrabim',today:'Israel (Negev)',verse:'Bamidbar 34:4'},
+  {ancient:'Kadesh-Barnea',modern:'Ein el-Qudeirat',today:'Egypt (Sinai) / Israel border',verse:'Bamidbar 34:4'},
+  {ancient:'Hor HaHar (northern)',modern:'Lebanon mountain range',today:'Lebanon',verse:'Bamidbar 34:7-8'},
+  {ancient:'Levo Chamat',modern:'Beqaa Valley, approach to Hama',today:'Lebanon / Syria',verse:'Bamidbar 34:8'},
+  {ancient:'Tzedad',modern:'Sadad',today:'Syria',verse:'Bamidbar 34:8'},
+  {ancient:'Rivlah',modern:'On the Orontes',today:'Syria',verse:'Bamidbar 34:11'},
+  {ancient:'Nahar Perat',modern:'The Euphrates',today:'Syria / Iraq',verse:'Bereshit 15:18'},
+  {ancient:'Yam HaGadol',modern:'The Mediterranean',today:'Western coastline (Israel/Lebanon/Syria)',verse:'Bamidbar 34:6'},
+  {ancient:'Yam HaMelach',modern:'The Dead Sea',today:'Israel / Jordan',verse:'Bamidbar 34:3'},
+  {ancient:'Yam Kinneret',modern:'The Sea of Galilee',today:'Israel',verse:'Bamidbar 34:11'},
+  {ancient:'HaYarden',modern:'The Jordan River',today:'Israel / West Bank / Jordan',verse:'Bamidbar 34:12'},
+  {ancient:'Yevusi\'s city',modern:'Yerushalayim / Jerusalem',today:'Israel',verse:'Bereshit 15:21'},
+  {ancient:'Refa\'im',modern:'The Golan',today:'Israel (Golan Heights) / Syria',verse:'Bereshit 15:20'},
+  {ancient:'Kena\'ani lands',modern:'The coastal plain',today:'Israel',verse:'Bereshit 15:21'},
+  {ancient:'Chiti (northern group)',modern:'Northern Syria',today:'Syria',verse:'Bereshit 15:20'}
+];
+var TT_ALLOTMENTS = [
+  {tribe:'Re\'uven',ancient:'Cheshbon',modern:'Hisban',today:'Jordan',verse:'Bamidbar 32:37'},
+  {tribe:'Re\'uven',ancient:'Nevo',modern:'Mount Nebo',today:'Jordan',verse:'Bamidbar 32:38'},
+  {tribe:'Re\'uven',ancient:'Ba\'al-Me\'on',modern:'Ma\'in',today:'Jordan',verse:'Bamidbar 32:38'},
+  {tribe:'Gad',ancient:'Divon',modern:'Dhiban',today:'Jordan',verse:'Bamidbar 32:34'},
+  {tribe:'Gad',ancient:'Ya\'zer',modern:'near Khirbet es-Sar',today:'Jordan',verse:'Bamidbar 32:35'},
+  {tribe:'Gad',ancient:'Yogb\'hah',modern:'Jubeiha',today:'Jordan',verse:'Bamidbar 32:35'},
+  {tribe:'Menasheh (east, Machir)',ancient:'Gil\'ad',modern:'Ajloun / Jerash highlands',today:'Jordan',verse:'Bamidbar 32:39-40'},
+  {tribe:'Menasheh (east)',ancient:'Bashan',modern:'Golan / Hauran plateau',today:'Israel (Golan) / Syria',verse:'Bamidbar 32:33'},
+  {tribe:'Menasheh (east)',ancient:'Kenat',modern:'Qanawat',today:'Syria',verse:'Bamidbar 32:42'},
+  {tribe:'Yehudah',ancient:'Chevron',modern:'Hebron',today:'West Bank',verse:'Yehoshua 14:13'},
+  {tribe:'Yehudah / Shim\'on',ancient:'Be\'er-Sheva',modern:'Beersheba',today:'Israel (Negev)',verse:'Yehoshua 19:1-9'},
+  {tribe:'Binyamin',ancient:'Yerikho',modern:'Jericho',today:'West Bank',verse:'Yehoshua 18:21'},
+  {tribe:'Binyamin',ancient:'Yevus',modern:'Jerusalem',today:'Israel',verse:'Yehoshua 18:28'},
+  {tribe:'Efrayim',ancient:'Shekhem',modern:'Nablus',today:'West Bank',verse:'Yehoshua 20:7'},
+  {tribe:'Naphtali',ancient:'Chatzor',modern:'Tel Hazor',today:'Israel',verse:'Yehoshua 19:36'},
+  {tribe:'Asher',ancient:'Akko',modern:'Acre',today:'Israel',verse:'Yehoshua 19:30'},
+  {tribe:'Dan (original)',ancient:'near Yafo',modern:'Jaffa',today:'Israel',verse:'Yehoshua 19:46'},
+  {tribe:'Zevulun',ancient:'Lower Galilee, general area',modern:'Nazareth area (regional)',today:'Israel',verse:'Yehoshua 19:10-16'},
+  {tribe:'Levi',ancient:'none — 48 scattered cities',modern:'—',today:'Inside every other tribe\'s territory',verse:'Yehoshua 18:7, 21'}
+];
+function ttRow(r, showTribe){
+  return '<div class="cp-card">'
+    +(showTribe?'<div class="cp-ref">'+esc(r.tribe)+'</div>':'')
+    +'<div class="cp-to">'+esc(r.ancient)+' → '+esc(r.modern)+'</div>'
+    +'<div class="cp-text" style="font-style:normal">'+esc(r.today)+'</div>'
+    +'<div class="cp-tags"><span class="cp-tag" style="background:rgba(200,151,31,.12);color:var(--gold)">'+esc(r.verse)+'</span></div>'
+    +'</div>';
+}
+function renderTribesTerritory(){
+  var el = document.getElementById('tt-list');
+  if (!el) return;
+  var html = '<div class="hr-sec-head">The Covenant Land\'s Outer Boundary</div>'
+    +'<div class="hr-sec-sub">Bereshit 15:18-21 / Bamidbar 34:1-12 — fixed before any tribe existed as a landholder. Belongs to no single tribe.</div>'
+    + TT_BOUNDARY.map(function(r){ return ttRow(r,false); }).join('')
+    +'<div class="hr-sec-head" style="margin-top:18px">The Twelve Tribes\' Allotments</div>'
+    +'<div class="hr-sec-sub">Bamidbar 32 (Transjordan) and Yehoshua 13-19 (allotment by lot).</div>'
+    + TT_ALLOTMENTS.map(function(r){ return ttRow(r,true); }).join('')
+    +'<div class="hr-sec-head" style="margin-top:18px">If Someone Was Kush — Which Tribe?</div>'
+    +'<div class="td-item"><div class="td-text">The Kush tie is not held by one tribe apart from the rest. Bereshit 10 names Kush and Mitzrayim as siblings under Cham — every tribe descends from that same family line through Ya\'akov equally. No single tribe is "the Kush tribe" as distinct from the other eleven. One person in the text carries a direct, named Kush tie: Moshe, whose wife is called "the Kushite woman" twice in one verse (Bamidbar 12:1). Moshe\'s own tribe is Levi — "a man of the house of Levi... a daughter of Levi" (Shemot 2:1). Levi is the one tribe with no allotted land: 48 cities scattered inside the other eleven tribes\' territory instead of a single block, "for the priesthood of YHWH is their heritage" (Yehoshua 18:7, 21).</div></div>';
+  el.innerHTML = html;
 }
 
 // HEBREW NAMES
