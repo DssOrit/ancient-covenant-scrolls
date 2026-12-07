@@ -1,4 +1,4 @@
-var CACHE = 'acr-maps-v22';
+var CACHE = 'acr-maps-v23';
 var FILES = [
   './',
   './index.html',
