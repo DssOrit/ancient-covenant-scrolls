@@ -63,6 +63,13 @@ async function playClaimPhaseToReckoning(page, targetTeam, onClaimScreen, onCove
     // behavior and must not depend on which of the 13 specialists random
     // crew assignment dealt this team.
     if (await page.locator('button.mv-btn', { hasText: /Listen to|Not now/ }).count()) { await clickFirst(page, 'button.mv-btn', 'Not now'); continue; }
+    // Decision feedback (plan section 8): using a Clever Idea now shows
+    // a brief "Idea Confirmed" acknowledgment screen first (one new
+    // "Continue" button) before the Search screen this loop already
+    // knows how to pass -- this check must come before the generic
+    // Claim Selected/Pass This Round one below, since onClaimScreen's
+    // own click already advances past the claim screen itself.
+    if (await page.locator('button.mv-btn', { hasText: 'Continue' }).count()) { await clickFirst(page, 'button.mv-btn', 'Continue'); continue; }
     if (await page.locator('text=Search the Shelves').count()) { await clickFirst(page, 'button.mv-btn', 'Done Searching'); continue; }
     if (await handleLocationSelect(page)) continue;
     if (await page.locator('button.mv-btn', { hasText: /Claim Selected|Pass This Round/ }).count()) {

@@ -13,15 +13,18 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   plan Section 9) was shipped as **PR #1305**, merge commit
   `af89aa58a593af31c60f7a1ab3dadc9e28bbb792`. Verified via `gh api`:
   `merged: true`, `merged_by: DssOrit`.
-- **Round 7**: Three Location-Set Configurations (plan Section 2 & 3)
-  is on a fresh branch from that point, pending commit at the time of
-  this note — pushed and opened as a PR in the same turn. Bumps cache
-  to `acr-solar-v130` / `loadplay-v92`.
-- Backup before any edit: `backup/2026-12-06-acr-solar-v128-loadplay-v90-pre-location-fix`,
-  SHA `b8d62f731760f7342da3707cfadb1c2ca2106051` (= PR #1304's merge
+- Round 7 (Three Location-Set Configurations) was shipped as **PR
+  #1306**, merge commit `3aa54a0caea19b593b76f7348c55cab01de4be90`.
+  Verified via `gh api`: `merged: true`, `merged_by: DssOrit`.
+- **Round 8**: Decision Feedback (plan Section 8) is on a fresh branch
+  from that point, pending commit at the time of this note — pushed
+  and opened as a PR in the same turn. Bumps cache to `acr-solar-v131`
+  / `loadplay-v93`.
+- Backup before any edit: `backup/2026-12-06-acr-solar-v130-loadplay-v92-pre-decision-feedback`,
+  SHA `3aa54a0caea19b593b76f7348c55cab01de4be90` (= PR #1306's merge
   commit, verified matching `origin/main`).
 - Working tree: about to be committed (engine files + sw.js bumps +
-  one new test file).
+  one new test file + one existing test file fixed).
 
 ## Built today (chronological)
 - User gave the standing unlock phrase ("Fix solar & LoadPlay but first
@@ -435,35 +438,125 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
 - Bumped cache to `acr-solar-v130` / `loadplay-v92`. Re-verified
   `Solar/mall-engine.js` and `LoadPlay/mall-engine.js` byte-identical
   and both pass `node --check`, same for both `sw.js` files.
+- User confirmed PR #1306 merged (confirmed via `gh api`: `merged:
+  true`, `merged_by: DssOrit`). User's next message named both the
+  intent ("next on the build plan list") and re-sent the standing
+  unlock phrase in the same message.
+
+## Built today, continued (round 8: decision feedback)
+- Per the build-plan order, the next Phase 1 item was plan Section 6's
+  "all-teams-at-once day restructuring" -- the one already flagged as
+  the single largest, riskiest piece in the whole document. Asked the
+  user explicitly whether to proceed with that now or pick something
+  smaller; user chose smaller. Picked **Decision feedback** (plan
+  Section 8) instead -- the plan's own text calls it "a presentation-
+  layer pass over existing mechanics, not new mechanics," making it
+  well-scoped and low-risk after two architecture-touching rounds in a
+  row (location-selection fix, three-location-set-configurations).
+  Scoped to text feedback only; locally-synthesized audio cues (plan
+  Section 7/4's own note) explicitly out of scope this round.
+- **Backup before any edit**: `backup/2026-12-06-acr-solar-v130-loadplay-v92-pre-decision-feedback`,
+  SHA `3aa54a0caea19b593b76f7348c55cab01de4be90` (= PR #1306's merge
+  commit, verified matching `origin/main`).
+- **Find step, done before any fix**: surveyed every outcome-producing
+  action in the engine against the plan's own test ("silently updating
+  a number in the background"). Search results, raid outcomes, visitor
+  outcomes, trade accept/decline, and achievement unlocks all already
+  showed visible feedback -- confirmed by reading each, not assumed.
+  Found exactly two real gaps: accepting an NPC initiative applied its
+  effect (`def.onAccept(t)`) and moved straight on with nothing shown;
+  using a Clever Idea during claiming applied its lasting gain the
+  same way.
+- **Fix**: added `acceptNote` (a string, or a function of `t` for the
+  few whose note depends on current state -- the Psychologist's and
+  Lawyer's) to all 13 `NPC_CHARACTERS` entries, describing what
+  actually happened in each case -- immediate effects stated as such
+  (the Doctor's health +1), deferred ones named for what they'll do at
+  tonight's reckoning or today's raid/search, without duplicating the
+  Reckoning screen's own existing explanation of the same mechanic.
+  `npcInitiativeScreen()` now routes an acceptance through a new
+  `npcInitiativeConfirm()` screen (one "Continue" button) before
+  `onDone()`; declining is unchanged, since nothing happened to
+  confirm. The claim screen's "Claim Selected" handler now collects a
+  note per idea used and, only when at least one was, routes through a
+  new `ideaConfirmPhase()` before the already-optional search detour --
+  claiming a store with no idea involved still adds zero screens,
+  following the exact same "optional detour, instant passthrough when
+  nothing to show" pattern `searchPhase()` itself already uses.
+- **Checked blast radius before writing any test fix**: of the 3 test
+  files that exercise NPC-initiative acceptance or idea usage
+  specifically (as opposed to the many that just generically decline),
+  two (`npc-specialist-behavior.js`, `npc-character-behavior.js`)
+  already passed completely unmodified -- both already carried a
+  generic "Continue" button handler from earlier work, which happened
+  to already cover the new screen. The third (`resource-prereq-check.js`)
+  did not, and silently stalled instead of failing outright: its own
+  "inconclusive, not a failure" soft-fail design absorbed the stall
+  into a false-looking null result rather than surfacing it as broken
+  navigation. Caught this by re-running it, read the actual stalled
+  screen, and confirmed via a real baseline comparison (checked out
+  the pre-this-round committed state with `git stash` and ran the
+  unmodified file three times) that this exact "inconclusive" pattern
+  already existed before any of this round's changes, at the same or
+  worse rate -- so the fix added here (one new "Continue" handler in
+  its claim-to-reckoning loop) closes a real stall this round
+  introduced without that baseline check being able to hide behind
+  "it was already flaky."
+- Wrote `tests/survival/decision-feedback.js` (3 parts, run against
+  the real engine): accepting the Farmer's initiative on its first
+  offer shows its specific acceptNote text with exactly one Continue
+  button; declining (checked in a separate fresh game, since declining
+  raises how urgent the trigger must be to fire again -- confirmed via
+  live debugging that a combined decline-then-accept flow in one game
+  is unreliable, not an engine bug) shows no such screen; using the
+  Harvest idea during claiming shows an "Idea Confirmed" screen naming
+  the idea and its actual gain, and Continue genuinely advances past
+  it; claiming a store with no idea involved shows no extra screen at
+  all. Caught and fixed two of my own test-authoring bugs along the
+  way (a missing "Open the Claim Round" handler in a shared helper, and
+  the unreliable decline-then-accept combination above) via live
+  debugging, not assumption.
+- **Full two-run regression suite** (27 files, including the new
+  test): `files=27 runs=2 total_fail=0`.
+- Bumped cache to `acr-solar-v131` / `loadplay-v93`. Re-verified
+  `Solar/mall-engine.js` and `LoadPlay/mall-engine.js` byte-identical
+  and both pass `node --check`, same for both `sw.js` files.
 
 ## Outstanding / blocking
-- **PR #1306 (Three Location-Set Configurations) is open, not
-  merged.** Waiting on the owner to review and merge via GitHub.
+- **PR #1307 (Decision Feedback) is open, not merged.** Waiting
+  on the owner to review and merge via GitHub.
 - **Plan Section 6's "all-teams-at-once day restructuring"** is the
   last major undone Phase 1 item, explicitly flagged by the plan
   itself as the single largest, riskiest piece in the whole document
-  (it changes the engine's own turn-sequencing model). Deliberately
-  not started under a generic standing phrase -- would need its own
-  explicit go-ahead once the owner has seen this flagged plainly.
+  (it changes the engine's own turn-sequencing model). The user has
+  now explicitly confirmed (this round) to hold off on it rather than
+  proceed -- still needs its own explicit go-ahead when the owner
+  decides to take it on.
+- **Plan Section 8's "Opening momentum"** (resequencing so a real
+  decision lands in the first minute) and the fuller reward/punishment
+  catalog expansion remain unbuilt -- this round scoped deliberately
+  to "Decision feedback" only, the one Section 8 sub-item the plan
+  itself describes as a presentation-only pass.
 - The Game Master Dashboard's own "Controls" sub-feature (pause/resume,
   restore an interrupted session, assign/randomize team order, review
   history) remains parked from an earlier round, not yet raised back
   to the user for a decision on whether it's wanted.
 - The owner's "systematically complete the outstanding requirements"
-  directive stands. Remaining known items: Section 8's opening
-  momentum resequencing and decision feedback presentation; the
-  ledger's three open items from the reconciliation round (The
-  Boarding School's elevated elimination rate, "minimal passive
-  waiting" never measured, complete statistical balance verification
-  still partial). Each still needs its own specific unlock phrase per
-  Rule 39 before any engine file is touched.
+  directive stands. Remaining known items: the ledger's three open
+  items from the reconciliation round (The Boarding School's elevated
+  elimination rate, "minimal passive waiting" never measured, complete
+  statistical balance verification still partial). Each still needs
+  its own specific unlock phrase per Rule 39 before any engine file is
+  touched.
 
 ## Pending / parked
-- Same full list as before, with the location-selection fix now merged
-  and this round's three-location-set-configurations work shipped
-  (pending merge). The all-teams-at-once day restructuring (named
-  above under Outstanding/blocking) is the newest and largest item on
-  this list -- flagged plainly rather than started.
+- Same full list as before, with Three Location-Set Configurations now
+  merged and this round's Decision Feedback work shipped (pending
+  merge). The all-teams-at-once day restructuring remains the largest
+  item on this list, explicitly deferred this round on the user's own
+  choice rather than started. Section 8's "Opening momentum" and the
+  fuller reward/punishment catalog expansion are newly-named, smaller
+  remaining pieces of that same plan section.
 
 ## Capability gaps in this session
 - **New this round**: a background wait-wrapper (`while pgrep ...; do
@@ -500,10 +593,15 @@ Continuation of the same working session as `SESSION_NOTES_2026-12-05.md`
   selection fix round's edits.
 - `backup/2026-12-06-acr-solar-v129-loadplay-v91-pre-location-sets` —
   SHA `af89aa58a593af31c60f7a1ab3dadc9e28bbb792` (= PR #1305's merge
+  commit), verified matching `origin/main` before the three-location-
+  set-configurations round's edits.
+- `backup/2026-12-06-acr-solar-v130-loadplay-v92-pre-decision-feedback` —
+  SHA `3aa54a0caea19b593b76f7348c55cab01de4be90` (= PR #1306's merge
   commit), verified matching `origin/main` before this round's edits.
 
 ## Today's commit log (this window)
 ```
+3aa54a0 Merge pull request #1306 from DssOrit/claude/survival-location-sets-1796588831
 af89aa5 Merge pull request #1305 from DssOrit/claude/survival-location-select-fix-1796579137
 b8d62f7 Merge pull request #1304 from DssOrit/claude/survival-gm-dashboard-1796526330
 8960f69 Merge pull request #1303 from DssOrit/claude/survival-reward-punishment-1796522525
@@ -515,8 +613,8 @@ a2ff5ae Merge pull request #1302 from DssOrit/claude/survival-rotating-roles-179
 c4f3480 Survival: Master Requirements Ledger reconciliation + balance investigation
 4b1ce06 Merge pull request #1300 from DssOrit/claude/survival-multi-location-ownership-1796507129
 ```
-PR #1300, #1301, #1302, #1303, #1304, and #1305 merged (confirmed via
-`gh api`: `merged_by: DssOrit` for all six). **PR #1306 (Three
-Location-Set Configurations), open on branch
-`claude/survival-location-sets-1796588831`, not yet merged into
+PR #1300, #1301, #1302, #1303, #1304, #1305, and #1306 merged
+(confirmed via `gh api`: `merged_by: DssOrit` for all seven). **PR
+#1307 (Decision Feedback), open on branch
+`claude/survival-decision-feedback-1796596650`, not yet merged into
 `main`.**
