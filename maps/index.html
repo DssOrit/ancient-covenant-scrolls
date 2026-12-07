@@ -560,6 +560,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
         <button class="tb-btn" onclick="showJourney()" title="My Journey">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M10 2l2.2 4.6 5 .7-3.6 3.6.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.6 5-.7z"/></svg>
         </button>
+        <button class="tb-btn" onclick="showTribes()" title="Tribes &amp; Territory">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M10 2v16M2 10h16M5 5l10 10M15 5L5 15"/></svg>
+        </button>
         <button class="tb-btn" onclick="showGamesMenu()" title="Games">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7 9v4M5 11h4"/><circle cx="13" cy="9" r=".6" fill="currentColor" stroke="none"/><circle cx="15" cy="11" r=".6" fill="currentColor" stroke="none"/></svg>
         </button>
@@ -797,6 +800,31 @@ function showCalendar() {
     '<div class="cal-section">' +
       '<div class="cal-section-lbl">The Rabbinical Calendar</div>' +
       '<div class="cal-section-text">The Rabbinical lunar calendar (introduced by Hillel II, c. 359 CE) replaced the solar calendar after the destruction of the Second Temple. Months vary between 29 and 30 days; leap months are added in 7 of every 19 years. This calendar does not appear in the Dead Sea Scrolls. The solar calendar documented here is the original covenant calendar, not the later Rabbinical replacement.</div>' +
+    '</div>';
+  openSheet();
+}
+
+function showTribes() {
+  document.getElementById('sheet-body').innerHTML =
+    '<div class="cal-header">' +
+      '<div class="cal-date-big">Tribes &amp; Territory</div>' +
+      '<div class="cal-date-sub">The twelve allotments and the covenant land\'s outer boundary</div>' +
+    '</div>' +
+    '<div class="cal-section">' +
+      '<div class="cal-section-lbl">The Boundary and the Allotments, on the Map</div>' +
+      '<div class="cal-section-text">Every outer boundary marker (Bereshit 15:18-21 / Bamidbar 34:1-12) and every tribal allotment city (Bamidbar 32, Yehoshua 13-19) is already pinned under the "Covenant Land" region filter — each with its ancient name, modern identification, and source citation. This card covers the one piece of that record that is not a place: who carried the Kush tie.</div>' +
+    '</div>' +
+    '<div class="cal-section">' +
+      '<div class="cal-section-lbl">If Someone Was Kush — Which Tribe?</div>' +
+      '<div class="cal-section-text">The Kush tie is not held by one tribe apart from the rest. Bereshit 10 names Kush and Mitzrayim as siblings under Cham — every tribe descends from that same family line through Ya\'akov equally. No single tribe is "the Kush tribe" as distinct from the other eleven.</div>' +
+    '</div>' +
+    '<div class="cal-section">' +
+      '<div class="cal-section-lbl">Moshe\'s Own Tie</div>' +
+      '<div class="cal-section-text">One person in the text carries a direct, named Kush tie: Moshe, whose wife is called "the Kushite woman" twice in one verse (Bamidbar 12:1). Moshe\'s own tribe is Levi — "a man of the house of Levi... a daughter of Levi" (Shemot 2:1).</div>' +
+    '</div>' +
+    '<div class="cal-section">' +
+      '<div class="cal-section-lbl">Levi\'s Own Allotment</div>' +
+      '<div class="cal-section-text">Levi is the one tribe with no allotted land: 48 cities scattered inside the other eleven tribes\' territory instead of a single block, "for the priesthood of YHWH is their heritage" (Yehoshua 18:7, 21).</div>' +
     '</div>';
   openSheet();
 }
