@@ -869,6 +869,7 @@ select.form-input option { background: var(--surface2); }
 .recipe-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;}
 .recipe-title{font-size:22px;font-weight:800;color:var(--text);font-family:var(--font);line-height:1.25;}
 .recipe-img{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:14px;display:block;}
+.recipe-card-graphic{width:100%;height:auto;object-fit:contain;border-radius:14px;margin-bottom:14px;display:block;}
 .recipe-meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
 .recipe-meta-pill{background:var(--surface2);border:2px solid var(--border2);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;color:var(--text2);}
 .recipe-section-label{font-size:16px;font-weight:800;color:var(--gold);margin:16px 0 10px;font-family:var(--font);}
@@ -3278,7 +3279,7 @@ steps:['Preheat oven to 220°C (425°F); line a baking sheet.','Pat the salmon d
 'Pilaf Rice': {title:'Soul Food Seasoned Rice Pilaf (Meat-Free)',prep:'10 minutes',cook:'25 minutes',servings:'6 servings',note:'100% meat-free — mushroom/vegetable stock and butter + olive oil instead of meat drippings.',
 ingredients:['300 g long-grain white or parboiled rice, rinsed','720 ml mushroom or vegetable stock','2 tbsp unsalted butter','1 tbsp olive oil','1 medium yellow onion, diced','1 bell pepper, diced','1 stalk celery, diced (optional)','3 cloves garlic, minced','1 tsp dried thyme','1/2 tsp smoked or sweet paprika','1/2 tsp onion powder','1 bay leaf','3/4 tsp sea salt','1/2 tsp black pepper','3 tbsp fresh parsley, chopped (garnish)'],
 steps:['Rinse and drain the rice.','Sauté onion, bell pepper, and optional celery in butter and oil 5-6 minutes until softened.','Stir in garlic, rice, thyme, paprika, onion powder, and pepper; toast 2-3 minutes until grains look opaque.','Pour in the stock, add bay leaf and salt, bring to a boil, then cover and simmer on lowest heat 18-20 minutes undisturbed.','Rest covered 5-10 minutes off heat. Discard bay leaf, fluff, and stir in parsley before serving.']},
-'Pecan & Raisin Cake': {title:'Grandma’s Pecan & Raisin Cream Cheese Pound Cake (Meat-Free)',prep:'20 minutes',cook:'50-65 minutes',servings:'12-14 slices',note:'A homestyle Southern cake — cream cheese and real butter added to a boxed cake mix base, with toasted pecans and soaked raisins folded in; resting overnight lets the flavor develop.',
+'Pecan & Raisin Cake': {title:'Grandma’s Pecan & Raisin Cream Cheese Pound Cake (Meat-Free)',prep:'20 minutes',cook:'50-65 minutes',servings:'12-14 slices',cardImg:'images/food/pecan-raisin-cake-card.jpg',note:'A homestyle Southern cake — cream cheese and real butter added to a boxed cake mix base, with toasted pecans and soaked raisins folded in; resting overnight lets the flavor develop.',
 ingredients:['1 box (425 g) yellow or vanilla cake mix','200 g cream cheese (full-fat)','115 g unsalted butter, softened','4 large eggs','60 ml whole milk','1 cup chopped pecans (plus extra for topping)','1 cup raisins','2 tsp vanilla extract','1/4 tsp almond extract','1/2 tsp ground cinnamon','1/4 tsp ground nutmeg (optional)','1 tbsp plain flour (for coating the pecans and raisins)','Optional glaze: 3 tbsp butter, 3 tbsp brown sugar, 1 tbsp whole milk, 1/2 tsp vanilla extract'],
 steps:['Toast the chopped pecans at 160°C (320°F) for 6-8 minutes; let cool.','Soak the raisins in warm water for 15 minutes, then drain and pat dry.','Toss the toasted pecans and soaked raisins with the 1 tbsp plain flour to keep them from sinking.','Preheat oven to 160°C (320°F). Grease and lightly flour a Bundt or tube pan.','Beat the cream cheese and butter together about 3 minutes until smooth and creamy.','Add the eggs one at a time, mixing after each, then add the vanilla and almond extracts.','Gradually add the cake mix, milk, cinnamon, and nutmeg; mix until smooth — do not overbeat.','Gently fold in the pecans and raisins, then pour the batter into the prepared pan, filling it no more than two-thirds full.','Bake 50-65 minutes, checking from the 45-minute mark; a skewer in the thickest part should come out clean or with a few moist crumbs.','Let cool in the pan 15-20 minutes, then turn out onto a cooling rack.','Optional glaze: melt the butter, brown sugar, and milk over low heat 2 minutes, remove from heat, stir in the vanilla, and lightly brush over the warm cake.','Best made the day before serving — once fully cooled, wrap tightly and refrigerate overnight, then bring to room temperature before serving.']},
 'Pumpkin Pie': {title:'Classic Spiced Pumpkin Pie (Meat-Free)',prep:'25 minutes',cook:'50-55 minutes',servings:'8 slices',note:'Store-bought shortcrust pastry works, or a homemade all-butter crust.',
@@ -3508,11 +3509,12 @@ function openRecipeDetail(name) {
   if (!r) return;
   var allFoods = (RSVP_CUR && RSVP_CUR.familyFoods || []).concat(FOOD_EXTRAS);
   var food = allFoods.filter(function (f) { return f.name === name; })[0];
-  var img = food && food.img;
+  var img = r.cardImg || (food && food.img);
+  var imgClass = r.cardImg ? 'recipe-card-graphic' : 'recipe-img';
 
   var html = '<div class="recipe-head"><div class="recipe-title">' + ssEsc(r.title || name) + '</div>' +
     '<button class="rsvp-close" onclick="closeRecipeDetail()" aria-label="Close"><i class="ri-close-line"></i></button></div>' +
-    (img ? '<img src="' + img + '" alt="' + ssEsc(name) + '" class="recipe-img">' : '') +
+    (img ? '<img src="' + img + '" alt="' + ssEsc(name) + '" class="' + imgClass + '">' : '') +
     '<div class="recipe-meta-row">' +
       (r.prep ? '<div class="recipe-meta-pill">Prep: ' + ssEsc(r.prep) + '</div>' : '') +
       (r.cook ? '<div class="recipe-meta-pill">Cook: ' + ssEsc(r.cook) + '</div>' : '') +
