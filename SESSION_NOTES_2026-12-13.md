@@ -35,6 +35,7 @@ Audited all 111+ `data/file_N.json` content files on merged `main`:
 
 ## Today's commit log (merges only)
 ```
+255faf6b Merge pull request #1319 from DssOrit/claude/acr-reader-remove-unused-file113-cache
 d60bd1fa Merge pull request #1317 from DssOrit/claude/acr-divine-name-followup-fixes
 10d09688 Merge pull request #1316 from DssOrit/claude/acr-reader-torah-cleanup-all-volumes
 9aa093a2 Merge pull request #1315 from DssOrit/claude/shemot-authorities-cleanup
@@ -42,3 +43,56 @@ d60bd1fa Merge pull request #1317 from DssOrit/claude/acr-divine-name-followup-f
 5cd44341 Merge pull request #1313 from DssOrit/claude/acr-reader-yehoshua16-grammar
 ```
 (PRs #1310-#1312, ACR Solar recipe work, merged earlier in this session — see prior commit history for exact SHAs.)
+
+## Eyeball audit of remaining Nevi'im/Ketuvim files (post-PR #1317)
+
+User asked for a full by-eye read (not just regex) of every remaining ACR
+Reader content file, after "Never ever assume" pushback on an earlier
+7-file sample. Scope: 73 true ACR Reader files (18 of the originally
+assumed "remaining" files — `file_93`, `file_95`-`file_111` — turned out
+to belong to ACR2, not ACR Reader, confirmed via `ACR2/index.html`'s own
+NAVIDS/LABELS, and were excluded).
+
+6 parallel read-only audit agents covered all 73 files. Every real finding
+they reported was independently re-verified against the actual file content
+before being trusted (one sub-agent miscount caught: file_89's repeated
+MT-primacy phrase occurs 7 times, not 8, as the sub-agent's prose claimed).
+
+**Findings, reviewed one at a time with the user and fixed in PR #1318
+(still open, not yet merged):**
+- `file_62.json` (Mikhah 5): Christian-claim note reworded to drop "cites...
+  as proof," which conceded evidentiary weight to the NT claim.
+- `file_75.json` (Mishlei): title-block wording fixed to match the file's
+  own chapter notes (MT is a comparative witness, not a "primary manuscript
+  witness").
+- `file_89.json` (1 Chronicles): same MT-primacy correction applied to the
+  title block + 7 chapter notes, plus removed a stray aside speculating
+  about "the Apostle Sha'ul" in a Masoretic Variant note.
+
+**Deferred by explicit user instruction ("The Almighty is fine for now"):**
+the pervasive "the Almighty" substitute-divine-name usage (52 instances in
+Iyov, 3 in Ruth, scattered single instances elsewhere) — not touched, not
+in scope for this round.
+
+**`file_113.json` ("Raz Nihyeh," mislabeled "Vol 48" internally despite its
+own title block saying "Volume Forty-Seven"):** confirmed via direct grep
+of `index.html`/`app.js` to have zero reachability in the live app — no
+NAVIDS/LABELS/TOC entry, and in-app search only scans the currently open
+page. User decided: do NOT wire it into navigation; remove it from
+`sw.js`'s cache list only. User also decided NOT to delete the underlying
+`data/file_113.json` file — it stays in the repo, unreachable but intact,
+in case it's wired up as a real volume later.
+
+## Built today (continued)
+- **PR #1319** (merged, merge commit `255faf6b`): removed the single
+  `arr.push('data/file_113.json')` line from `sw.js`'s DATA_FILES list;
+  bumped cache `acr-v142` -> `acr-v143`. File itself untouched, still in repo.
+
+## Backups (continued)
+- `backup/2026-12-13-acr-v142-pre-nevi-im-fixes` — SHA `a2da7614`.
+- `backup/2026-12-13-acr-v142-pre-sw-cache-fix` — SHA `a2da7614`.
+
+## Outstanding / blocking (updated)
+- **PR #1318** (https://github.com/DssOrit/ancient-covenant-scrolls/pull/1318)
+  is still open, unmerged — contains the 3 file_62/75/89 text fixes above.
+  Awaiting user's merge decision.
