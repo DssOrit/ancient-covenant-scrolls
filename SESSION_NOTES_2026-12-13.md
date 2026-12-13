@@ -93,6 +93,8 @@ in case it's wired up as a real volume later.
 - `backup/2026-12-13-acr-v142-pre-sw-cache-fix` — SHA `a2da7614`.
 
 ## Outstanding / blocking (updated)
-- **PR #1318** (https://github.com/DssOrit/ancient-covenant-scrolls/pull/1318)
-  is still open, unmerged — contains the 3 file_62/75/89 text fixes above.
-  Awaiting user's merge decision.
+None. PR #1318 merged by user instruction (merge commit `565906d8`).
+
+## Built today (continued, 2)
+- **PR #1318** (merged, merge commit `565906d8`): the 3 file_62/75/89
+  Nevi'im/Ketuvim text fixes described above.
