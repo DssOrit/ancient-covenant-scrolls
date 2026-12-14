@@ -1138,6 +1138,43 @@ These have been re-locked on 2026-05-04 after repeated violations.
       runtime AI API call. Every future development evaluation of
       Survival must respect this distinction.
 
+41. **CHECK THE REAL SOURCE OF TRUTH BEFORE ANSWERING ANY "DOES X EXIST /
+    WHAT DOES X SAY" QUESTION — LOCKED 2026-12-14 by user.** Locked after
+    an incident in chat (not a site edit) where Claude was asked whether
+    the War Scroll (1QM) content existed in the repo and answered "no, it's
+    only referenced, not built" — based on a narrow keyword search that
+    missed it. The War Scroll was in fact fully present as ACR Reader Vol
+    30 (`data/file_94.json`, ~142,000 characters). The error happened
+    because Claude searched for a specific string pattern across content
+    files, found only cross-reference mentions, and stopped there instead
+    of checking the actual source of truth for "what volumes exist" —
+    `index.html`'s own `NAVIDS`/`LABELS`/`TOC` arrays (or the equivalent
+    live navigation structure for whichever site is being asked about).
+    - **Before answering any question about whether content exists, what
+      volume something is, or what a file/passage actually says, check
+      the real source of truth directly** — the site's own navigation
+      arrays for "does X exist / what volume is X," the actual file
+      content for "what does X say" — not a single keyword search that
+      only catches some of the ways the thing could be referenced.
+    - **A keyword search returning few or no hits is not proof of
+      absence.** If the first search comes back empty or thin, that is a
+      prompt to check the actual authoritative structure (navigation
+      arrays, the real file), not to report "it doesn't exist."
+    - **This applies in ordinary chat conversation, not only to site
+      edits or formal audits.** Rules 33/34 already require this
+      discipline for bug/issue/finding reports tied to a change; this
+      rule extends the same standard to any factual claim about site
+      content made in conversation, including casual follow-up questions.
+    - **When an error like this is caught, say so immediately and
+      exactly** — what was claimed, what the real answer is, and what
+      specifically caused the error — per the standard Rule 33/34 already
+      set for self-corrections. Do not quietly fix the next answer without
+      naming the prior one as wrong.
+    This rule does not loosen Rule 8 (site unlock phrases still gate any
+    actual edit) — it governs the separate question of verifying claims
+    made while discussing or reading site content, before any edit is
+    proposed.
+
 These are LOCKED. They take precedence over politeness, helpfulness,
 acknowledgements, "thinking out loud", or any pattern from earlier in
 training. Treat them as hard constraints, not preferences.
