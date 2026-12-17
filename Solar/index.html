@@ -3688,13 +3688,15 @@ function donationRender() {
   if (!CUR_DONATION_EVENT) return;
   var body = DONATION_TAB === 'ideas' ? donationIdeasTabHtml() :
     DONATION_TAB === 'history' ? donationHistoryTabHtml() :
-    DONATION_TAB === 'message' ? donationMessageTabHtml() : donationLogTabHtml();
+    DONATION_TAB === 'message' ? donationMessageTabHtml() :
+    DONATION_TAB === 'shopping' ? donationShoppingTabHtml() : donationLogTabHtml();
   var html = '<div class="rsvp-head"><div class="rsvp-title">Giving &amp; Donation Tracker</div>' +
     '<button class="rsvp-close" onclick="closeDonationTracker()" aria-label="Close"><i class="ri-close-line"></i></button></div>' +
     '<div class="rsvp-sub">' + ssEsc(CUR_DONATION_EVENT.name) + '</div>' +
     '<div class="donation-tabs">' +
       '<div class="donation-tab' + (DONATION_TAB === 'log' ? ' active' : '') + '" onclick="donationSetTab(\'log\')">Mark as Given</div>' +
       '<div class="donation-tab' + (DONATION_TAB === 'ideas' ? ' active' : '') + '" onclick="donationSetTab(\'ideas\')">Need Ideas</div>' +
+      '<div class="donation-tab' + (DONATION_TAB === 'shopping' ? ' active' : '') + '" onclick="donationSetTab(\'shopping\')">Shopping List</div>' +
       '<div class="donation-tab' + (DONATION_TAB === 'message' ? ' active' : '') + '" onclick="donationSetTab(\'message\')">Message to Send</div>' +
       '<div class="donation-tab' + (DONATION_TAB === 'history' ? ' active' : '') + '" onclick="donationSetTab(\'history\')">Past Donations</div>' +
     '</div>' +
@@ -3763,6 +3765,65 @@ function donationMessageTabHtml() {
     '<button class="btn-primary" onclick="donationCopyMessage()">Copy Message</button>' +
     '<div id="donation-msg-copied" style="display:none;color:var(--green);font-size:13px;font-weight:700;margin-top:8px;text-align:center;">Copied</div>' +
     '<div class="rsvp-footnote">Nothing is sent from here \u2014 copy the text and paste it into an email or message yourself.</div>';
+}
+
+var DONATION_SHOPPING_LIST = [
+  {category:'Children\u2019s Homes & Orphanages',items:['New toys and dolls','Colouring books and crayons','Children\u2019s books','Puzzles and educational games','Children\u2019s socks and underwear','Warm pyjamas','Diapers (sizes 4 and 5)','Baby wipes','Children\u2019s shampoo and toothpaste','Baby cereals and biscuits']},
+  {category:'Homelessness Assistance',items:['Warm socks','Gloves, hats and scarves','Blankets and sleeping bags','Toothbrushes and toothpaste','Soap and deodorant','Sanitary products','Bottled water','Ready-to-eat canned food']},
+  {category:'Families in Need',items:['Rice and pasta','Beans and lentils','Canned tuna and vegetables','Cooking oil','Long-life milk','Cereal and oats','Flour and sugar','Coffee and tea','Laundry detergent','Dishwashing liquid','Toilet paper']},
+  {category:'Cat & Dog Shelters',items:['Dry dog food','Wet dog food','Dry cat food','Wet cat food','Puppy and kitten food','Cat litter','Animal treats','Blankets and towels','Animal beds','Pet toys','Leads and collars']}
+];
+
+var DONATION_SHOPPING_KEY = 'acr_solar_donation_shopping_checked';
+
+function donationShoppingLoad() {
+  try {
+    var raw = LS.get(DONATION_SHOPPING_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {};
+}
+
+function donationShoppingPersist(checked) {
+  try { LS.set(DONATION_SHOPPING_KEY, JSON.stringify(checked)); } catch (e) {}
+}
+
+function donationShoppingItemId(catIdx, itemIdx) {
+  return catIdx + '-' + itemIdx;
+}
+
+function donationToggleShoppingItem(id) {
+  var checked = donationShoppingLoad();
+  checked[id] = !checked[id];
+  donationShoppingPersist(checked);
+  donationRender();
+}
+
+function donationResetShoppingList() {
+  donationShoppingPersist({});
+  donationRender();
+}
+
+function donationShoppingTabHtml() {
+  var checked = donationShoppingLoad();
+  return '<div class="rsvp-empty-note">A general shopping list for donation items, grouped by who they help. Tap an item to check it off \u2014 checks are saved on this device until you reset the list.</div>' +
+    DONATION_SHOPPING_LIST.map(function (cat, ci) {
+      return '<div class="rsvp-section-label">' + ssEsc(cat.category) + '</div>' +
+        '<div class="rsvp-guest-list">' +
+        cat.items.map(function (item, ii) {
+          var id = donationShoppingItemId(ci, ii);
+          var isChecked = !!checked[id];
+          return '<div class="rsvp-guest" onclick="donationToggleShoppingItem(\'' + id + '\')" style="cursor:pointer;">' +
+            '<div class="rsvp-guest-name"' + (isChecked ? ' style="text-decoration:line-through;color:var(--text3);"' : '') + '>' + ssEsc(item) + '</div>' +
+            '<button class="rsvp-toggle ' + (isChecked ? 'yes' : 'no') + '" onclick="event.stopPropagation();donationToggleShoppingItem(\'' + id + '\')">' +
+              (isChecked ? 'Checked' : 'Check off') +
+            '</button>' +
+          '</div>';
+        }).join('') +
+        '</div>';
+    }).join('') +
+    '<button class="btn-cancel" onclick="donationResetShoppingList()">Reset Checklist</button>' +
+    '<div class="rsvp-footnote">This is a general list, not tied to any one organization \u2014 check the Need Ideas tab for what a specific organization asks for.</div>';
 }
 
 function renderRecipeAbout(about) {
