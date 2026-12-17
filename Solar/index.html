@@ -3280,6 +3280,14 @@ steps:['Preheat oven to 220°C (425°F); line a baking sheet.','Pat the salmon d
 ingredients:['300 g long-grain white or parboiled rice, rinsed','720 ml mushroom or vegetable stock','2 tbsp unsalted butter','1 tbsp olive oil','1 medium yellow onion, diced','1 bell pepper, diced','1 stalk celery, diced (optional)','3 cloves garlic, minced','1 tsp dried thyme','1/2 tsp smoked or sweet paprika','1/2 tsp onion powder','1 bay leaf','3/4 tsp sea salt','1/2 tsp black pepper','3 tbsp fresh parsley, chopped (garnish)'],
 steps:['Rinse and drain the rice.','Sauté onion, bell pepper, and optional celery in butter and oil 5-6 minutes until softened.','Stir in garlic, rice, thyme, paprika, onion powder, and pepper; toast 2-3 minutes until grains look opaque.','Pour in the stock, add bay leaf and salt, bring to a boil, then cover and simmer on lowest heat 18-20 minutes undisturbed.','Rest covered 5-10 minutes off heat. Discard bay leaf, fluff, and stir in parsley before serving.']},
 'Pecan & Raisin Cake': {title:'Grandma’s Pecan & Raisin Cream Cheese Pound Cake (Meat-Free)',prep:'20 minutes',cook:'50-65 minutes',servings:'12-14 slices',cardImg:'images/food/pecan-raisin-cake-card.jpg',note:'A homestyle Southern cake — cream cheese and real butter added to a boxed cake mix base, with toasted pecans and soaked raisins folded in; resting overnight lets the flavor develop.',
+about:{heading:'About This Recipe: Cake Mix Adaptation',
+  intro:['This recipe transforms an ordinary boxed vanilla or yellow cake mix into a rich, buttery, moist pecan and raisin cream cheese pound cake with a traditional homemade flavour.',
+    'Any comparable standard vanilla or yellow cake mix weighing approximately 425 g can be used. No specific brand is required.',
+    'Rather than following the manufacturer’s standard preparation instructions, this recipe modifies the ingredients to achieve the richer flavour and denser texture of a traditional pound cake.'],
+  tableHeaders:['Standard Cake Mix Instructions','Our Adaptation'],
+  table:[['Vegetable oil','Real butter'],['Water','Whole milk'],['Standard egg quantity','4 large eggs'],['No cream cheese','200 g full-fat cream cheese'],['Basic vanilla flavour','Vanilla, almond extract and cinnamon'],['No nuts or dried fruit','Pecans and raisins'],['Light, fluffy texture','Rich, moist pound cake texture']],
+  notesHeading:'Important Preparation Instructions',
+  notes:['Use the dry cake mix directly from the box.','Do not prepare the boxed cake batter beforehand.','Do not add the oil, water or additional eggs recommended on the manufacturer’s packaging.','Follow the ingredients, measurements and preparation directions provided in this adapted recipe.','Select a standard vanilla or yellow cake mix weighing approximately 425 g.','Different cake mix brands may require minor adjustments to milk quantity or baking time.','Specialty cake mixes, including angel food, gluten-free and sponge cake mixes, are not recommended as direct substitutes without further recipe adjustments.']},
 ingredients:['1 box (425 g) yellow or vanilla cake mix','200 g cream cheese (full-fat)','115 g unsalted butter, softened','4 large eggs','60 ml whole milk','1 cup chopped pecans (plus extra for topping)','1 cup raisins','2 tsp vanilla extract','1/4 tsp almond extract','1/2 tsp ground cinnamon','1/4 tsp ground nutmeg (optional)','1 tbsp plain flour (for coating the pecans and raisins)','Optional glaze: 3 tbsp butter, 3 tbsp brown sugar, 1 tbsp whole milk, 1/2 tsp vanilla extract'],
 steps:['Toast the chopped pecans at 160°C (320°F) for 6-8 minutes; let cool.','Soak the raisins in warm water for 15 minutes, then drain and pat dry.','Toss the toasted pecans and soaked raisins with the 1 tbsp plain flour to keep them from sinking.','Preheat oven to 160°C (320°F). Grease the Bundt or tube pan thoroughly with softened butter or baking spray, making sure to coat every groove and the center tube, then dust with flour, tapping out the excess — don\u2019t skip the center tube or the fine grooves, since any bare spot is where the cake will stick.','Beat the cream cheese and butter together about 3 minutes until smooth and creamy.','Add the eggs one at a time, mixing after each, then add the vanilla and almond extracts.','Gradually add the cake mix, milk, cinnamon, and nutmeg; mix until smooth — do not overbeat.','Gently fold in the pecans and raisins, then pour the batter into the prepared pan, filling it no more than two-thirds full.','Bake 50-65 minutes, checking from the 45-minute mark; a skewer in the thickest part should come out clean or with a few moist crumbs.','Let cool in the pan 15-20 minutes \u2014 no longer, or the sugar in the cake can set and glue it to the pan. Run a thin knife or offset spatula gently around the edge and the center tube to loosen it, place a cooling rack over the top of the pan, then flip the pan and rack together in one motion. Lift the pan straight up and off; if it resists, tap the pan\u2019s edge firmly once or twice before lifting.','Optional glaze: melt the butter, brown sugar, and milk over low heat 2 minutes, remove from heat, stir in the vanilla, and lightly brush over the warm cake.','Best made the day before serving — once fully cooled, wrap tightly and refrigerate overnight, then bring to room temperature before serving.']},
 'Pumpkin Pie': {title:'Classic Spiced Pumpkin Pie (Meat-Free)',prep:'25 minutes',cook:'50-55 minutes',servings:'8 slices',note:'Store-bought shortcrust pastry works, or a homemade all-butter crust.',
@@ -3504,6 +3512,22 @@ function rsvpFoodCardHtml(f, i, attending) {
   '</div>';
 }
 
+function renderRecipeAbout(about) {
+  var rows = (about.table || []).map(function (row) {
+    return '<tr><td style="padding:6px 10px;border-bottom:1px solid var(--surface2);">' + ssEsc(row[0]) + '</td>' +
+      '<td style="padding:6px 10px;border-bottom:1px solid var(--surface2);">' + ssEsc(row[1]) + '</td></tr>';
+  }).join('');
+  return '<div class="recipe-section-label">' + ssEsc(about.heading) + '</div>' +
+    (about.intro || []).map(function (p) { return '<p style="color:var(--text2);font-size:13px;line-height:1.6;margin:0 0 10px;">' + ssEsc(p) + '</p>'; }).join('') +
+    (rows ? '<table style="width:100%;border-collapse:collapse;font-size:13px;color:var(--text2);margin-bottom:14px;">' +
+      '<tr><th style="text-align:left;padding:6px 10px;border-bottom:2px solid var(--gold);color:var(--gold);">' + ssEsc(about.tableHeaders[0]) + '</th>' +
+      '<th style="text-align:left;padding:6px 10px;border-bottom:2px solid var(--gold);color:var(--gold);">' + ssEsc(about.tableHeaders[1]) + '</th></tr>' +
+      rows + '</table>' : '') +
+    (about.notesHeading ? '<div class="recipe-section-label">' + ssEsc(about.notesHeading) + '</div>' : '') +
+    (about.notes && about.notes.length ? '<ul class="recipe-ingredients">' +
+      about.notes.map(function (n) { return '<li>' + ssEsc(n) + '</li>'; }).join('') + '</ul>' : '');
+}
+
 function openRecipeDetail(name) {
   var r = FOOD_RECIPES[name];
   if (!r) return;
@@ -3524,6 +3548,7 @@ function openRecipeDetail(name) {
     '<ul class="recipe-ingredients">' +
       (r.ingredients || []).map(function (ing) { return '<li>' + ssEsc(ing) + '</li>'; }).join('') +
     '</ul>' +
+    (r.about ? renderRecipeAbout(r.about) : '') +
     '<div class="recipe-section-label">Recipe</div>' +
     '<ol class="recipe-steps">' +
       (r.steps || []).map(function (s) { return '<li>' + ssEsc(s) + '</li>'; }).join('') +
