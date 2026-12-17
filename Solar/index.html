@@ -3687,17 +3687,82 @@ function donationHistoryTabHtml() {
 function donationRender() {
   if (!CUR_DONATION_EVENT) return;
   var body = DONATION_TAB === 'ideas' ? donationIdeasTabHtml() :
-    DONATION_TAB === 'history' ? donationHistoryTabHtml() : donationLogTabHtml();
+    DONATION_TAB === 'history' ? donationHistoryTabHtml() :
+    DONATION_TAB === 'message' ? donationMessageTabHtml() : donationLogTabHtml();
   var html = '<div class="rsvp-head"><div class="rsvp-title">Giving &amp; Donation Tracker</div>' +
     '<button class="rsvp-close" onclick="closeDonationTracker()" aria-label="Close"><i class="ri-close-line"></i></button></div>' +
     '<div class="rsvp-sub">' + ssEsc(CUR_DONATION_EVENT.name) + '</div>' +
     '<div class="donation-tabs">' +
       '<div class="donation-tab' + (DONATION_TAB === 'log' ? ' active' : '') + '" onclick="donationSetTab(\'log\')">Mark as Given</div>' +
       '<div class="donation-tab' + (DONATION_TAB === 'ideas' ? ' active' : '') + '" onclick="donationSetTab(\'ideas\')">Need Ideas</div>' +
+      '<div class="donation-tab' + (DONATION_TAB === 'message' ? ' active' : '') + '" onclick="donationSetTab(\'message\')">Message to Send</div>' +
       '<div class="donation-tab' + (DONATION_TAB === 'history' ? ' active' : '') + '" onclick="donationSetTab(\'history\')">Past Donations</div>' +
     '</div>' +
     body;
   document.getElementById('donation-content').innerHTML = html;
+  if (DONATION_TAB === 'message') donationRenderMessage();
+}
+
+var DONATION_PT_MONTHS = ['janeiro','fevereiro','mar\u00e7o','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+function donationFormatPtDate(value) {
+  if (!value) return '';
+  var parts = value.split('-');
+  if (parts.length !== 3) return '';
+  var year = parseInt(parts[0], 10), month = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+  if (!year || !month || !day) return '';
+  return day + ' de ' + DONATION_PT_MONTHS[month - 1] + ' de ' + year;
+}
+
+function donationMessageText(dateValue) {
+  var ptDate = donationFormatPtDate(dateValue);
+  if (ptDate) {
+    return 'Boa tarde,\n\nA nossa fam\u00edlia gostaria de entregar alguns donativos de bens no s\u00e1bado, dia ' + ptDate + ', durante a manh\u00e3.\n\nSer\u00e1 poss\u00edvel entregar os donativos nesse dia?\n\nPoderiam confirmar o hor\u00e1rio, o local de entrega e os artigos de que mais necessitam neste momento?\n\nMuito obrigada pela vossa ajuda e pelo trabalho que realizam na comunidade.';
+  }
+  return 'Boa tarde,\n\nA nossa fam\u00edlia gostaria de entregar alguns donativos de bens num s\u00e1bado de manh\u00e3.\n\nSer\u00e1 poss\u00edvel combinar um dia para a entrega?\n\nPoderiam confirmar o hor\u00e1rio, o local de entrega e os artigos de que mais necessitam neste momento?\n\nMuito obrigada pela vossa ajuda e pelo trabalho que realizam na comunidade.';
+}
+
+function donationRenderMessage() {
+  var dateInput = document.getElementById('donation-msg-date');
+  var textArea = document.getElementById('donation-msg-text');
+  if (!textArea) return;
+  textArea.value = donationMessageText(dateInput ? dateInput.value : '');
+}
+
+function donationCopyMessage() {
+  var textArea = document.getElementById('donation-msg-text');
+  var note = document.getElementById('donation-msg-copied');
+  if (!textArea) return;
+  var done = function () { if (note) { note.style.display = 'block'; setTimeout(function () { note.style.display = 'none'; }, 2000); } };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textArea.value).then(done, function () { donationCopyFallback(textArea, done); });
+      return;
+    }
+  } catch (e) {}
+  donationCopyFallback(textArea, done);
+}
+
+function donationCopyFallback(textArea, done) {
+  try {
+    textArea.removeAttribute('readonly');
+    textArea.focus();
+    textArea.select();
+    document.execCommand('copy');
+    textArea.setAttribute('readonly', 'readonly');
+    done();
+  } catch (e) {}
+}
+
+function donationMessageTabHtml() {
+  return '<div class="rsvp-empty-note">A message you can send to any organization above \u2014 the wording stays the same every year, just update the date before sending. Leave the date blank to ask about a day instead of naming one.</div>' +
+    '<div class="donation-field"><label>Date (optional)</label>' +
+    '<input id="donation-msg-date" type="date" onchange="donationRenderMessage()" oninput="donationRenderMessage()"></div>' +
+    '<div class="donation-field"><label>Message (Portuguese)</label>' +
+    '<textarea id="donation-msg-text" readonly style="min-height:220px;"></textarea></div>' +
+    '<button class="btn-primary" onclick="donationCopyMessage()">Copy Message</button>' +
+    '<div id="donation-msg-copied" style="display:none;color:var(--green);font-size:13px;font-weight:700;margin-top:8px;text-align:center;">Copied</div>' +
+    '<div class="rsvp-footnote">Nothing is sent from here \u2014 copy the text and paste it into an email or message yourself.</div>';
 }
 
 function renderRecipeAbout(about) {
