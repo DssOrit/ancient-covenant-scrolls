@@ -1,77 +1,95 @@
 {
-  "date": "2026-12-19",
-  "updated": "2026-12-19T11:45:11.006Z",
+  "date": "2026-12-20",
+  "updated": "2026-12-20T11:52:42.298Z",
   "count": 25,
   "items": [
     {
-      "headline": "Israeli air attack on central Gaza kills mother and her teenage daughter",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/19/israeli-air-attack-on-central-gaza-kills-mother-and-her-teenage-daughter?traffic_source=rss",
+      "headline": "Nepal, Syria demand independent UN probe of Israeli strike that killed four peacekeepers",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/middle-east/20261219-nepal-syria-demand-independent-un-probe-of-israeli-strike-that-killed-four-peacekeepers",
       "themes": [
         "Covenant Land",
-        "War and Conflict"
+        "War and Conflict",
+        "Lebanon and Syria"
       ],
       "sections": [
         1
       ],
-      "score": 3,
-      "pub": "Sat, 19 Dec 2026 10:35:14 +0000"
+      "score": 4,
+      "pub": "Sat, 19 Dec 2026 18:57:38 GMT"
     },
     {
-      "headline": "‘We need justice’: Families mourn Nepali soldiers killed by Israel in Syria",
+      "headline": "Hezbollah rallies near government HQ as Lebanon power struggle intensifies",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/features/2026/12/19/we-need-justice-families-mourn-nepali-troops-killed-by-israel-in-syria?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/20/hezbollah-rallies-near-government-hq-as-lebanon-power-struggle-intensifies?traffic_source=rss",
       "themes": [
         "Covenant Land",
+        "Iran and Axis",
         "Lebanon and Syria"
       ],
       "sections": [
         1
       ],
       "score": 3,
-      "pub": "Sat, 19 Dec 2026 08:53:59 +0000"
+      "pub": "Sun, 20 Dec 2026 11:22:57 +0000"
     },
     {
-      "headline": "Israel launches large-scale ‘military operation’ in occupied West Bank",
+      "headline": "Weakened but not finished? Lebanon grapples with Hezbollah’s future",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/19/israel-launches-large-scale-military-operation-in-occupied-west-bank?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/20/weakened-but-not-finished-lebanon-grapples-with-hezbollahs-future?traffic_source=rss",
       "themes": [
         "Covenant Land",
-        "War and Conflict"
+        "Iran and Axis",
+        "Lebanon and Syria"
       ],
       "sections": [
         1
       ],
       "score": 3,
-      "pub": "Sat, 19 Dec 2026 08:41:21 +0000"
+      "pub": "Sun, 20 Dec 2026 11:22:43 +0000"
     },
     {
-      "headline": "Somali refugees in the US face deportation under new plans",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/19/somali-refugees-in-the-us-face-deportation-under-new-plans?traffic_source=rss",
+      "headline": "Hezbollah holds major rally in Beirut amid tensions with Lebanese government",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/hezbollah-holds-major-rally-in-beirut-amid-tensions-with-lebanese-government",
       "themes": [
-        "Diaspora",
-        "Diaspora — Africa"
+        "Iran and Axis",
+        "Lebanon and Syria"
       ],
       "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Sun, 20 Dec 2026 10:17:00 GMT"
+    },
+    {
+      "headline": "Romanian president blames Russia for drone attacks on 3 ships in Black Sea",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/romanian-president-blames-russia-for-drone-attacks-on-3-ships-in-black-sea",
+      "themes": [
+        "War and Conflict",
+        "Diaspora"
+      ],
+      "sections": [
+        1,
         2
       ],
       "score": 3,
-      "pub": "Sat, 19 Dec 2026 08:27:11 +0000"
+      "pub": "Sun, 20 Dec 2026 10:02:02 GMT"
     },
     {
-      "headline": "G7 urges 'de-escalation' after reported troop build-up on Ethiopia-Sudan border",
+      "headline": "Hezbollah steps up Beirut protests with rally near Lebanese PM's office",
       "source": "France 24",
-      "url": "https://www.france24.com/en/video/20261218-g7-urges-de-escalation-after-reported-troop-build-up-on-ethiopia-sudan-border",
+      "url": "https://www.france24.com/en/middle-east/20261220-hezbollah-steps-up-beirut-protests-with-rally-near-lebanese-pm-s-office",
       "themes": [
-        "Gathering",
-        "Cush and East Africa"
+        "Iran and Axis",
+        "Lebanon and Syria"
       ],
       "sections": [
-        5
+        1
       ],
       "score": 3,
-      "pub": "Fri, 18 Dec 2026 15:42:44 GMT"
+      "pub": "Sun, 20 Dec 2026 08:30:52 GMT"
     },
     {
       "headline": "Israel-Syria security deal in high demand, but details still unclear",
@@ -86,22 +104,6 @@
       ],
       "score": 3,
       "pub": "Thu, 17 Dec 2026 19:32:00 GMT"
-    },
-    {
-      "headline": "ECB raises interest rates again amid Iran war energy inflation",
-      "source": "DW World",
-      "url": "https://www.dw.com/en/ecb-raises-interest-rates-again-amid-iran-war-energy-inflation/a-80254905?maca=en-rss-en-world-4025-xml-mrss",
-      "themes": [
-        "War and Conflict",
-        "Iran and Axis",
-        "Abundance"
-      ],
-      "sections": [
-        1,
-        6
-      ],
-      "score": 3,
-      "pub": "Thu, 17 Dec 2026 14:54:00 GMT"
     },
     {
       "headline": "Nigeria: Ondo - Appeal Court Affirms Judgment Against Aiyedatiwa's Eligibility for 2028 Guber Poll",
@@ -119,6 +121,21 @@
       "pub": "Fri, 18 Dec 2026 16:25:49 GMT"
     },
     {
+      "headline": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict",
+        "Diaspora"
+      ],
+      "sections": [
+        1,
+        2
+      ],
+      "score": 2,
+      "pub": "Sat, 19 Dec 2026 17:22:40 GMT"
+    },
+    {
       "headline": "US says thousands of Somali refugees could be deported",
       "source": "BBC World",
       "url": "https://www.bbc.co.uk/news/articles/c60qjqldx1kxo?at_medium=RSS&amp;at_campaign=rss",
@@ -133,63 +150,79 @@
       "pub": "Sat, 19 Dec 2026 07:27:23 GMT"
     },
     {
-      "headline": "UN peacekeepers to phase out Lebanon withdrawal over next year",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/c65y1yde4ke1o?at_medium=RSS&amp;at_campaign=rss",
+      "headline": "War and poverty put pregnant women’s lives at risk in Yemen",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/features/2026/12/20/war-and-poverty-put-pregnant-womens-lives-at-risk-in-yemen?traffic_source=rss",
+      "themes": [
+        "War and Conflict",
+        "Abundance"
+      ],
+      "sections": [
+        1,
+        6
+      ],
+      "score": 2,
+      "pub": "Sun, 20 Dec 2026 10:01:03 +0000"
+    },
+    {
+      "headline": "Saudi-led coalition says Houthi drone hits Jeddah gas facility",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/20/saudi-led-coalition-says-houthi-drone-hits-jeddah-gas-facility?traffic_source=rss",
+      "themes": [
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Sun, 20 Dec 2026 09:24:33 +0000"
+    },
+    {
+      "headline": "Rhetoric vs reality: Israel’s new PR offensive",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/the-listening-post/2026/12/20/rhetoric-vs-reality-israels-new-pr-offensive?traffic_source=rss",
       "themes": [
         "Covenant Land",
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Sun, 20 Dec 2026 09:08:59 +0000"
+    },
+    {
+      "headline": "Hezbollah supporters set for show of force in major Beirut rally",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/hezbollah-supporters-set-for-show-of-force-in-major-beirut-rally",
+      "themes": [
+        "Iran and Axis",
         "Lebanon and Syria"
       ],
       "sections": [
         1
       ],
       "score": 2,
-      "pub": "Fri, 18 Dec 2026 19:57:35 GMT"
+      "pub": "Sun, 20 Dec 2026 10:35:48 GMT"
     },
     {
-      "headline": "UNIFIL’s 48 years in Lebanon: A history of the UN’s deadliest mission",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/19/unifils-48-years-in-lebanon-a-history-of-the-uns-deadliest-mission?traffic_source=rss",
+      "headline": "War in Ukraine: Russian drones have turned Kramatorsk into a kill zone",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/war-in-ukraine-russian-drones-have-turned-kramatorsk-into-a-kill-zone",
       "themes": [
-        "Covenant Land",
-        "Lebanon and Syria"
+        "War and Conflict"
       ],
       "sections": [
         1
       ],
       "score": 2,
-      "pub": "Sat, 19 Dec 2026 11:20:58 +0000"
+      "pub": "Sun, 20 Dec 2026 10:14:56 GMT"
     },
     {
-      "headline": "What is the scale of Israel’s ‘operation’ in the occupied West Bank?",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/19/what-is-the-scale-of-israels-operation-in-the-occupied-west-bank?traffic_source=rss",
-      "themes": [
-        "Covenant Land"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Sat, 19 Dec 2026 11:08:04 +0000"
-    },
-    {
-      "headline": "Israeli army shuts roads, tightens restrictions across occupied West Bank",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/19/israeli-army-shuts-roads-tightens-restrictions-across-occupied-west-bank?traffic_source=rss",
-      "themes": [
-        "Covenant Land"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Sat, 19 Dec 2026 08:31:49 +0000"
-    },
-    {
-      "headline": "Thousands of Arab nomads expelled from Niger seek refuge in Nigeria",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/19/thousands-of-arab-nomads-expelled-from-niger-seek-refuge-in-nigeria?traffic_source=rss",
+      "headline": "Nigeria faces widespread electricity outage",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/nigeria-faces-widespread-electricity-outage",
       "themes": [
         "Diaspora — Africa"
       ],
@@ -197,36 +230,22 @@
         2
       ],
       "score": 2,
-      "pub": "Sat, 19 Dec 2026 07:16:03 +0000"
+      "pub": "Sat, 19 Dec 2026 21:17:44 GMT"
     },
     {
-      "headline": "‘My son struggles to breathe’: Sudan’s displaced face medicine shortages",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/features/2026/12/19/my-son-struggles-to-breathe-sudans-displaced-face-medicine-shortages?traffic_source=rss",
+      "headline": "Sudan war still world&#039;s largest humanitarian crisis",
+      "source": "DW World",
+      "url": "https://www.dw.com/en/sudan-war-still-world-s-largest-humanitarian-crisis/a-80263413?maca=en-rss-en-world-4025-xml-mrss",
       "themes": [
-        "Diaspora",
+        "War and Conflict",
         "Cush and East Africa"
       ],
       "sections": [
-        2,
+        1,
         5
       ],
       "score": 2,
-      "pub": "Sat, 19 Dec 2026 06:52:02 +0000"
-    },
-    {
-      "headline": "Rubio clears way to deport Somali refugees without permanent residence",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/19/rubio-clears-way-to-deport-somali-refugees-without-permanent-residence?traffic_source=rss",
-      "themes": [
-        "Diaspora",
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        2
-      ],
-      "score": 2,
-      "pub": "Sat, 19 Dec 2026 04:57:37 +0000"
+      "pub": "Sat, 19 Dec 2026 16:49:00 GMT"
     },
     {
       "headline": "Germany calls for &#039;safe sea routes&#039; amid Ukraine, Iran wars",
@@ -243,6 +262,20 @@
       "pub": "Fri, 18 Dec 2026 17:33:00 GMT"
     },
     {
+      "headline": "Rubio says Somali refugees are a &apos;threat,&apos; moves to deport thousands",
+      "source": "NPR News",
+      "url": "https://www.npr.org/2026/12/19/nx-s1-6086253/rubio-somali-refugees-threat",
+      "themes": [
+        "Diaspora",
+        "Diaspora — Africa"
+      ],
+      "sections": [
+        2
+      ],
+      "score": 2,
+      "pub": "Sat, 19 Dec 2026 16:00:36 -0500"
+    },
+    {
       "headline": "Somali refugees without permanent residence can be deported, Rubio determines",
       "source": "PBS NewsHour",
       "url": "https://www.pbs.org/newshour/politics/somali-refugees-without-permanent-residence-can-be-deported-rubio-determines",
@@ -255,20 +288,6 @@
       ],
       "score": 2,
       "pub": "Fri, 18 Dec 2026 19:31:58 -0500"
-    },
-    {
-      "headline": "UN approves conditions for drawdown of the nearly 50-year peacekeeping force in Lebanon",
-      "source": "PBS NewsHour",
-      "url": "https://www.pbs.org/newshour/world/un-approves-conditions-for-drawdown-of-the-nearly-50-year-peacekeeping-force-in-lebanon",
-      "themes": [
-        "Covenant Land",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Fri, 18 Dec 2026 14:51:09 -0500"
     },
     {
       "headline": "Nigeria: Supreme Court Dismisses Appeal Against NDC's Registration",
@@ -335,20 +354,6 @@
       ],
       "score": 2,
       "pub": "Fri, 18 Dec 2026 15:53:03 GMT"
-    },
-    {
-      "headline": "Ethiopia: Foreign Firms Explore Trade, Manufacturing Opportunities in Ethiopia",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612180405.html",
-      "themes": [
-        "Gathering",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        5
-      ],
-      "score": 2,
-      "pub": "Fri, 18 Dec 2026 15:51:17 GMT"
     }
   ]
 }
