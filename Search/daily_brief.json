@@ -1,37 +1,83 @@
 {
-  "date": "2026-12-21",
-  "updated": "2026-12-21T14:44:39.741Z",
+  "date": "2026-12-22",
+  "updated": "2026-12-22T13:46:13.914Z",
   "count": 25,
   "items": [
     {
-      "headline": "Lebanon arrests former army chief, issues warrant for ex-PM over 2020 Beirut port blast",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/middle-east/20261221-lebanon-arrests-ex-army-chief-three-senior-officials-over-2020-beirut-port-blast",
+      "headline": "Bodies of Iranians killed in drone strike arrive in Iran",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/22/bodies-of-iranians-killed-in-drone-strike-arrive-in-iran?traffic_source=rss",
       "themes": [
-        "Covenant Land",
         "War and Conflict",
-        "Lebanon and Syria"
+        "Iran and Axis"
       ],
       "sections": [
         1
       ],
       "score": 4,
-      "pub": "Mon, 21 Dec 2026 09:50:55 GMT"
+      "pub": "Tue, 22 Dec 2026 12:12:33 +0000"
     },
     {
-      "headline": "Burundi dismisses rebel claims over drone attacks in eastern DR Congo",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/ckq66r00gny6o?at_medium=RSS&amp;at_campaign=rss",
+      "headline": "Saudi-led coalition strikes Houthi targets as UN warns of Taiz famine",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/22/saudi-led-coalition-strikes-houthi-targets-as-un-warns-of-taiz-famine?traffic_source=rss",
       "themes": [
         "War and Conflict",
-        "Diaspora — Africa"
+        "Iran and Axis",
+        "Abundance"
       ],
       "sections": [
         1,
-        2
+        6
+      ],
+      "score": 4,
+      "pub": "Tue, 22 Dec 2026 09:07:35 +0000"
+    },
+    {
+      "headline": "Famine to hit several areas of South Sudan imminently, experts warn",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/22/famine-to-hit-several-areas-of-south-sudan-imminently-experts-warn?traffic_source=rss",
+      "themes": [
+        "War and Conflict",
+        "Abundance",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        1,
+        5,
+        6
+      ],
+      "score": 4,
+      "pub": "Tue, 22 Dec 2026 07:43:20 +0000"
+    },
+    {
+      "headline": "Africa: Rwanda Receives 11 Ethiopian Asylum Seekers Evacuated From Libya",
+      "source": "AllAfrica",
+      "url": "https://allafrica.com/stories/202612220222.html",
+      "themes": [
+        "Gathering",
+        "Egypt and North Africa",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        5
+      ],
+      "score": 4,
+      "pub": "Tue, 22 Dec 2026 10:21:43 GMT"
+    },
+    {
+      "headline": "Iran blames US for deadly drone strike in Iraq",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cm0rr81n0pn4o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
       ],
       "score": 3,
-      "pub": "Mon, 21 Dec 2026 05:29:11 GMT"
+      "pub": "Tue, 22 Dec 2026 12:47:13 GMT"
     },
     {
       "headline": "Hezbollah supporters protest in Beirut amid stand-off with Lebanese government",
@@ -48,9 +94,9 @@
       "pub": "Sun, 20 Dec 2026 16:23:27 GMT"
     },
     {
-      "headline": "French FM enters Gaza, calls on Israel to lift blockade",
+      "headline": "Deadly Israeli attacks on Gaza surge as Eisenkot set to meet Trump in US",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/21/door-to-gaza-is-open-french-fm-calls-on-israel-to-lift-blockade?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/22/deadly-israeli-attacks-on-gaza-surge-as-eisenkot-set-to-meet-trump-in-us?traffic_source=rss",
       "themes": [
         "Covenant Land",
         "War and Conflict"
@@ -59,12 +105,69 @@
         1
       ],
       "score": 3,
-      "pub": "Mon, 21 Dec 2026 12:12:28 +0000"
+      "pub": "Tue, 22 Dec 2026 13:00:55 +0000"
     },
     {
-      "headline": "Thousands rally, one killed: Hezbollah protests in Lebanon raise alarm",
+      "headline": "Israeli forces besiege Balata camp, arrest dozens in West Bank raids",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/features/2026/12/21/thousands-rally-one-killed-hezbollah-protests-in-lebanon-raise-alarm?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/22/israeli-forces-besiege-balata-camp-arrest-dozens-in-west-bank-raids?traffic_source=rss",
+      "themes": [
+        "Covenant Land",
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Tue, 22 Dec 2026 12:12:37 +0000"
+    },
+    {
+      "headline": "Iran blames US for Iraq strike that killed three Iranians and an Iraqi",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/22/iran-blames-us-for-iraq-strike-that-kills-three-iranians-and-an-iraqi?traffic_source=rss",
+      "themes": [
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Tue, 22 Dec 2026 10:54:11 +0000"
+    },
+    {
+      "headline": "Kuwait condemns Iran attacks after IRGC says it hit US Patriot missile site",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/22/irans-irgc-says-it-hits-us-patriot-missile-site-at-kuwait-military?traffic_source=rss",
+      "themes": [
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Tue, 22 Dec 2026 08:14:20 +0000"
+    },
+    {
+      "headline": "Emmanuel Macron visits French troops in Lebanon",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/emmanuel-macron-visits-french-troops-in-lebanon",
+      "themes": [
+        "Covenant Land",
+        "War and Conflict",
+        "Lebanon and Syria"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Tue, 22 Dec 2026 09:25:38 GMT"
+    },
+    {
+      "headline": "Lebanon live: Macron meets with President Aoun amid Hezbollah tensions",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/europe/20261222-live-macron-to-meet-with-lebanese-president-in-beirut",
       "themes": [
         "Covenant Land",
         "Iran and Axis",
@@ -74,42 +177,27 @@
         1
       ],
       "score": 3,
-      "pub": "Mon, 21 Dec 2026 11:59:08 +0000"
+      "pub": "Tue, 22 Dec 2026 04:33:21 GMT"
     },
     {
-      "headline": "Two more ships attacked in Hormuz as Iran remains defiant",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/21/two-more-ships-attacked-in-hormuz-as-iran-remains-defiant?traffic_source=rss",
-      "themes": [
-        "War and Conflict",
-        "Iran and Axis",
-        "Diaspora"
-      ],
-      "sections": [
-        1,
-        2
-      ],
-      "score": 3,
-      "pub": "Mon, 21 Dec 2026 08:37:50 +0000"
-    },
-    {
-      "headline": "Iranian teen becomes symbol of defiance after pitch invasion",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/iranian-teen-becomes-symbol-of-defiance-after-pitch-invasion",
-      "themes": [
-        "War and Conflict",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 3,
-      "pub": "Mon, 21 Dec 2026 13:31:00 GMT"
-    },
-    {
-      "headline": "Burundi: Burundi Denies Rebel Allegations of Drone Attacks in Eastern DR Congo",
+      "headline": "South Sudan: Famine Projected in Three Areas of South Sudan As UN Agencies Call for Urgent Action",
       "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612210239.html",
+      "url": "https://allafrica.com/stories/202612210766.html",
+      "themes": [
+        "Abundance",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        5,
+        6
+      ],
+      "score": 3,
+      "pub": "Mon, 21 Dec 2026 17:22:31 GMT"
+    },
+    {
+      "headline": "Nigeria: Police, Military Kill Bandits in Zamfara",
+      "source": "AllAfrica",
+      "url": "https://allafrica.com/stories/202612220244.html",
       "themes": [
         "War and Conflict",
         "Diaspora — Africa"
@@ -119,118 +207,29 @@
         2
       ],
       "score": 3,
-      "pub": "Mon, 21 Dec 2026 08:11:37 GMT"
+      "pub": "Tue, 22 Dec 2026 10:47:26 GMT"
     },
     {
-      "headline": "Somalia: Taiwan Denies Social Media Claim It Sent Tanks to Somaliland",
+      "headline": "Sudan: Can Argentina's Sanctions Disrupt the Muslim Brotherhood's Operations in Sudan?",
       "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612210082.html",
+      "url": "https://allafrica.com/stories/202612220176.html",
       "themes": [
-        "Diaspora — Africa",
-        "Gathering",
-        "Cush and East Africa"
+        "Abundance",
+        "Cush and East Africa",
+        "Judgment of Nations"
       ],
       "sections": [
-        2,
-        5
+        5,
+        6,
+        7
       ],
       "score": 3,
-      "pub": "Mon, 21 Dec 2026 04:55:16 GMT"
+      "pub": "Tue, 22 Dec 2026 09:33:13 GMT"
     },
     {
-      "headline": "Sudan: Sudan and Egypt Sign MOU On Technical Cooperation in Civil Aviation",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612210455.html",
-      "themes": [
-        "Covenant Land",
-        "Egypt and North Africa",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 3,
-      "pub": "Mon, 21 Dec 2026 11:13:27 GMT"
-    },
-    {
-      "headline": "Somalia: Somali President Says Security Forces Have Made Progress in Improving National Security",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612210500.html",
-      "themes": [
-        "Diaspora — Africa",
-        "Gathering",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        2,
-        5
-      ],
-      "score": 3,
-      "pub": "Mon, 21 Dec 2026 11:39:33 GMT"
-    },
-    {
-      "headline": "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut",
+      "headline": "'They want to traumatise a generation': Iranians tell of escalating torture and executions",
       "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cq3dd9xlz8x9o?at_medium=RSS&amp;at_campaign=rss",
-      "themes": [
-        "Iran and Axis",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 03:20:39 GMT"
-    },
-    {
-      "headline": "Football match in Benin halted after swarm of bees invades pitch",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/21/football-match-in-benin-halted-after-swarm-of-bees-invades-pitch?traffic_source=rss",
-      "themes": [
-        "War and Conflict",
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        1,
-        2
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 14:01:14 +0000"
-    },
-    {
-      "headline": "France’s Macron to visit peacekeepers as tension rises in Lebanon",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/21/frances-macron-to-visit-peacekeepers-as-tension-rises-in-lebanon?traffic_source=rss",
-      "themes": [
-        "Covenant Land",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 10:51:04 +0000"
-    },
-    {
-      "headline": "Egypt’s iconic singer Mohamed Mounir dies aged 72",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/21/egypts-iconic-singer-mohamed-mounir-dies-aged-72?traffic_source=rss",
-      "themes": [
-        "Covenant Land",
-        "Egypt and North Africa"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 10:09:12 +0000"
-    },
-    {
-      "headline": "Iranian ‘expert’ killed in a ‘targeted assassination’: What do we know?",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/21/iranian-expert-killed-in-a-targeted-assassination-what-do-we-know?traffic_source=rss",
+      "url": "https://www.bbc.co.uk/news/articles/c9vg2rj3erdmo?at_medium=RSS&amp;at_campaign=rss",
       "themes": [
         "Iran and Axis"
       ],
@@ -238,136 +237,133 @@
         1
       ],
       "score": 2,
-      "pub": "Mon, 21 Dec 2026 09:47:43 +0000"
+      "pub": "Tue, 22 Dec 2026 06:00:17 GMT"
     },
     {
-      "headline": "Saddam Haftar takes over from his father as head of eastern Libya's military",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/middle-east/20261221-saddam-haftar-takes-over-from-his-father-as-head-of-eastern-libya-s-military",
+      "headline": "New Israeli PM Eisenkot to meet Trump for first time, with Iran high on agenda",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cmn003y2p407o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "Covenant Land",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 12:11:00 GMT"
+    },
+    {
+      "headline": "Nigeria shuts border crossings after influx of Arabs expelled from Niger",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cxvgg3pz8zl2o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "Diaspora — Africa"
+      ],
+      "sections": [
+        2
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 11:40:09 GMT"
+    },
+    {
+      "headline": "Beirut port blast judge issues new arrest warrants for former senior officials",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cvlyy8xxzl5po?at_medium=RSS&amp;at_campaign=rss",
       "themes": [
         "War and Conflict",
-        "Egypt and North Africa"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 14:01:14 GMT"
-    },
-    {
-      "headline": "France's Barrot steps into Gaza to deliver aid in first for a foreign minister since war",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/middle-east/20261221-france-barrot-steps-into-gaza-to-deliver-aid-in-first-for-foreign-minister-since-war",
-      "themes": [
-        "Covenant Land",
-        "War and Conflict"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 13:47:40 GMT"
-    },
-    {
-      "headline": "🔴 Israel names Meir Cohen as first ambassador to Morocco, reciprocating kingdom's move",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/middle-east/20261221-israel-names-meir-cohen-as-first-ambassador-to-morocco-reciprocating-kingdom-s-move",
-      "themes": [
-        "Covenant Land",
-        "Egypt and North Africa"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 12:46:04 GMT"
-    },
-    {
-      "headline": "Israel names first-ever ambassador to Morocco, reciprocating kingdom's move",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/middle-east/20261221-israel-names-meir-cohen-as-first-ambassador-to-morocco-reciprocating-kingdom-s-move",
-      "themes": [
-        "Covenant Land",
-        "Egypt and North Africa"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 12:45:40 GMT"
-    },
-    {
-      "headline": "France's Barrot first FM to enter Gaza since war",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/video/20261221-france-s-barrot-first-fm-to-enter-gaza-since-war",
-      "themes": [
-        "Covenant Land",
-        "War and Conflict"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 11:18:34 GMT"
-    },
-    {
-      "headline": "France's Barrot says enters Gaza briefly, first foreign minister since war",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/france/20261221-france-s-barrot-says-enters-gaza-briefly-first-foreign-minister-since-war",
-      "themes": [
-        "Covenant Land",
-        "War and Conflict"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 09:45:32 GMT"
-    },
-    {
-      "headline": "French school pupils volunteering on Israeli military bases, investigation finds",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/french-school-pupils-volunteering-on-israeli-military-bases-investigation-finds",
-      "themes": [
-        "Covenant Land",
-        "War and Conflict"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Mon, 21 Dec 2026 09:23:40 GMT"
-    },
-    {
-      "headline": "Emmanuel Macron to visit soldiers in Lebanon",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/emmanuel-macron-to-visit-soldiers-in-lebanon",
-      "themes": [
-        "Covenant Land",
         "Lebanon and Syria"
       ],
       "sections": [
         1
       ],
       "score": 2,
-      "pub": "Mon, 21 Dec 2026 09:21:16 GMT"
+      "pub": "Mon, 21 Dec 2026 17:38:19 GMT"
     },
     {
-      "headline": "🔴 Live: France's Barrot enters Gaza briefly in a first for a foreign minister since war",
+      "headline": "‘Media stunt’: French FM’s Gaza ‘visit’ under scrutiny amid Israeli curbs",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/22/media-stunt-french-fms-gaza-visit-under-scrutiny-amid-israeli-curbs?traffic_source=rss",
+      "themes": [
+        "Covenant Land"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 13:31:45 +0000"
+    },
+    {
+      "headline": "Iran to refer UAE to UN Security Council over official’s claim on strikes",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/22/iran-to-refer-uae-to-un-security-council-over-officials-claim-on-strikes?traffic_source=rss",
+      "themes": [
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 10:18:30 +0000"
+    },
+    {
+      "headline": "Egyptologists uncover site linked to Ramses II's son",
       "source": "France 24",
-      "url": "https://www.france24.com/en/europe/20261221-live-macron-to-visit-french-peacekeepers-in-lebanon-as-tensions-rise",
+      "url": "https://www.france24.com/en/egyptologists-uncover-site-linked-to-ramses-ii-s-son",
       "themes": [
         "Covenant Land",
+        "Egypt and North Africa"
+      ],
+      "sections": [
+        1,
+        5
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 13:00:35 GMT"
+    },
+    {
+      "headline": "Archaeologists in Egypt unearth new burial shaft linked to King Ramses II’s son",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/archaeologists-in-egypt-unearth-new-burial-shaft-linked-to-king-ramses-ii-s-son",
+      "themes": [
+        "Covenant Land",
+        "Egypt and North Africa"
+      ],
+      "sections": [
+        1,
+        5
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 09:45:42 GMT"
+    },
+    {
+      "headline": "New archeological discovery in Egypt",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/new-archeological-discovery-in-egypt",
+      "themes": [
+        "Covenant Land",
+        "Egypt and North Africa"
+      ],
+      "sections": [
+        1,
+        5
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 09:33:07 GMT"
+    },
+    {
+      "headline": "Australia warns of growing cyberattack threat and increasingly sophisticated tactics",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/australia/20261222-australia-warns-of-growing-cyberattack-threat-and-increasingly-sophisticated-tactics",
+      "themes": [
         "War and Conflict"
       ],
       "sections": [
         1
       ],
       "score": 2,
-      "pub": "Mon, 21 Dec 2026 08:49:30 GMT"
+      "pub": "Tue, 22 Dec 2026 03:29:42 GMT"
     }
   ]
 }
