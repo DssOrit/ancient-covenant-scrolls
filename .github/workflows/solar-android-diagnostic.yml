@@ -1,0 +1,128 @@
+name: Solar Android DuckDuckGo Diagnostic
+
+# Manual-only diagnostic workflow. Never runs on push/PR, never deploys
+# anything, never touches any site file. Reproduces the reported ACR Solar
+# blank-content bug under a real DuckDuckGo Android build inside a
+# GitHub-hosted Android emulator, and captures evidence for comparison
+# against Chrome on the same emulator.
+#
+# Known limitation, stated up front: the DuckDuckGo build installed here
+# comes from F-Droid's reproducible build of the open-source
+# duckduckgo/Android source. It is not confirmed bit-identical to the
+# Google Play Store build running on the reporter's phone (signing and a
+# few proprietary bits may differ). Results are evidence toward a
+# diagnosis, not a certification that the Play Store app behaves
+# identically.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Serve ACR Solar locally (no deployment, runner-local only)
+        run: |
+          nohup python3 -m http.server 8080 --directory "$GITHUB_WORKSPACE" > server.log 2>&1 &
+          echo $! > server.pid
+          sleep 2
+          curl -sf http://localhost:8080/Solar/index.html > /dev/null && echo "Local server OK"
+
+      - name: Resolve and download DuckDuckGo APK from F-Droid
+        run: |
+          mkdir -p apk diagnostic-output
+          python3 - <<'PY'
+          import json, urllib.request, sys
+          url = "https://f-droid.org/api/v1/packages/com.duckduckgo.mobile.android"
+          try:
+              with urllib.request.urlopen(url, timeout=30) as r:
+                  data = json.load(r)
+              latest = data["packages"][0]
+              apk_name = latest["apkName"]
+              with open("apk/apk_name.txt", "w") as f:
+                  f.write(apk_name)
+              print(f"Resolved APK: {apk_name}")
+          except Exception as e:
+              with open("diagnostic-output/BLOCKER.txt", "w") as f:
+                  f.write(f"Could not resolve DuckDuckGo APK from F-Droid API: {e}\n")
+              print(f"BLOCKER: {e}", file=sys.stderr)
+          PY
+          if [ -s apk/apk_name.txt ]; then
+            APK_NAME=$(cat apk/apk_name.txt)
+            curl -sSL "https://f-droid.org/repo/$APK_NAME" -o apk/duckduckgo.apk
+            ls -la apk/
+          fi
+
+      - name: Run Android emulator and capture diagnostics
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          script: |
+            set +e
+            adb reverse tcp:8080 tcp:8080
+            mkdir -p diagnostic-output
+
+            # Baseline: Chrome (pre-installed on google_apis images), normal motion
+            adb shell am start -a android.intent.action.VIEW -d "http://localhost:8080/Solar/index.html" com.android.chrome
+            sleep 6
+            adb exec-out screencap -p > diagnostic-output/chrome-normal.png
+
+            if [ -f apk/duckduckgo.apk ]; then
+              adb install -r apk/duckduckgo.apk
+              if [ $? -eq 0 ]; then
+                echo "installed" > diagnostic-output/ddg_install_status.txt
+
+                adb shell am start -a android.intent.action.VIEW -d "http://localhost:8080/Solar/index.html" com.duckduckgo.mobile.android
+                sleep 6
+                adb exec-out screencap -p > diagnostic-output/duckduckgo-normal.png
+
+                # Reduced-motion condition (Android's own animation-scale settings)
+                adb shell settings put global window_animation_scale 0
+                adb shell settings put global transition_animation_scale 0
+                adb shell settings put global animator_duration_scale 0
+                adb shell am force-stop com.duckduckgo.mobile.android
+                adb shell am start -a android.intent.action.VIEW -d "http://localhost:8080/Solar/index.html" com.duckduckgo.mobile.android
+                sleep 6
+                adb exec-out screencap -p > diagnostic-output/duckduckgo-reduced-motion.png
+
+                # Attempt to see if the app exposes WebView remote debugging;
+                # if not, screenshots + logcat remain the evidence.
+                adb forward tcp:9222 localabstract:webview_devtools_remote 2>> diagnostic-output/webview-debug-attempt.log
+                curl -sf http://localhost:9222/json > diagnostic-output/webview-devtools.json 2>> diagnostic-output/webview-debug-attempt.log
+              else
+                echo "install_failed" > diagnostic-output/ddg_install_status.txt
+              fi
+            else
+              echo "no_apk_available" > diagnostic-output/ddg_install_status.txt
+            fi
+
+            adb logcat -d > diagnostic-output/logcat.txt
+
+      - name: Upload diagnostic artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solar-android-diagnostic-${{ github.run_id }}
+          path: |
+            diagnostic-output/**
+            apk/apk_name.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop local server
+        if: always()
+        run: |
+          if [ -f server.pid ]; then kill "$(cat server.pid)" || true; fi
