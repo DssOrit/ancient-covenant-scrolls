@@ -1,12 +1,60 @@
 {
-  "date": "2026-12-22",
-  "updated": "2026-12-22T13:46:13.914Z",
+  "date": "2026-12-23",
+  "updated": "2026-12-23T13:28:02.092Z",
   "count": 25,
   "items": [
     {
-      "headline": "Bodies of Iranians killed in drone strike arrive in Iran",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/22/bodies-of-iranians-killed-in-drone-strike-arrive-in-iran?traffic_source=rss",
+      "headline": "Ethiopia: Ethiopia Demands $22.5 Billion Compensation From Egypt Over Alleged Obstruction of Nile Projects",
+      "source": "AllAfrica",
+      "url": "https://allafrica.com/stories/202612230026.html",
+      "themes": [
+        "Covenant Land",
+        "Gathering",
+        "Egypt and North Africa",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        1,
+        5
+      ],
+      "score": 6,
+      "pub": "Wed, 23 Dec 2026 04:50:28 GMT"
+    },
+    {
+      "headline": "Sudan and Ethiopia: Is a broader war looming at the Horn of Africa?",
+      "source": "DW World",
+      "url": "https://www.dw.com/en/sudan-and-ethiopia-is-a-broader-war-looming-at-the-horn-of-africa/a-80270800?maca=en-rss-en-world-4025-xml-mrss",
+      "themes": [
+        "War and Conflict",
+        "Gathering",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        1,
+        5
+      ],
+      "score": 5,
+      "pub": "Tue, 22 Dec 2026 16:42:00 GMT"
+    },
+    {
+      "headline": "Hezbollah&#039;s protests grow as Lebanon, Israel push disarmament",
+      "source": "DW World",
+      "url": "https://www.dw.com/en/hezbollah-s-protests-grow-as-lebanon-israel-push-disarmament/a-80277834?maca=en-rss-en-world-4025-xml-mrss",
+      "themes": [
+        "Covenant Land",
+        "Iran and Axis",
+        "Lebanon and Syria"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 4,
+      "pub": "Tue, 22 Dec 2026 17:11:00 GMT"
+    },
+    {
+      "headline": "Iran blames U.S. for a rare drone strike in Iraq that killed 3 Iranians and an Iraqi",
+      "source": "PBS NewsHour",
+      "url": "https://www.pbs.org/newshour/world/iran-blames-u-s-for-a-rare-drone-strike-in-iraq-that-killed-3-iranians-and-an-iraqi",
       "themes": [
         "War and Conflict",
         "Iran and Axis"
@@ -15,30 +63,15 @@
         1
       ],
       "score": 4,
-      "pub": "Tue, 22 Dec 2026 12:12:33 +0000"
+      "pub": "Tue, 22 Dec 2026 15:34:16 -0500"
     },
     {
-      "headline": "Saudi-led coalition strikes Houthi targets as UN warns of Taiz famine",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/22/saudi-led-coalition-strikes-houthi-targets-as-un-warns-of-taiz-famine?traffic_source=rss",
+      "headline": "Ethiopia: News - TPLF Warns of Looming Famine in Tigray, Calls for Urgent International Action",
+      "source": "AllAfrica",
+      "url": "https://allafrica.com/stories/202612220505.html",
       "themes": [
         "War and Conflict",
-        "Iran and Axis",
-        "Abundance"
-      ],
-      "sections": [
-        1,
-        6
-      ],
-      "score": 4,
-      "pub": "Tue, 22 Dec 2026 09:07:35 +0000"
-    },
-    {
-      "headline": "Famine to hit several areas of South Sudan imminently, experts warn",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/22/famine-to-hit-several-areas-of-south-sudan-imminently-experts-warn?traffic_source=rss",
-      "themes": [
-        "War and Conflict",
+        "Gathering",
         "Abundance",
         "Cush and East Africa"
       ],
@@ -48,22 +81,23 @@
         6
       ],
       "score": 4,
-      "pub": "Tue, 22 Dec 2026 07:43:20 +0000"
+      "pub": "Tue, 22 Dec 2026 15:53:46 GMT"
     },
     {
-      "headline": "Africa: Rwanda Receives 11 Ethiopian Asylum Seekers Evacuated From Libya",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612220222.html",
+      "headline": "Somalia's national airline is back, but for how long can it stay airborne?",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cm93rrk0yd0ko?at_medium=RSS&amp;at_campaign=rss",
       "themes": [
+        "Diaspora — Africa",
         "Gathering",
-        "Egypt and North Africa",
         "Cush and East Africa"
       ],
       "sections": [
+        2,
         5
       ],
-      "score": 4,
-      "pub": "Tue, 22 Dec 2026 10:21:43 GMT"
+      "score": 3,
+      "pub": "Wed, 23 Dec 2026 00:23:56 GMT"
     },
     {
       "headline": "Iran blames US for deadly drone strike in Iraq",
@@ -80,23 +114,37 @@
       "pub": "Tue, 22 Dec 2026 12:47:13 GMT"
     },
     {
-      "headline": "Hezbollah supporters protest in Beirut amid stand-off with Lebanese government",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/videos/cqkgg2n19l4ro?at_medium=RSS&amp;at_campaign=rss",
+      "headline": "Nepal receives bodies of UN peacekeepers killed by Israel in Syria",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/23/nepal-receives-bodies-of-un-peacekeepers-killed-by-israel-in-syria?traffic_source=rss",
       "themes": [
-        "Iran and Axis",
+        "Covenant Land",
         "Lebanon and Syria"
       ],
       "sections": [
         1
       ],
       "score": 3,
-      "pub": "Sun, 20 Dec 2026 16:23:27 GMT"
+      "pub": "Wed, 23 Dec 2026 12:58:12 +0000"
     },
     {
-      "headline": "Deadly Israeli attacks on Gaza surge as Eisenkot set to meet Trump in US",
+      "headline": "After Eisenkot talks, Trump puts Israeli withdrawal from Syria on the table",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/22/deadly-israeli-attacks-on-gaza-surge-as-eisenkot-set-to-meet-trump-in-us?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/23/after-eisenkot-talks-trump-puts-israeli-withdrawal-from-syria-on-the-table?traffic_source=rss",
+      "themes": [
+        "Covenant Land",
+        "Lebanon and Syria"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Wed, 23 Dec 2026 12:55:20 +0000"
+    },
+    {
+      "headline": "Israeli attacks kill at least five people in Gaza",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/23/israeli-attacks-kill-at-least-four-people-in-gaza?traffic_source=rss",
       "themes": [
         "Covenant Land",
         "War and Conflict"
@@ -105,26 +153,41 @@
         1
       ],
       "score": 3,
-      "pub": "Tue, 22 Dec 2026 13:00:55 +0000"
+      "pub": "Wed, 23 Dec 2026 10:39:05 +0000"
     },
     {
-      "headline": "Israeli forces besiege Balata camp, arrest dozens in West Bank raids",
+      "headline": "Are the US and Israel shifting strategy in the war on Iran?",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/22/israeli-forces-besiege-balata-camp-arrest-dozens-in-west-bank-raids?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/23/are-the-us-and-israel-shifting-strategy-in-war-on-iran?traffic_source=rss",
       "themes": [
         "Covenant Land",
-        "War and Conflict"
+        "War and Conflict",
+        "Iran and Axis"
       ],
       "sections": [
         1
       ],
       "score": 3,
-      "pub": "Tue, 22 Dec 2026 12:12:37 +0000"
+      "pub": "Wed, 23 Dec 2026 10:07:28 +0000"
     },
     {
-      "headline": "Iran blames US for Iraq strike that killed three Iranians and an Iraqi",
+      "headline": "US backs Israel on Hamas: Key takeaways from Trump-Eisenkot meeting",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/22/iran-blames-us-for-iraq-strike-that-kills-three-iranians-and-an-iraqi?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/23/us-backs-israel-on-hamas-key-takeaways-from-trump-eisenkot-meeting?traffic_source=rss",
+      "themes": [
+        "Covenant Land",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 3,
+      "pub": "Wed, 23 Dec 2026 10:06:54 +0000"
+    },
+    {
+      "headline": "Did Trump and Eisenkot strike a chord on Iran war in first meeting?",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/23/did-trump-and-eisenkot-strike-a-chord-on-iran-war-in-first-meeting?traffic_source=rss",
       "themes": [
         "War and Conflict",
         "Iran and Axis"
@@ -133,98 +196,123 @@
         1
       ],
       "score": 3,
-      "pub": "Tue, 22 Dec 2026 10:54:11 +0000"
+      "pub": "Wed, 23 Dec 2026 07:55:25 +0000"
     },
     {
-      "headline": "Kuwait condemns Iran attacks after IRGC says it hit US Patriot missile site",
+      "headline": "Syria wants Assad regime to face justice, but returns from Russia unlikely",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/22/irans-irgc-says-it-hits-us-patriot-missile-site-at-kuwait-military?traffic_source=rss",
-      "themes": [
-        "War and Conflict",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 3,
-      "pub": "Tue, 22 Dec 2026 08:14:20 +0000"
-    },
-    {
-      "headline": "Emmanuel Macron visits French troops in Lebanon",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/emmanuel-macron-visits-french-troops-in-lebanon",
+      "url": "https://www.aljazeera.com/news/2026/12/23/syria-wants-assad-regime-to-face-justice-but-returns-from-russia-unlikely?traffic_source=rss",
       "themes": [
         "Covenant Land",
-        "War and Conflict",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 3,
-      "pub": "Tue, 22 Dec 2026 09:25:38 GMT"
-    },
-    {
-      "headline": "Lebanon live: Macron meets with President Aoun amid Hezbollah tensions",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/europe/20261222-live-macron-to-meet-with-lebanese-president-in-beirut",
-      "themes": [
-        "Covenant Land",
-        "Iran and Axis",
-        "Lebanon and Syria"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 3,
-      "pub": "Tue, 22 Dec 2026 04:33:21 GMT"
-    },
-    {
-      "headline": "South Sudan: Famine Projected in Three Areas of South Sudan As UN Agencies Call for Urgent Action",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612210766.html",
-      "themes": [
-        "Abundance",
-        "Cush and East Africa"
-      ],
-      "sections": [
-        5,
-        6
-      ],
-      "score": 3,
-      "pub": "Mon, 21 Dec 2026 17:22:31 GMT"
-    },
-    {
-      "headline": "Nigeria: Police, Military Kill Bandits in Zamfara",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612220244.html",
-      "themes": [
-        "War and Conflict",
-        "Diaspora — Africa"
+        "Lebanon and Syria",
+        "Gathering"
       ],
       "sections": [
         1,
-        2
+        5
       ],
       "score": 3,
-      "pub": "Tue, 22 Dec 2026 10:47:26 GMT"
+      "pub": "Wed, 23 Dec 2026 06:18:09 +0000"
     },
     {
-      "headline": "Sudan: Can Argentina's Sanctions Disrupt the Muslim Brotherhood's Operations in Sudan?",
-      "source": "AllAfrica",
-      "url": "https://allafrica.com/stories/202612220176.html",
+      "headline": "Trump says he and Israel&apos;s Eisenkot have &apos;no immediate plan&apos; for new military action against Iran",
+      "source": "NPR News",
+      "url": "https://www.npr.org/2026/12/23/nx-s1-6089887/trump-eisenkot",
       "themes": [
-        "Abundance",
-        "Cush and East Africa",
-        "Judgment of Nations"
+        "Covenant Land",
+        "War and Conflict",
+        "Iran and Axis"
       ],
       "sections": [
-        5,
-        6,
-        7
+        1
       ],
       "score": 3,
-      "pub": "Tue, 22 Dec 2026 09:33:13 GMT"
+      "pub": "Wed, 23 Dec 2026 01:11:14 -0500"
+    },
+    {
+      "headline": "Sudan: IOM Sudan Displacement - November Marks Third-Highest Monthly Toll Since War Began",
+      "source": "AllAfrica",
+      "url": "https://allafrica.com/stories/202612230003.html",
+      "themes": [
+        "War and Conflict",
+        "Diaspora",
+        "Cush and East Africa"
+      ],
+      "sections": [
+        1,
+        2,
+        5
+      ],
+      "score": 3,
+      "pub": "Wed, 23 Dec 2026 04:37:28 GMT"
+    },
+    {
+      "headline": "No immediate plan for further military action in Iran, says Trump after Eisenkot meeting",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cj3vvk1e9wd4o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Wed, 23 Dec 2026 10:59:03 GMT"
+    },
+    {
+      "headline": "Russian strikes kill at least 10 in Ukraine on eve of Christmas ceasefire",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Wed, 23 Dec 2026 13:01:38 GMT"
+    },
+    {
+      "headline": "New Israeli PM Eisenkot meets Trump for first time, with Iran high on agenda",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cmn003y2p407o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "Covenant Land",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 22:17:03 GMT"
+    },
+    {
+      "headline": "Houthis and Yemen government trade blame after strike kills 17",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/crz99pyd2xn3o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "War and Conflict",
+        "Iran and Axis"
+      ],
+      "sections": [
+        1
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 17:11:51 GMT"
+    },
+    {
+      "headline": "Johannesburg mayor cuts services to Nigerian diplomatic mission over unpaid bill",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/c6n88y4lkl92o?at_medium=RSS&amp;at_campaign=rss",
+      "themes": [
+        "Diaspora — Africa"
+      ],
+      "sections": [
+        2
+      ],
+      "score": 2,
+      "pub": "Tue, 22 Dec 2026 18:05:19 GMT"
     },
     {
       "headline": "'They want to traumatise a generation': Iranians tell of escalating torture and executions",
@@ -240,50 +328,24 @@
       "pub": "Tue, 22 Dec 2026 06:00:17 GMT"
     },
     {
-      "headline": "New Israeli PM Eisenkot to meet Trump for first time, with Iran high on agenda",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cmn003y2p407o?at_medium=RSS&amp;at_campaign=rss",
-      "themes": [
-        "Covenant Land",
-        "Iran and Axis"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Tue, 22 Dec 2026 12:11:00 GMT"
-    },
-    {
-      "headline": "Nigeria shuts border crossings after influx of Arabs expelled from Niger",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cxvgg3pz8zl2o?at_medium=RSS&amp;at_campaign=rss",
-      "themes": [
-        "Diaspora — Africa"
-      ],
-      "sections": [
-        2
-      ],
-      "score": 2,
-      "pub": "Tue, 22 Dec 2026 11:40:09 GMT"
-    },
-    {
-      "headline": "Beirut port blast judge issues new arrest warrants for former senior officials",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cvlyy8xxzl5po?at_medium=RSS&amp;at_campaign=rss",
+      "headline": "Kenya’s all-female biker group raise road safety awareness",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/23/kenyas-all-female-biker-group-raise-road-safety-awareness?traffic_source=rss",
       "themes": [
         "War and Conflict",
-        "Lebanon and Syria"
+        "Cush and East Africa"
       ],
       "sections": [
-        1
+        1,
+        5
       ],
       "score": 2,
-      "pub": "Mon, 21 Dec 2026 17:38:19 GMT"
+      "pub": "Wed, 23 Dec 2026 13:21:50 +0000"
     },
     {
-      "headline": "‘Media stunt’: French FM’s Gaza ‘visit’ under scrutiny amid Israeli curbs",
+      "headline": "Israeli forces intensify occupied West Bank raids, arrest dozens",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/22/media-stunt-french-fms-gaza-visit-under-scrutiny-amid-israeli-curbs?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/23/israeli-forces-intensify-occupied-west-bank-raids-arrest-dozens?traffic_source=rss",
       "themes": [
         "Covenant Land"
       ],
@@ -291,79 +353,21 @@
         1
       ],
       "score": 2,
-      "pub": "Tue, 22 Dec 2026 13:31:45 +0000"
+      "pub": "Wed, 23 Dec 2026 12:42:18 +0000"
     },
     {
-      "headline": "Iran to refer UAE to UN Security Council over official’s claim on strikes",
+      "headline": "First commercial flight departs from Rene Mouawad airport in Lebanon",
       "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/22/iran-to-refer-uae-to-un-security-council-over-officials-claim-on-strikes?traffic_source=rss",
+      "url": "https://www.aljazeera.com/news/2026/12/23/first-commercial-flight-departs-from-rene-mouawad-airport-in-lebanon?traffic_source=rss",
       "themes": [
-        "War and Conflict",
-        "Iran and Axis"
+        "Covenant Land",
+        "Lebanon and Syria"
       ],
       "sections": [
         1
       ],
       "score": 2,
-      "pub": "Tue, 22 Dec 2026 10:18:30 +0000"
-    },
-    {
-      "headline": "Egyptologists uncover site linked to Ramses II's son",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/egyptologists-uncover-site-linked-to-ramses-ii-s-son",
-      "themes": [
-        "Covenant Land",
-        "Egypt and North Africa"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 2,
-      "pub": "Tue, 22 Dec 2026 13:00:35 GMT"
-    },
-    {
-      "headline": "Archaeologists in Egypt unearth new burial shaft linked to King Ramses II’s son",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/archaeologists-in-egypt-unearth-new-burial-shaft-linked-to-king-ramses-ii-s-son",
-      "themes": [
-        "Covenant Land",
-        "Egypt and North Africa"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 2,
-      "pub": "Tue, 22 Dec 2026 09:45:42 GMT"
-    },
-    {
-      "headline": "New archeological discovery in Egypt",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/new-archeological-discovery-in-egypt",
-      "themes": [
-        "Covenant Land",
-        "Egypt and North Africa"
-      ],
-      "sections": [
-        1,
-        5
-      ],
-      "score": 2,
-      "pub": "Tue, 22 Dec 2026 09:33:07 GMT"
-    },
-    {
-      "headline": "Australia warns of growing cyberattack threat and increasingly sophisticated tactics",
-      "source": "France 24",
-      "url": "https://www.france24.com/en/australia/20261222-australia-warns-of-growing-cyberattack-threat-and-increasingly-sophisticated-tactics",
-      "themes": [
-        "War and Conflict"
-      ],
-      "sections": [
-        1
-      ],
-      "score": 2,
-      "pub": "Tue, 22 Dec 2026 03:29:42 GMT"
+      "pub": "Wed, 23 Dec 2026 10:26:58 +0000"
     }
   ]
 }
