@@ -1,4 +1,4 @@
-var CACHE = 'acr-search-v351';
+var CACHE = 'acr-search-v352';
 var SEARCH_CACHE_PREFIX = 'acr-search-';  // Search owns only caches with this prefix
 var FILES = [
   './',
