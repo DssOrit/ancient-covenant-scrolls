@@ -551,7 +551,7 @@ function rvExtractVerses(htmlStr){
   for(var i=0;i<paras.length;i++){
     var p=paras[i];
     if(p.indexOf('border-bottom:1.5px solid #666666')>=0){
-      var mm=p.match(/CHAPTER\s*(\d+)/i);
+      var mm=p.match(/(?:CHAPTER|PSALM)\s*(\d+)/i);
       curCh=mm?parseInt(mm[1],10):null;
       continue;
     }
@@ -599,21 +599,41 @@ function rvPickMoment(){
 }
 
 function rvPickWisdom(attempt){
-  if(attempt>5){ document.getElementById('rv-text').textContent='Could not load. Try again.'; return; }
+  if(attempt>7){ document.getElementById('rv-text').textContent='Could not load. Try again.'; return; }
   var w=VOD_WISDOM[Math.floor(Math.random()*VOD_WISDOM.length)];
   fetch('data/'+NAVIDS[w.nav]+'.json')
     .then(function(r){return r.json();})
     .then(function(d){
-      var verses=rvExtractVerses(d.html||d.content||'');
+      var all=rvExtractVerses(d.html||d.content||'');
+      // filter out short transitional lines and dialogue frames
+      var verses=all.filter(function(v){
+        var t=v.text.trim();
+        if(t.length<60) return false;
+        if(/and said:\s*$/i.test(t)) return false;
+        return true;
+      });
       if(!verses.length) return rvPickWisdom(attempt+1);
-      var pick=verses[Math.floor(Math.random()*verses.length)];
-      var ref=w.name+' '+pick.ch+':'+pick.v;
+      // pick a starting verse, then gather up to 3 consecutive from same chapter
+      var idx=Math.floor(Math.random()*verses.length);
+      var start=verses[idx];
+      var ref=w.name+' '+start.ch+':'+start.v;
       if(rvRecentHas(ref)) return rvPickWisdom(attempt+1);
+      // collect passage: start verse + next 2 in same chapter
+      var passage=[start.text];
+      var lastV=start.v;
+      for(var j=idx+1;j<verses.length&&passage.length<3;j++){
+        if(verses[j].ch===start.ch&&verses[j].v===lastV+1){
+          passage.push(verses[j].text);
+          lastV=verses[j].v;
+        } else { break; }
+      }
+      var endV=lastV;
+      var fullRef=passage.length>1?w.name+' '+start.ch+':'+start.v+'\u2013'+endV:ref;
       rvRemember(ref);
       document.getElementById('rv-label').textContent='Wisdom';
-      document.getElementById('rv-ref').textContent=ref;
-      document.getElementById('rv-text').textContent=pick.text;
-      RV_PENDING={nav:w.nav,ch:pick.ch,v:pick.v,bk:null};
+      document.getElementById('rv-ref').textContent=fullRef;
+      document.getElementById('rv-text').textContent=passage.join(' ');
+      RV_PENDING={nav:w.nav,ch:start.ch,v:start.v,bk:null};
     })
     .catch(function(){ rvPickWisdom(attempt+1); });
 }
