@@ -412,7 +412,36 @@ var VOD_MOMENTS=[{l:"The burning bush",r:"Shemot 3:4",nav:4,ch:3,v:[4],bk:null,t
 // Wisdom pool: Tehillim, Mishlei, Iyov, Kohelet -- every verse in these
 // qualifies automatically (no curation needed, they're self-contained
 // lines by nature), picked and fetched at random when the button fires.
-var VOD_WISDOM=[{nav:62,name:'Tehillim'},{nav:63,name:'Tehillim'},{nav:64,name:'Tehillim'},{nav:65,name:'Tehillim'},{nav:66,name:'Tehillim'},{nav:67,name:'Tehillim'},{nav:68,name:'Tehillim'},{nav:69,name:'Tehillim'},{nav:70,name:'Tehillim'},{nav:71,name:'Mishlei'},{nav:72,name:'Mishlei'},{nav:73,name:'Mishlei'},{nav:74,name:'Iyov'},{nav:75,name:'Iyov'},{nav:76,name:'Iyov'},{nav:80,name:'Kohelet'}];
+var VOD_WISDOM=[
+  {nav:0,name:'Bereshit'},{nav:1,name:'Bereshit'},{nav:2,name:'Bereshit'},{nav:3,name:'Bereshit'},
+  {nav:4,name:'Shemot'},{nav:5,name:'Shemot'},
+  {nav:6,name:'Vayikra'},{nav:7,name:'Vayikra'},
+  {nav:8,name:'Bamidbar'},{nav:9,name:'Bamidbar'},
+  {nav:10,name:'Devarim'},{nav:11,name:'Devarim'},
+  {nav:12,name:'Chanokh'},{nav:14,name:'Chanokh'},
+  {nav:16,name:'Yovelim'},
+  {nav:17,name:'Yehoshua'},{nav:18,name:'Yehoshua'},{nav:19,name:'Yehoshua'},
+  {nav:20,name:'Shofetim'},{nav:21,name:'Shofetim'},{nav:22,name:'Shofetim'},
+  {nav:23,name:"Shemu'el Aleph"},{nav:24,name:"Shemu'el Aleph"},{nav:25,name:"Shemu'el Aleph"},{nav:26,name:"Shemu'el Aleph"},
+  {nav:27,name:"Shemu'el Bet"},{nav:28,name:"Shemu'el Bet"},{nav:29,name:"Shemu'el Bet"},{nav:30,name:"Shemu'el Bet"},
+  {nav:31,name:'Melakhim Aleph'},{nav:32,name:'Melakhim Aleph'},{nav:33,name:'Melakhim Aleph'},{nav:34,name:'Melakhim Aleph'},
+  {nav:35,name:'Melakhim Bet'},{nav:36,name:'Melakhim Bet'},{nav:37,name:'Melakhim Bet'},{nav:38,name:'Melakhim Bet'},
+  {nav:39,name:"Yesha'yahu"},{nav:40,name:"Yesha'yahu"},{nav:41,name:"Yesha'yahu"},{nav:42,name:"Yesha'yahu"},{nav:43,name:"Yesha'yahu"},
+  {nav:44,name:'Yirmeyahu'},{nav:45,name:'Yirmeyahu'},{nav:46,name:'Yirmeyahu'},{nav:47,name:'Yirmeyahu'},{nav:48,name:'Yirmeyahu'},{nav:49,name:'Yirmeyahu'},{nav:50,name:'Yirmeyahu'},
+  {nav:51,name:'Yehezkel'},{nav:52,name:'Yehezkel'},{nav:53,name:'Yehezkel'},{nav:54,name:'Yehezkel'},{nav:55,name:'Yehezkel'},{nav:56,name:'Yehezkel'},
+  {nav:57,name:'The Twelve'},{nav:58,name:'The Twelve'},{nav:59,name:'The Twelve'},{nav:60,name:'The Twelve'},{nav:61,name:'The Twelve'},
+  {nav:62,name:'Tehillim'},{nav:63,name:'Tehillim'},{nav:64,name:'Tehillim'},{nav:65,name:'Tehillim'},{nav:66,name:'Tehillim'},{nav:67,name:'Tehillim'},{nav:68,name:'Tehillim'},{nav:69,name:'Tehillim'},{nav:70,name:'Tehillim'},
+  {nav:71,name:'Mishlei'},{nav:72,name:'Mishlei'},{nav:73,name:'Mishlei'},
+  {nav:74,name:'Iyov'},{nav:75,name:'Iyov'},{nav:76,name:'Iyov'},
+  {nav:77,name:'Shir HaShirim'},{nav:78,name:'Ruth'},{nav:79,name:'Eikha'},
+  {nav:80,name:'Kohelet'},
+  {nav:81,name:'Esther'},
+  {nav:82,name:'Daniyel'},{nav:83,name:'Daniyel'},
+  {nav:84,name:'Ezra'},{nav:85,name:"Nekhemyah"},
+  {nav:86,name:'Divrei HaYamim Aleph'},{nav:87,name:'Divrei HaYamim Aleph'},
+  {nav:88,name:'Divrei HaYamim Bet'},{nav:89,name:'Divrei HaYamim Bet'},
+  {nav:90,name:'War Scroll'},{nav:91,name:'Book of Giants'}
+];
 var PENDING_JUMP=null;
 var FS=parseFloat(LS.get('acr_fs','10.5'));
 var LH=parseFloat(LS.get('acr_lh','1.65'));
@@ -516,8 +545,8 @@ function scrollToVerseInContent(ch,v,bk){
   for(var i=0;i<heads.length;i++){
     var htxt=(heads[i].textContent||'').toUpperCase();
     if(bk && htxt.indexOf(bk)<0) continue;
-    var mm=htxt.match(/CHAPTER\s*(\d+)/);
-    if(mm && parseInt(mm[1],10)===ch){ target=heads[i]; break; }
+    var mm=htxt.match(/(?:CHAPTER|PSALM|COLUMN|FRAGMENT)\s+([IVXivx]+|\d+)/);
+    if(mm){var raw=mm[1],n=/^[IVXivx]+$/i.test(raw)?rvRomanToInt(raw):parseInt(raw,10);if(n===ch){target=heads[i];break;}}
   }
   if(!target){ window.scrollTo(0,0); return; }
   var el=target.nextElementSibling, found=null;
@@ -541,9 +570,12 @@ function scrollToVerseInContent(ch,v,bk){
   }
 }
 
-// Pulls {ch,v,text} for every verse out of a volume's raw html, tracking
-// the current chapter the same way the chapter headings mark it, so a
-// random pick can be cited correctly (book name + chapter + verse).
+function rvRomanToInt(s){
+  var r={I:1,V:5,X:10,L:50,C:100,D:500,M:1000},n=0,i;
+  s=s.toUpperCase();
+  for(i=0;i<s.length;i++) r[s[i+1]]>r[s[i]]?n-=r[s[i]]:n+=r[s[i]];
+  return n||1;
+}
 function rvExtractVerses(htmlStr){
   var out=[];
   var paras=htmlStr.match(/<p class="dp"[^>]*>[\s\S]*?<\/p>/g)||[];
@@ -551,8 +583,8 @@ function rvExtractVerses(htmlStr){
   for(var i=0;i<paras.length;i++){
     var p=paras[i];
     if(p.indexOf('border-bottom:1.5px solid #666666')>=0){
-      var mm=p.match(/(?:CHAPTER|PSALM)\s*(\d+)/i);
-      curCh=mm?parseInt(mm[1],10):null;
+      var mm=p.match(/(?:CHAPTER|PSALM|COLUMN|FRAGMENT)\s+([IVXivx]+|\d+)/i);
+      if(mm){var raw=mm[1];curCh=/^[IVXivx]+$/i.test(raw)?rvRomanToInt(raw):parseInt(raw,10);}
       continue;
     }
     if(curCh!=null && p.indexOf('data-ptype="verse"')>=0){
