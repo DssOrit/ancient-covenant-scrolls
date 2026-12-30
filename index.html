@@ -44,6 +44,7 @@ body.dark #nav{background:#111}
 .nb:hover,.nb.on{background:#444;color:#fff}
 #nav-refresh{color:#C8971F}
 #rv-btn{color:#C8971F;border:1px solid rgba(200,151,31,.45);border-radius:5px}
+#rv2-btn{color:#8B0000;border:1px solid rgba(139,0,0,.45);border-radius:5px}
 #nav-title{flex:1;color:#777;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;min-width:0}
 #solar-back{display:none;background:#1a3a5a;color:#7abfff;border:none;border-radius:10px;padding:3px 10px;font-size:11px;cursor:pointer;flex-shrink:0;font-family:Arial;white-space:nowrap;margin-right:2px}
 #srch{background:#333;border:1px solid #555;border-radius:3px;color:#ddd;padding:3px 6px;font-size:11px;width:110px;font-family:Arial;flex-shrink:0}
@@ -181,6 +182,7 @@ body.dark #reader-footer{background:#0a0a0a}
   <button class="nb" onclick="toggleBM()" id="bm-btn" title="Bookmarks">☆</button>
   <button class="nb" onclick="toggleChJump()" title="Jump to chapter">⊕</button>
   <button class="nb" id="rv-btn" onclick="openRandomVerse()" title="Random verse or lesson"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:inline-block"><path d="M6 4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2"/><path d="M6 4h12c1.1 0 2 .9 2 2v10"/><path d="M6 20h11c1.1 0 2-.9 2-2v-2H8c-1.1 0-2 .9-2 2s.9 2 2 2"/><path d="M9 8h7"/><path d="M9 11h7"/></svg></button>
+  <button class="nb" id="rv2-btn" onclick="openRandomVerse2()" title="DSS Wisdom — Supplementary Volumes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:inline-block"><path d="M6 4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2"/><path d="M6 4h12c1.1 0 2 .9 2 2v10"/><path d="M6 20h11c1.1 0 2-.9 2-2v-2H8c-1.1 0-2 .9-2 2s.9 2 2 2"/><path d="M9 8h7"/><path d="M9 11h7"/></svg></button>
   <button class="nb" onclick="toggleNotes()" title="Notes" id="notes-btn">📝</button>
   <button class="nb" onclick="toggleNotesViewer()" title="All notes">📋</button>
   <input id="srch" type="text" placeholder="Search…" oninput="doSearch(this.value)">
@@ -442,6 +444,24 @@ var VOD_WISDOM=[
   {nav:88,name:'Divrei HaYamim Bet'},{nav:89,name:'Divrei HaYamim Bet'},
   {nav:90,name:'War Scroll'},{nav:91,name:'Book of Giants'}
 ];
+var ACR2_NAVIDS=["file_1","file_2","file_3","file_4","file_5","file_6","file_7","file_8","file_9","file_10","file_11","file_12","file_15","file_16","file_17","file_18","file_19","file_20","file_21","file_22","file_23","file_24","file_25","file_26","file_27","file_28","file_29","file_30","file_31","file_32","file_33"];
+var VOD_ACR2=[
+  {nav:0,name:'4QInstruction Part 1'},{nav:1,name:'4QInstruction Part 2'},
+  {nav:2,name:'Aramaic Levi Document'},{nav:3,name:'New Jerusalem'},
+  {nav:4,name:'Prayer of Nabonidus'},{nav:5,name:'4QBeatitudes'},
+  {nav:6,name:'Apocryphon of Joshua'},{nav:7,name:'Words of Michael'},
+  {nav:8,name:'Birth of Noah'},{nav:9,name:'Pseudo-Jubilees'},
+  {nav:10,name:'Angels of Mastemah'},{nav:11,name:'Wicked and the Holy'},
+  {nav:15,name:'4QMMT'},
+  {nav:16,name:'Damascus Document Part 1'},{nav:17,name:'Damascus Document Part 2'},
+  {nav:18,name:'Community Rule 1QS'},
+  {nav:19,name:'Rule of the Congregation'},{nav:20,name:'Rule of Blessings'},
+  {nav:21,name:'Words of the Luminaries'},{nav:22,name:'Pesher Nahum'},
+  {nav:23,name:'Hodayot Part 1'},{nav:24,name:'Hodayot Part 2'},
+  {nav:25,name:'Pesher Habakkuk'},{nav:26,name:'Genesis Apocryphon'},
+  {nav:27,name:'Temple Scroll Part 1'},{nav:28,name:'Temple Scroll Part 2'},{nav:29,name:'Temple Scroll Part 3'},
+  {nav:30,name:'Raz Nihyeh'}
+];
 var PENDING_JUMP=null;
 var FS=parseFloat(LS.get('acr_fs','10.5'));
 var LH=parseFloat(LS.get('acr_lh','1.65'));
@@ -611,12 +631,22 @@ function rvRemember(ref){
 var RV_PENDING=null;
 
 function openRandomVerse(){
-  document.getElementById('rv-label').textContent='Today’s Verse';
-  document.getElementById('rv-ref').textContent='—';
-  document.getElementById('rv-text').textContent='Loading…';
-  document.getElementById('rv-modal').classList.add('on');
+  document.getElementById(‘rv-label’).textContent=’Today\u2019s Verse’;
+  document.getElementById(‘rv-ref’).textContent=’\u2014’;
+  document.getElementById(‘rv-text’).textContent=’Loading\u2026’;
+  document.getElementById(‘rv-go-btn’).textContent=’Read in Context’;
+  document.getElementById(‘rv-modal’).classList.add(‘on’);
   if(Math.random()<0.5) rvPickWisdom(0);
   else rvPickMoment();
+}
+
+function openRandomVerse2(){
+  document.getElementById(‘rv-label’).textContent=’DSS Wisdom’;
+  document.getElementById(‘rv-ref’).textContent=’\u2014’;
+  document.getElementById(‘rv-text’).textContent=’Loading\u2026’;
+  document.getElementById(‘rv-go-btn’).textContent=’Read in ACR2’;
+  document.getElementById(‘rv-modal’).classList.add(‘on’);
+  rv2PickWisdom(0);
 }
 
 function rvPickMoment(){
@@ -670,6 +700,43 @@ function rvPickWisdom(attempt){
     .catch(function(){ rvPickWisdom(attempt+1); });
 }
 
+function rv2PickWisdom(attempt){
+  if(attempt>7){ document.getElementById('rv-text').textContent='Could not load. Try again.'; return; }
+  var w=VOD_ACR2[Math.floor(Math.random()*VOD_ACR2.length)];
+  fetch('ACR2/data/'+ACR2_NAVIDS[w.nav]+'.json')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var all=rvExtractVerses(d.html||d.content||'');
+      var verses=all.filter(function(v){
+        var t=v.text.trim();
+        if(t.length<60) return false;
+        if(/and said:\s*$/i.test(t)) return false;
+        return true;
+      });
+      if(!verses.length) return rv2PickWisdom(attempt+1);
+      var idx=Math.floor(Math.random()*verses.length);
+      var start=verses[idx];
+      var ref=w.name+' '+start.ch+':'+start.v;
+      if(rvRecentHas(ref)) return rv2PickWisdom(attempt+1);
+      var passage=[start.text];
+      var lastV=start.v;
+      for(var j=idx+1;j<verses.length&&passage.length<3;j++){
+        if(verses[j].ch===start.ch&&verses[j].v===lastV+1){
+          passage.push(verses[j].text);
+          lastV=verses[j].v;
+        } else { break; }
+      }
+      var endV=lastV;
+      var fullRef=passage.length>1?w.name+' '+start.ch+':'+start.v+'\u2013'+endV:ref;
+      rvRemember(ref);
+      document.getElementById('rv-label').textContent='ACR2 \u2014 DSS Wisdom';
+      document.getElementById('rv-ref').textContent=fullRef;
+      document.getElementById('rv-text').textContent=passage.join(' ');
+      RV_PENDING={nav:w.nav,ch:start.ch,v:start.v,bk:null,app:'acr2'};
+    })
+    .catch(function(){ rv2PickWisdom(attempt+1); });
+}
+
 function closeRVModal(){
   document.getElementById('rv-modal').classList.remove('on');
 }
@@ -678,6 +745,10 @@ function rvReadInContext(){
   if(!RV_PENDING) return;
   var p=RV_PENDING;
   closeRVModal();
+  if(p.app==='acr2'){
+    window.open('/ACR2/#nav='+p.nav,'_blank');
+    return;
+  }
   PENDING_JUMP={ch:p.ch,v:p.v,bk:p.bk};
   loadSection(p.nav,false);
 }
