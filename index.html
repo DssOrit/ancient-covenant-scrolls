@@ -746,7 +746,7 @@ function rvReadInContext(){
   var p=RV_PENDING;
   closeRVModal();
   if(p.app==='acr2'){
-    window.open('/ACR2/#nav='+p.nav,'_blank');
+    window.open('/ACR2/#nav='+p.nav+'&ch='+p.ch+'&v='+p.v,'_blank');
     return;
   }
   PENDING_JUMP={ch:p.ch,v:p.v,bk:p.bk};
