@@ -344,7 +344,7 @@ document.getElementById('content').addEventListener('click',function(e){
 function loadVoices(){function doit(){VOICES=window.speechSynthesis.getVoices();if(LS.get('acr2_vi',null)===null){for(var k=0;k<VOICES.length;k++){if(/samantha/i.test(VOICES[k].name)){VIDX=k;break;}}}var sel=document.getElementById('vvoice');sel.innerHTML=VOICES.map(function(v,i){var star=(v.name.includes('Enhanced')||v.name.includes('Neural')||v.name.includes('Premium'))?'\u2605 ':'';return '<option value="'+i+'"'+(i===VIDX?' selected':'')+'>'+star+v.name.substring(0,26)+'</option>';}).join('');}if(window.speechSynthesis.getVoices().length)doit();else window.speechSynthesis.onvoiceschanged=doit;}
 function toggleVoice(){var bar=document.getElementById('voice-bar');var nav=document.getElementById('bnav');bar.classList.toggle('show');document.getElementById('voice-btn').classList.toggle('on',bar.classList.contains('show'));bar.classList.toggle('wide',!SB_OPEN||window.innerWidth<=680||READING);var barH=bar.classList.contains('show')?bar.offsetHeight:0;document.getElementById('main').style.marginBottom=(nav.offsetHeight+barH)+'px';}
 function buildVP(){var mode=VMODE||'verses';var sel=mode==='verses'?'[data-ptype="verse"]':mode==='notes'?'[data-ptype="note"]':'[data-ptype]';VPARAS=Array.from(document.querySelectorAll('#content '+sel));}
-function pronounce(t){return t.replace(/\u{10909}\u{10904}\u{10905}\u{10904}/gu,'').replace(/[\u{10900}-\u{1091F}]+/gu,'').replace(/\bYHWH\b/g,'Yahweh').replace(/\bYH\b/g,'Yah').replace(/\bMosheh\b/gi,'Mo-sheh').replace(/\bYehoshua\b/gi,'Yeh-ho-shua').replace(/\bChanokh\b/gi,'Hha-nokh').replace(/\bQumran\b/gi,'Koom-rahn').replace(/\bOrit\b/gi,'Oh-reet').replace(/Ge.ez/gi,'Geh-ez').replace(/\bDSS\b/g,'Dead Sea Scrolls').replace(/\[DSS\]/g,'Dead Sea Scrolls note:').replace(/ORIT GE.EZ/gi,'Orit Gezz note:').replace(/\[MASORETIC VARIANT\]/gi,'Masoretic variant note:').replace(/\[CRITICAL NOTE\]/gi,'Critical note:').replace(/[^\x00-\xFF\u0100-\u024F]/g,'');}
+function pronounce(t){return t.replace(/^(\d+)\s+(January|February|March|April|May|June|July|August|September|October|November|December)\b/i,'Verse $1. $2').replace(/\u{10909}\u{10904}\u{10905}\u{10904}/gu,'').replace(/[\u{10900}-\u{1091F}]+/gu,'').replace(/\bYHWH\b/g,'Yahweh').replace(/\bYH\b/g,'Yah').replace(/\bMosheh\b/gi,'Mo-sheh').replace(/\bYehoshua\b/gi,'Yeh-ho-shua').replace(/\bChanokh\b/gi,'Hha-nokh').replace(/\bQumran\b/gi,'Koom-rahn').replace(/\bOrit\b/gi,'Oh-reet').replace(/Ge.ez/gi,'Geh-ez').replace(/\bDSS\b/g,'Dead Sea Scrolls').replace(/\[DSS\]/g,'Dead Sea Scrolls note:').replace(/ORIT GE.EZ/gi,'Orit Gezz note:').replace(/\[MASORETIC VARIANT\]/gi,'Masoretic variant note:').replace(/\[CRITICAL NOTE\]/gi,'Critical note:').replace(/[^\x00-\xFF\u0100-\u024F]/g,'');}
 function speakExactElement(el){
   VGEN++;
   var myGen=VGEN;
@@ -440,12 +440,12 @@ function rv2Pick(attempt){
       document.getElementById('rv2-lbl').textContent='DSS Wisdom';
       document.getElementById('rv2-ref').textContent=fullRef;
       document.getElementById('rv2-txt').textContent=pas.join(' ');
-      RV2P={nav:w.nav};
+      RV2P={nav:w.nav,ch:s0.ch,v:s0.v};
     })
     .catch(function(){rv2Pick(attempt+1);});
 }
 function closeRV2(){document.getElementById('rv2-mo').classList.remove('on');}
-function rv2ReadInContext(){if(!RV2P)return;closeRV2();loadSection(RV2P.nav,false);}
+function rv2ReadInContext(){if(!RV2P)return;closeRV2();if(RV2P.ch&&RV2P.v)ACR2_JUMP={ch:RV2P.ch,v:RV2P.v};loadSection(RV2P.nav,false);}
 function scrollToACR2Verse(ch,v){
   var heads=document.querySelectorAll('#content p[style*="border-bottom:1.5px solid #666666"]');
   var target=null;
